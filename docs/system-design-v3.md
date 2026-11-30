@@ -37,6 +37,7 @@ Everything is free. Data comes from AITraining.jobs open data (CC BY 4.0) and, f
 - 19 November 2026: the product is named **AI Training Resolution Expert (ATRE)**, and "ATRE" is its logo and favicon. The site has brand colours (indigo with amber highlights). The home page now speaks to people who are stuck on AI training work: a headline over a background slideshow of photos, then a section with who it is for and what we do, "Are you facing these challenges?", and the platforms we help with. The job market overview moved to `/market` (menu: "Job market"). The heroes of the home page, Job market and the Platform guide have a call-to-action row: "Tell us where you're stuck" to Contact us. Contact us has none, because its form is already there; at the owner's request, the Telegram and Discord buttons appear on Contact us only. The photos are CC0 or public domain, and the platform badges show each platform's own site icon; sources are in [image credits](image-credits.md).
 - 19 November 2026: the site has its own domain, **www.ai-solver.support** (on Vercel; `ai-solver.support` redirects there). The data feed requests name it so AITraining.jobs can see who is reading.
 - 20 November 2026: at the owner's request, the visitor log on `/admin/visits` shows times in Japan time (JST). The database still keeps UTC, and the CSV download has both (`VIS-03`).
+- 21 November 2026: at the owner's request, the home page hero names the main AI training platforms (AfterQuery, Outlier, Handshake and DataAnnotation, with their icons and "and more"), asks visitors whether they work on any of them, and offers full support when they run into trouble there. The headline "Stuck on an AI training project? We'll get you through it." is replaced.
 
 ### What changed in v3.1 (12 November 2026)
 
@@ -183,7 +184,7 @@ These files hold only the current day's figures. **Saving a copy every day build
 
 | Page | Shows |
 |---|---|
-| **Home** (`/`) | A headline over a background slideshow of photos (still for visitors who ask for less motion); then who ATRE is for, with real examples, and what we do, with a button to Contact us; "Are you facing these challenges?" with a photo per challenge; the platforms we help with (names and logos, no links) |
+| **Home** (`/`) | Over a background slideshow of photos (still for visitors who ask for less motion): "Are you working on any of these AI training platforms?" with AfterQuery, Outlier, Handshake and DataAnnotation, and an offer of full support when things go wrong there; then who ATRE is for, with real examples, and what we do, with a button to Contact us; "Are you facing these challenges?" with a photo per challenge; the platforms we help with (names and logos, no links) |
 | **Overview** (`/market`; menu: "Job market") | Open roles, live platforms, new roles in the last 7 days; new roles per week; top kinds of work by open roles |
 | **Kind of work** (one page each, for example "Law, Medicine & Finance") | Open roles over time, median and typical pay, number of platforms, a short team-written explanation of the work, links to matching team experts and jobs |
 | **Pay** | Median and typical range for every kind of work, side by side |
