@@ -38,7 +38,7 @@ export default function AccountsPage({ searchParams }: PageProps<"/admin/account
       {/* Suggestions for the "Link" boxes: every demo expert profile. */}
       <datalist id="expert-profiles">
         {demoExperts().map((e) => (
-          <option key={e.slug} value={e.slug} label={`${e.name} · ${e.platform.name}`} />
+          <option key={e.slug} value={e.slug} label={`${e.platform.name} · ${e.name}`} />
         ))}
       </datalist>
     </main>

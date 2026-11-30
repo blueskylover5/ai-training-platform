@@ -1,33 +1,30 @@
-import { expertsConfig } from "../config";
-import { platforms, type PlatformMark } from "../content/landing";
+import { platforms } from "../content/landing";
 
 /*
  * The Experts page's demo profiles (EXP-13, ADR 0010). At the owner's request (30 November 2026)
- * the experts are a fixed set for now: `expertsConfig.perPlatform` for each platform the home page
- * lists, made up by a seeded generator so they never change between builds. They are invented
- * people, labelled "Demo" wherever they appear, and carry no ratings or results, which would be
- * made-up records. Real experts replace them later.
+ * there is one expert for each of 50 AI training platforms, all on one page. For now they are a
+ * fixed set of invented people, made by a seeded generator so they never change between builds,
+ * labelled "Demo" wherever they appear, and with no ratings or results, which would be made-up
+ * records. Real experts replace them later.
  */
 
 export interface ExpertPlatform {
   slug: string;
   name: string;
-  logo: string | null;
 }
 
 export interface DemoExpert {
-  /** Stable address of the profile, such as "outlier-07"; conversations refer to it. */
+  /** Stable address of the profile: the platform's, such as "outlier". Conversations refer to it. */
   slug: string;
   /** First name and last initial. */
   name: string;
-  initials: string;
   platform: ExpertPlatform;
   specialty: string;
   /** Topics from the controlled list of problem tags (design §6). */
   helpsWith: string[];
   languages: string[];
   timeZone: string;
-  /** Picks the avatar colour. */
+  /** Picks the colour of the placeholder icon. */
   tone: number;
 }
 
@@ -37,11 +34,22 @@ export const platformSlug = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-export const expertPlatforms: ExpertPlatform[] = platforms.map((p: PlatformMark) => ({
-  slug: platformSlug(p.name),
-  name: p.name,
-  logo: p.logo,
-}));
+/**
+ * The next platforms by open roles in the AITraining.jobs open data of 9 November 2026 (their
+ * names as published there), after the 12 the home page lists. Fixed, so profile addresses and
+ * conversations stay put when the live figures change.
+ */
+const morePlatforms = [
+  "SuperAnnotate (SME)", "Anyone AI", "RWS TrainAI Community", "Rise Data Labs", "Mindrift", "Sigma AI",
+  "Braintrust", "Perle Labs", "TELUS Digital AI", "Volga Partners", "Claru", "Weekday", "Lifted (Upwork)",
+  "Babel Audio", "Appen", "Sovrano AI", "TransPerfect DataForce", "RemoExperts", "Innodata", "OpenTrain AI",
+  "Terac", "Vetto", "OneForma", "iMerit", "Surge AI", "Scale AI Human Frontier Collective", "DATAmundi",
+  "Shaip (Collaborate by Shaip)", "xAI (SpaceXAI)", "Pasiflora AI", "Elsevier Health", "Cohere", "Pila8",
+  "RealTrainAI", "Remotasks", "Sama", "Mistral AI", "Fleet AI",
+];
+
+/** The 50 platforms with an expert: the home page's 12 (same names and addresses as there) first. */
+const platformNames = [...platforms.map((p) => p.name), ...morePlatforms];
 
 const firstNames = [
   "Aiko", "Amara", "Ana", "Andrei", "Arjun", "Ayesha", "Bea", "Carlos", "Chen", "Chidi", "Daniel", "Dara",
@@ -101,16 +109,6 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** FNV-1a: turns the platform's slug into a seed. */
-function seedOf(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
-
 function shuffled<T>(items: readonly T[], random: () => number): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
@@ -120,23 +118,20 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
   return out;
 }
 
-function makeExperts(platform: ExpertPlatform, count: number): DemoExpert[] {
-  const random = seeded(seedOf(platform.slug));
+function makeExperts(): DemoExpert[] {
+  const random = seeded(20261130);
   const pick = <T,>(items: readonly T[]) => items[Math.floor(random() * items.length)];
-  // Different first names within a platform; past the list's length, names repeat with other initials.
+  // A different first name for every expert.
   const names = shuffled(firstNames, random);
-  return Array.from({ length: count }, (_, i) => {
-    const first = names[i % names.length];
-    const initial = pick(initialsPool.split(""));
-    const languages = ["English", ...shuffled(otherLanguages, random).slice(0, Math.floor(random() * 3))];
+  return platformNames.map((platformName, i) => {
+    const platform = { slug: platformSlug(platformName), name: platformName };
     return {
-      slug: `${platform.slug}-${String(i + 1).padStart(2, "0")}`,
-      name: `${first} ${initial}.`,
-      initials: `${first[0]}${initial}`,
+      slug: platform.slug,
+      name: `${names[i]} ${pick(initialsPool.split(""))}.`,
       platform,
       specialty: pick(specialties),
       helpsWith: shuffled(problemTags, random).slice(0, 3),
-      languages,
+      languages: ["English", ...shuffled(otherLanguages, random).slice(0, Math.floor(random() * 3))],
       timeZone: pick(timeZones),
       tone: Math.floor(random() * 6),
     };
@@ -145,14 +140,10 @@ function makeExperts(platform: ExpertPlatform, count: number): DemoExpert[] {
 
 let all: DemoExpert[] | undefined;
 
-/** Every demo expert, platform by platform in the home page's order. */
+/** Every demo expert, one per platform, A to Z by platform name. */
 export function demoExperts(): DemoExpert[] {
-  all ??= expertPlatforms.flatMap((p) => makeExperts(p, expertsConfig.perPlatform));
+  all ??= makeExperts().sort((a, b) => a.platform.name.localeCompare(b.platform.name, "en", { sensitivity: "base" }));
   return all;
-}
-
-export function expertsOn(platform: string): DemoExpert[] {
-  return demoExperts().filter((e) => e.platform.slug === platform);
 }
 
 export function findExpert(slug: string): DemoExpert | null {

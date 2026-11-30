@@ -11,7 +11,7 @@ let handle: DbHandle;
 
 const maya: SessionUser = { id: 1, name: "Maya", email: "maya@example.com", role: "member", expertSlug: null };
 const leo: SessionUser = { id: 2, name: "Leo", email: "leo@example.com", role: "member", expertSlug: null };
-const expert: SessionUser = { id: 3, name: "Team member", email: "team@example.com", role: "expert", expertSlug: "outlier-07" };
+const expert: SessionUser = { id: 3, name: "Team member", email: "team@example.com", role: "expert", expertSlug: "outlier" };
 
 function send(body: unknown, headers: Record<string, string> = { "sec-fetch-site": "same-origin" }) {
   return new Request(`${SITE}/api/chat/send`, {
@@ -48,7 +48,7 @@ describe("chat addresses (CHT-02, CHT-05)", () => {
   });
 
   it("sends a member's first message and returns the new conversation", async () => {
-    const response = await handleSendRequest(send({ expertSlug: "outlier-07", body: "Hello" }), maya, handle.db);
+    const response = await handleSendRequest(send({ expertSlug: "outlier", body: "Hello" }), maya, handle.db);
 
     expect(response.status).toBe(201);
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -56,16 +56,16 @@ describe("chat addresses (CHT-02, CHT-05)", () => {
   });
 
   it("refuses visitors who aren't logged in, other sites and malformed requests", async () => {
-    expect((await handleSendRequest(send({ expertSlug: "outlier-07", body: "Hi" }), null, handle.db)).status).toBe(401);
-    expect((await handleSendRequest(send({ expertSlug: "outlier-07", body: "Hi" }, { "sec-fetch-site": "cross-site" }), maya, handle.db)).status).toBe(403);
+    expect((await handleSendRequest(send({ expertSlug: "outlier", body: "Hi" }), null, handle.db)).status).toBe(401);
+    expect((await handleSendRequest(send({ expertSlug: "outlier", body: "Hi" }, { "sec-fetch-site": "cross-site" }), maya, handle.db)).status).toBe(403);
     expect((await handleSendRequest(send("not json"), maya, handle.db)).status).toBe(400);
     expect((await handleSendRequest(send({ body: "No target" }), maya, handle.db)).status).toBe(400);
-    expect((await handleSendRequest(send({ expertSlug: "outlier-07", body: " " }), maya, handle.db)).status).toBe(400);
-    expect((await handleSendRequest(send({ expertSlug: "outlier-07", body: "Hi" }), expert, handle.db)).status).toBe(403);
+    expect((await handleSendRequest(send({ expertSlug: "outlier", body: " " }), maya, handle.db)).status).toBe(400);
+    expect((await handleSendRequest(send({ expertSlug: "outlier", body: "Hi" }), expert, handle.db)).status).toBe(403);
   });
 
   it("hands new messages only to the conversation's two sides, and marks them read", async () => {
-    await handleSendRequest(send({ expertSlug: "outlier-07", body: "Hello" }), maya, handle.db);
+    await handleSendRequest(send({ expertSlug: "outlier", body: "Hello" }), maya, handle.db);
 
     const forExpert = await handleMessagesRequest(poll(1), "1", expert, handle.db);
     expect(forExpert.status).toBe(200);

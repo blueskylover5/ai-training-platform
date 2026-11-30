@@ -1,6 +1,6 @@
 # ADR 0010: One-to-one chat with experts on the site, starting with demo profiles
 
-- **Status:** Accepted
+- **Status:** Accepted, amended 2026-11-30 (one expert per platform; see the amendment at the end)
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`EXP-13`, `CHT-01` to `CHT-08`; replaces `EXP-11` for now)
 
@@ -39,4 +39,15 @@ Asked the same day, the owner chose: members start conversations and experts rep
 - **Replies are slow:** most demo profiles have nobody behind them until the owner links team accounts, so members may wait. The page says so.
 - **Not yet built (`CHT-08`):** reporting a conversation (`EXP-10`), blocking someone, deleting messages and email alerts for new messages.
 - **Hosting cost:** while a chat is open, it makes one small request every 4 seconds. That is fine on the free plans at today's traffic. If traffic grows, a push service (for example Pusher or Ably) can replace it without changing the database.
-- **Replacing the demos:** when real experts join, their profiles replace the generated ones. Conversations refer to a profile's address (such as `outlier-07`), so a real expert can take over a demo profile's address and keep its conversations.
+- **Replacing the demos:** when real experts join, their profiles replace the generated ones. Conversations refer to a profile's address (such as `outlier`), so a real expert can take over a demo profile's address and keep its conversations.
+
+## Amendment (2026-11-30): one expert per platform, on one page
+
+The owner clarified the same day: each AI training platform has **one** expert, and all of them appear on a single page, with a placeholder icon representing the platform as the picture.
+
+- **The page:** `/experts` lists 50 platforms A to Z: the 12 the home page names, under the names and addresses they had, and the next 38 by open roles in the AITraining.jobs data of 9 November 2026, under the names published there. Each card shows a placeholder platform icon (a chip with the platform's first letter on a coloured tile), the platform's name, its demo expert, and the Chat button.
+- **Fixed list:** the list stays fixed rather than following the live figures, so profile addresses and conversations stay put.
+- **Addresses:** an expert's address is now the platform's, such as `outlier`. The per-platform tabs are gone, and `/experts/<platform>` goes to `/experts` with a temporary redirect.
+- **Earlier data:** migration `0007_one_expert_per_platform` moves conversations and expert links made for the earlier addresses (such as `outlier-07`):
+  - A member's conversations with several experts of one platform become one conversation, keeping every message.
+  - When several accounts were linked to experts of one platform, the first keeps the platform's expert and the others become member accounts.

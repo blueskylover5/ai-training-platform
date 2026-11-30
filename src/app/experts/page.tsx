@@ -1,14 +1,171 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { currentUser } from "@/accounts/current";
 import { siteConfig } from "@/config";
-import { expertPlatforms } from "@/experts/demo";
-import { ExpertsView } from "./experts-view";
+import { demoExperts, type DemoExpert } from "@/experts/demo";
+import { DemoTag, PlatformIcon } from "../_components/expert-avatar";
+import { pageWidth } from "../_components/page-width";
 
 export const metadata: Metadata = {
   title: `Chat with AI training experts · ${siteConfig.shortName}`,
-  description: "Pick your AI training platform and chat one-to-one with an expert who knows it. Free.",
+  description: "One expert for each of 50 AI training platforms. Find yours and chat one-to-one. Free.",
 };
 
-/** The Experts page opens on the first platform's tab. */
+/**
+ * The Experts page (EXP-13, owner's request of 30 November 2026): a short introduction, then one
+ * expert for each AI training platform, all on this page, A to Z. Each card's Chat button opens a
+ * one-to-one chat (CHT-01), which needs an account.
+ */
 export default function ExpertsPage() {
-  return <ExpertsView platform={expertPlatforms[0]} />;
+  const experts = demoExperts();
+  return (
+    <main className="flex-1">
+      <Hero platformCount={experts.length} />
+      <section aria-labelledby="experts-heading" className="py-12 sm:py-16">
+        <div className={pageWidth}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="experts-heading" className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              One expert for each platform
+            </h2>
+            <p className="text-base text-ink-2">{experts.length} platforms, A to Z · demo profiles</p>
+          </div>
+          <ul role="list" className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {experts.map((expert) => (
+              <ExpertCard key={expert.slug} expert={expert} />
+            ))}
+          </ul>
+          <Rules />
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function Hero({ platformCount }: { platformCount: number }) {
+  return (
+    <section className="border-b border-line bg-linear-to-b from-brand-wash to-page">
+      <div className={`${pageWidth} py-14 sm:py-20`}>
+        <p className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-brand-ink ring-1 ring-brand-soft">
+          One-to-one chat · Free
+        </p>
+        <h1 className="mt-6 max-w-4xl text-4xl leading-[1.1] font-bold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl">
+          Chat with an expert on your AI training platform
+        </h1>
+        <p className="mt-6 max-w-3xl text-lg leading-8 text-ink-2 sm:text-xl sm:leading-9">
+          Every platform works differently. Each of these {platformCount} platforms has its own expert: find yours and
+          message them directly about getting accepted, preparing for assessments, finding work or getting paid.
+        </p>
+        <ol className="mt-8 grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-3">
+          {["Find your platform", "Meet its expert", "Log in and start chatting"].map((step, i) => (
+            <li key={step} className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-line">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+                {i + 1}
+              </span>
+              <span className="text-base font-medium text-ink">{step}</span>
+            </li>
+          ))}
+        </ol>
+        <Suspense fallback={<div className="mt-8 h-12" />}>
+          <HeroAccount />
+        </Suspense>
+        <p className="mt-8 max-w-3xl rounded-xl border border-line bg-surface px-5 py-4 text-base leading-7 text-ink-2">
+          <span className="font-semibold text-ink">These are demo profiles.</span> The experts below are examples while
+          our team of experts gets set up, so replies may be slow for now.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const primaryButton =
+  "inline-flex items-center rounded-full bg-brand px-6 py-3 text-base font-semibold text-white hover:no-underline hover:opacity-90";
+const secondaryButton =
+  "inline-flex items-center rounded-full border border-line-strong bg-surface px-6 py-3 text-base font-semibold text-ink hover:border-ink hover:no-underline";
+
+/** Signed out: how to start. Signed in: the way to your conversations. */
+async function HeroAccount() {
+  const user = await currentUser();
+  if (user) {
+    return (
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <Link href="/messages" className={primaryButton}>
+          Your messages →
+        </Link>
+        <p className="text-base text-ink-2">Logged in as {user.name}.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-3">
+      <Link href="/signup" className={primaryButton}>
+        Create a free account
+      </Link>
+      <Link href="/login" className={secondaryButton}>
+        Log in
+      </Link>
+    </div>
+  );
+}
+
+function ExpertCard({ expert }: { expert: DemoExpert }) {
+  const first = expert.name.split(" ")[0];
+  return (
+    <li id={expert.slug} className="flex scroll-mt-6 flex-col rounded-2xl border border-line bg-surface p-5 shadow-xs">
+      <div className="flex items-start gap-3">
+        <PlatformIcon platform={expert.platform} tone={expert.tone} />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg leading-6 font-semibold text-balance text-ink">{expert.platform.name}</h3>
+          <p className="mt-1 text-sm leading-5 text-ink-2">
+            Expert: <span className="font-medium text-ink">{expert.name}</span>
+          </p>
+        </div>
+        <DemoTag />
+      </div>
+      <p className="mt-3 text-sm leading-5 text-ink-2">{expert.specialty}</p>
+      <p className="mt-4 text-sm font-medium text-ink">Can help with</p>
+      <ul role="list" className="mt-2 flex flex-wrap gap-1.5">
+        {expert.helpsWith.map((tag) => (
+          <li key={tag} className="rounded-full bg-brand-wash px-2.5 py-1 text-xs font-medium text-brand-ink">
+            {tag}
+          </li>
+        ))}
+      </ul>
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        <dt className="text-ink-3">Speaks</dt>
+        <dd className="text-ink-2">{expert.languages.join(", ")}</dd>
+        <dt className="text-ink-3">Time zone</dt>
+        <dd className="text-ink-2">{expert.timeZone}</dd>
+      </dl>
+      <div className="mt-auto pt-5">
+        <Link
+          href={`/chat/${expert.slug}`}
+          prefetch={false}
+          className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-base font-semibold text-white hover:no-underline hover:opacity-90"
+        >
+          Chat with {first}
+          <span className="sr-only">, the {expert.platform.name} expert</span>
+        </Link>
+      </div>
+    </li>
+  );
+}
+
+/** The community rules, shortened (Appendix A, EXP-12). */
+function Rules() {
+  return (
+    <aside aria-labelledby="rules-heading" className="mt-12 rounded-2xl bg-tint p-6 sm:p-8">
+      <h2 id="rules-heading" className="text-lg font-semibold text-ink">
+        How our experts help
+      </h2>
+      <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-base leading-7 text-ink-2">
+        <li>Experts share their experience: how to get accepted, which skills matter, how to work well and avoid scams.</li>
+        <li>They never ask for your platform login, your password or money.</li>
+        <li>
+          They don&apos;t help with the content of a specific task or give assessment answers. Please don&apos;t share
+          anything your platform treats as confidential.
+        </li>
+      </ul>
+    </aside>
+  );
 }

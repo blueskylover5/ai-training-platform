@@ -47,7 +47,7 @@ describe("admin: accounts (ACC-06)", () => {
   it("does nothing without the admin password", async () => {
     const denied = { ok: false, error: "Please sign in to the admin pages again." };
     expect(await resetPasswordAsAdmin(asStranger(), 1)).toEqual(denied);
-    expect(await linkExpertAsAdmin(asStranger(), 1, "outlier-07")).toEqual(denied);
+    expect(await linkExpertAsAdmin(asStranger(), 1, "outlier")).toEqual(denied);
     expect(await unlinkExpertAsAdmin(asStranger(), 1)).toEqual(denied);
   });
 
@@ -70,9 +70,9 @@ describe("admin: accounts (ACC-06)", () => {
 
 describe("admin: linking expert profiles (CHT-04)", () => {
   it("links an account to one demo expert profile, and unlinks it", async () => {
-    expect(await linkExpertAsAdmin(asAdmin(), 2, " Outlier-07 ")).toMatchObject({ ok: true });
+    expect(await linkExpertAsAdmin(asAdmin(), 2, " Outlier ")).toMatchObject({ ok: true });
     const [linked] = (await listAccounts(handle.db, 1, 10)).accounts;
-    expect(linked).toMatchObject({ email: "team@example.com", role: "expert", expertSlug: "outlier-07" });
+    expect(linked).toMatchObject({ email: "team@example.com", role: "expert", expertSlug: "outlier" });
 
     expect(await unlinkExpertAsAdmin(asAdmin(), 2)).toMatchObject({ ok: true });
     const [unlinked] = (await listAccounts(handle.db, 1, 10)).accounts;
@@ -81,9 +81,9 @@ describe("admin: linking expert profiles (CHT-04)", () => {
 
   it("refuses unknown profiles and profiles already linked to someone else", async () => {
     expect(await linkExpertAsAdmin(asAdmin(), 2, "nobody-99")).toEqual({ ok: false, error: "Please pick an expert profile from the list." });
-    await linkExpertAsAdmin(asAdmin(), 2, "outlier-07");
+    await linkExpertAsAdmin(asAdmin(), 2, "outlier");
 
-    const taken = await linkExpertAsAdmin(asAdmin(), 1, "outlier-07");
+    const taken = await linkExpertAsAdmin(asAdmin(), 1, "outlier");
     expect(taken.ok).toBe(false);
     if (!taken.ok) expect(taken.error).toContain("already linked to team@example.com");
     expect(await resetPasswordAsAdmin(asAdmin(), 99)).toEqual({ ok: false, error: "That account no longer exists." });

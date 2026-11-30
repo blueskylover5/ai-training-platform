@@ -1,46 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { expertsConfig } from "../../src/config";
 import { platforms } from "../../src/content/landing";
-import { demoExperts, expertPlatforms, expertsOn, findExpert, problemTags } from "../../src/experts/demo";
+import { demoExperts, findExpert, problemTags } from "../../src/experts/demo";
 
-describe("demo experts (EXP-13)", () => {
-  it("has 50 experts for each platform the home page lists, in the same order", () => {
-    expect(expertsConfig.perPlatform).toBe(50);
-    expect(expertPlatforms.map((p) => p.name)).toEqual(platforms.map((p) => p.name));
-    for (const platform of expertPlatforms) {
-      expect(expertsOn(platform.slug)).toHaveLength(50);
-    }
-    expect(demoExperts()).toHaveLength(platforms.length * 50);
+describe("demo experts: one per platform (EXP-13)", () => {
+  it("has one expert for each of 50 platforms, the home page's 12 included", () => {
+    const experts = demoExperts();
+    expect(experts).toHaveLength(50);
+    const names = experts.map((e) => e.platform.name);
+    expect(new Set(names).size).toBe(50);
+    for (const p of platforms) expect(names).toContain(p.name);
   });
 
-  it("gives every expert a unique, readable address", () => {
+  it("lists them A to Z by platform name", () => {
+    const names = demoExperts().map((e) => e.platform.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
+    expect(names[0]).toBe("AfterQuery");
+  });
+
+  it("gives each expert the platform's own address, as the home page's platforms already had", () => {
+    expect(findExpert("outlier")?.platform.name).toBe("Outlier");
+    expect(findExpert("welo-data")?.platform.name).toBe("Welo Data");
+    expect(findExpert("superannotate-sme")?.platform.name).toBe("SuperAnnotate (SME)");
+    expect(findExpert("outlier-07")).toBeNull();
     const slugs = demoExperts().map((e) => e.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
-    expect(expertPlatforms.map((p) => p.slug)).toContain("welo-data");
-    expect(slugs).toContain("outlier-07");
-    for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9-]+-\d{2}$/);
+    for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
-  it("makes the same people every time, so links and conversations keep pointing at them", () => {
-    const expert = findExpert("outlier-07");
-    expect(expert).not.toBeNull();
-    // Built again from scratch would give the same profile; the generator is seeded by the platform.
-    expect(findExpert("outlier-07")).toBe(expert);
-    expect(expert?.platform.name).toBe("Outlier");
-    expect(expert?.name).toMatch(/^\S+ [A-Z]\.$/);
-    expect(findExpert("no-such-expert")).toBeNull();
-  });
-
-  it("uses different first names within a platform and only listed help topics", () => {
-    for (const platform of expertPlatforms) {
-      const firstNames = expertsOn(platform.slug).map((e) => e.name.split(" ")[0]);
-      expect(new Set(firstNames).size).toBe(firstNames.length);
-    }
+  it("makes the same people every time, with different first names and listed topics only", () => {
+    expect(findExpert("outlier")).toBe(findExpert("outlier"));
+    const firstNames = demoExperts().map((e) => e.name.split(" ")[0]);
+    expect(new Set(firstNames).size).toBe(firstNames.length);
     for (const expert of demoExperts()) {
+      expect(expert.name).toMatch(/^\S+ [A-Z]\.$/);
       expect(expert.helpsWith).toHaveLength(3);
       for (const tag of expert.helpsWith) expect(problemTags).toContain(tag);
       expect(expert.languages[0]).toBe("English");
-      expect(expert.initials).toMatch(/^[A-Z]{2}$/);
     }
   });
 });

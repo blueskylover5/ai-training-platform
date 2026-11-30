@@ -248,14 +248,6 @@ export const accountConfig = {
 } as const;
 
 /**
- * The Experts page (/experts, EXP-13, 30 November 2026). At the owner's request the experts are a
- * fixed set of demo profiles for now, 50 for each platform, labelled as demo on the site.
- */
-export const expertsConfig = {
-  perPlatform: 50,
-} as const;
-
-/**
  * One-to-one chat between members and experts (CHT-01 to CHT-08, ADR 0010). There are no group
  * chats or channels. The browser asks for new messages every `pollMs` while the chat is open.
  */
