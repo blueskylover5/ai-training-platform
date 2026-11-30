@@ -112,8 +112,9 @@ export const contactConfig = {
    * CON-05: the "Prefer to chat?" channels. Each appears only once it is set here. They should be
    * team or community channels (SEC-03). Exception approved by the owner on 14 November 2026 (#3):
    * until the team has its own channels, these are personal accounts. Swap them here then.
+   * Telegram changed to @yetotensei at the owner's request on 30 November 2026.
    */
-  telegramUrl: "https://t.me/happyman01110" as string | null,
+  telegramUrl: "https://t.me/yetotensei" as string | null,
   discord: {
     /** Discord has no link that opens a chat from a username, so the section shows it with a copy button. */
     username: "sina2949" as string | null,

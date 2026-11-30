@@ -27,7 +27,7 @@ The product owner asked for a contact section on the Platforms page, so that peo
 
 The team has no Telegram or Discord channels yet (§13), so the buttons would stay hidden. The owner approved an exception to `SEC-03` in #3:
 
-- Telegram links to the personal account `@happyman01110` (`https://t.me/happyman01110`).
+- Telegram links to the personal account `@happyman01110` (`https://t.me/happyman01110`). Changed to `@yetotensei` on 30 November 2026 (see the amendment below).
 - Discord shows the personal username `sina2949`. Discord has no link that opens a chat from a username, so the section shows "Message us on Discord: sina2949" with a copy button instead of "Join us on Discord". Once a numeric user ID is set (`contactConfig.discord.userId`), the username also links to `https://discord.com/users/<id>`.
 - Both values live in `src/config.ts` and are swapped for team channels as soon as those exist. `CON-05` records the exception.
 
@@ -72,3 +72,7 @@ Consequences:
   - Resend sends them only to the address the Resend account was opened with, so that account must be opened with `CONTACT_NOTIFY_TO`.
   - Gmail may file the first emails as spam. Marking one as "Not spam" usually fixes that.
 - Resend's free plan allows 3,000 emails a month (100 a day). Combined with the per-address limit (`CON-04`), that is plenty for a contact form.
+
+## Amendment (2026-11-30): a different Telegram account
+
+At the owner's request, the Telegram button now opens the personal account `@yetotensei` (`https://t.me/yetotensei`) instead of `@happyman01110`. Only `contactConfig.telegramUrl` in `src/config.ts` changed; the exception to `SEC-03` from 14 November still applies, and Discord is unchanged.
