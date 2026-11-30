@@ -216,6 +216,63 @@ export const visitConfig = {
   },
 } as const;
 
+/**
+ * Member accounts (ACC-01 to ACC-07, ADR 0009): sign up and log in with an email address and a
+ * password, decided by the owner on 30 November 2026. Sessions live in the database; the browser
+ * holds only a random token in a cookie.
+ */
+export const accountConfig = {
+  nameMaxChars: 60,
+  emailMaxChars: 254,
+  passwordMinChars: 10,
+  /** Longer passwords are refused, so hashing one can't be used to slow the server down. */
+  passwordMaxChars: 128,
+  /** Password hashing (scrypt). Raising `cost` later still accepts older hashes: each stores its own settings. */
+  scrypt: { cost: 2 ** 15, blockSize: 8, parallelization: 1, keyLength: 64, saltBytes: 16 },
+  session: {
+    cookie: "atre_session",
+    /** A session, and its cookie, ends this many days after logging in. */
+    days: 30,
+  },
+  /** ACC-04: limits on guessing passwords and on creating accounts. */
+  limits: {
+    windowMinutes: 15,
+    failedLoginsPerAddress: 10,
+    failedLoginsPerEmail: 5,
+    signUpsPerAddressPerHour: 5,
+  },
+  /** Temporary passwords the admin page hands out when someone forgets theirs (no reset emails yet). */
+  temporaryPasswordChars: 14,
+  /** The hidden anti-bot field on the sign-up form. */
+  honeypotField: "leave_this_empty",
+} as const;
+
+/**
+ * The Experts page (/experts, EXP-13, 30 November 2026). At the owner's request the experts are a
+ * fixed set of demo profiles for now, 50 for each platform, labelled as demo on the site.
+ */
+export const expertsConfig = {
+  perPlatform: 50,
+} as const;
+
+/**
+ * One-to-one chat between members and experts (CHT-01 to CHT-08, ADR 0010). There are no group
+ * chats or channels. The browser asks for new messages every `pollMs` while the chat is open.
+ */
+export const chatConfig = {
+  messageMaxChars: 2_000,
+  /** How many of the newest messages a chat opens with. */
+  historyShown: 200,
+  pollMs: 4_000,
+  /** Slower checking while the tab is in the background. */
+  hiddenPollMs: 30_000,
+  /** CHT-06: limits per account. */
+  messagesPerMinute: 20,
+  newChatsPerDay: 10,
+  /** How many conversations the Messages page lists. */
+  inboxSize: 100,
+} as const;
+
 /** The home page (19 November 2026). Its words and images are in src/content/landing.ts. */
 export const landingConfig = {
   /**

@@ -1,0 +1,56 @@
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { safeNext } from "@/accounts/credentials";
+import { currentUser } from "@/accounts/current";
+import { accountConfig } from "@/config";
+import { AccountForm, type AccountFormSettings } from "./account-form";
+import { pageWidth } from "./page-width";
+
+const settings: AccountFormSettings = {
+  nameMaxChars: accountConfig.nameMaxChars,
+  emailMaxChars: accountConfig.emailMaxChars,
+  passwordMinChars: accountConfig.passwordMinChars,
+  passwordMaxChars: accountConfig.passwordMaxChars,
+  honeypotField: accountConfig.honeypotField,
+};
+
+const copy = {
+  signup: {
+    title: "Create your account",
+    intro: "An account lets you chat one-to-one with our AI training experts. It's free.",
+  },
+  login: {
+    title: "Log in",
+    intro: "Log in to chat with our AI training experts and see your messages.",
+  },
+} as const;
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+/** The sign-up and log-in pages (ACC-01, ACC-02). */
+export function AccountPage({ mode, searchParams }: { mode: "signup" | "login"; searchParams: SearchParams }) {
+  return (
+    <main className="flex-1 bg-linear-to-b from-brand-wash to-page">
+      <div className={`${pageWidth} flex justify-center py-12 sm:py-20`}>
+        <div className="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-10">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">{copy[mode].title}</h1>
+          <p className="mt-3 text-base leading-7 text-ink-2">{copy[mode].intro}</p>
+          <div className="mt-8">
+            <Suspense fallback={<p className="text-ink-2">Loading…</p>}>
+              <FormOrSignedIn mode={mode} searchParams={searchParams} />
+            </Suspense>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+async function FormOrSignedIn({ mode, searchParams }: { mode: "signup" | "login"; searchParams: SearchParams }) {
+  const { next } = await searchParams;
+  const returnTo = safeNext(typeof next === "string" ? next : null);
+  // Already logged in, or just signed up or logged in with the form (the page renders again after
+  // the form is sent): go on to where the person was heading, such as the chat they wanted.
+  if (await currentUser()) redirect(returnTo);
+  return <AccountForm mode={mode} next={returnTo} settings={settings} />;
+}

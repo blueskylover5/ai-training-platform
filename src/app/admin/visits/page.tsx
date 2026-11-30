@@ -21,7 +21,10 @@ export default function VisitsPage({ searchParams }: PageProps<"/admin/visits">)
   return (
     <main className="flex-1">
       <div className={`${pageWidth} py-12 sm:py-16`}>
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Visitor log</h1>
+        <p className="text-base">
+          <span className="font-semibold text-ink">Visitor log</span> · <Link href="/admin/accounts">Accounts</Link>
+        </p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Visitor log</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
           Every page view on the site: time ({timeZone.name}, {timeZone.label}), page, IP address, approximate location
           and browser. Records are kept without a time limit. Only you can see this page.

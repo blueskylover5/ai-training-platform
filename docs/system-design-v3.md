@@ -17,7 +17,7 @@
 The service has two jobs:
 
 1. **Attract experts into AI training work.** It shows real market data as charts and figures: how many roles are open, which kinds of work are growing, and what they pay. Doctors, lawyers, engineers, linguists and other professionals can see where their skills are in demand.
-2. **Help them succeed.** When experts run into problems, the site connects them with members of our own team who have already worked through the same problems. The conversation then continues directly between the two people, by chat or meeting.
+2. **Help them succeed.** When experts run into problems, the site connects them with members of our own team who have already worked through the same problems. Since 30 November 2026 the two talk in a one-to-one chat on the site (`CHT-01`); for now the experts are demo profiles (`EXP-13`).
 
 Everything is free. Data comes from AITraining.jobs open data (CC BY 4.0) and, for the optional jobs module, from their partner feed under terms confirmed on 9 November 2026.
 
@@ -40,6 +40,7 @@ Everything is free. Data comes from AITraining.jobs open data (CC BY 4.0) and, f
 - 21 November 2026: at the owner's request, the home page hero names the main AI training platforms (AfterQuery, Outlier, Handshake and DataAnnotation, with their icons and "and more"), asks visitors whether they work on any of them, and offers full support when they run into trouble there. The headline "Stuck on an AI training project? We'll get you through it." is replaced.
 - 23 November 2026: at the owner's request, the Job market and Platform guide pages are one page, **Best platforms** (`/platforms`; menu: "Best platforms"). Its hero names today's top picks from the figures (most open roles, hiring fastest, most roles advertising $100+ an hour, best odds of $100+ an hour) and says we give full support to anyone who has trouble creating an account. Four numbered sections follow (platform ranking, fields in demand, pay, hiring trend), each a short summary with a "View more" button that opens its full table. `/market` redirects there permanently (`TRD-09`, `TRD-10`).
 - 30 November 2026: at the owner's request, the Telegram button on Contact us opens `@yetotensei` (`https://t.me/yetotensei`) instead of `@happyman01110` (`CON-05`).
+- 30 November 2026: at the owner's request, the site has **accounts** and an **Experts** page with **one-to-one chat**. People sign up and log in with an email address and a password (`ACC-01` to `ACC-07`, [ADR 0009](adr/0009-accounts-email-password.md)). `/experts` has one tab per platform with 50 demo expert profiles each, labelled as demo; each card's Chat button opens a chat with that expert, after logging in. Members start conversations; accounts the owner links to an expert profile reply to them. There are no group chats or channels (`EXP-13`, `CHT-01` to `CHT-08`, [ADR 0010](adr/0010-expert-chat-demo-profiles.md)). Conversations are now stored on the site, so `EXP-11` no longer holds, and the contact-request flow (`EXP-01` to `EXP-09`) is on hold.
 
 ### What changed in v3.1 (12 November 2026)
 
@@ -72,8 +73,8 @@ Added the **platform race** page (`TRD-11`): each day, per-platform counts of ne
 | Role | Can | Limits |
 |---|---|---|
 | Visitor | Read trend pages, browse expert profiles (without contact details), browse jobs | No contact requests, alerts or tracker |
-| Member (signed in) | Send contact requests, see an expert's work contact after the expert accepts, use alerts and tracker | Own data only; request limits (`EXP-09`) |
-| Team expert | Edit own profile, set availability and weekly capacity, accept or decline requests, record outcomes | Sees only requests sent to them |
+| Member (signed in) | Chat one-to-one with experts (`CHT-01`); later, contact requests, alerts and tracker | Own data only; chat limits (`CHT-06`) |
+| Team expert | Answer the chats of the expert profile the admin linked to their account (`CHT-04`); later, edit own profile and capacity | Sees only their profile's conversations; can't start chats (`CHT-03`) |
 | Admin | Manage experts, review reports, watch data health, edit trend page text | MFA required; every action audited |
 
 ### Boundaries
@@ -190,6 +191,9 @@ These files hold only the current day's figures. **Saving a copy every day build
 | **Kind of work** (one page each, for example "Law, Medicine & Finance") | Open roles over time, median and typical pay, number of platforms, a short team-written explanation of the work, links to matching team experts and jobs |
 | **Pay** | Median and typical range for every kind of work, side by side |
 | **Best platforms** (`/platforms`; menu: "Best platforms"; `/market` redirects here) | **Hero:** "The best AI training platforms right now" with today's top picks, the leader on each measure (most open roles; hiring fastest, most new roles in the last 7 days; most roles advertising $100+ an hour; best odds of $100+ an hour among platforms with at least 20 open roles), each with its icon where we have one; a box saying we give full support to anyone who has trouble creating an account, with the button to Contact us; links to the four sections. **Today at a glance:** open roles, platforms hiring, new roles in the last 7 days (each with the change since the previous file) and roles advertising $100+ an hour. **1. Platform ranking:** the animated leaderboard with three races (open roles, new roles, $100+ roles), the top 10 with ties at 10th, commentary written from the figures, and a link per race (`#race-new`). **2. Fields in demand:** the top 6 sectors by open roles. **3. Pay:** three highlights, each platform's share of roles advertising $100+ an hour (platforms with at least 20 open roles), and advertised hourly pay by sector. **4. Hiring trend:** new roles per week for the last 12 weeks. Every section has a "View more" button that opens its full table (all platforms, all sectors, the full pay table, the weekly figures). It ends with a "Struggling with AI training?" box linking to the Contact us page |
+| **Experts** (`/experts`; menu: "Experts") | **Hero:** "Chat with experts on your AI training platform", the three steps (pick your platform, choose an expert, log in and chat), sign-up and log-in buttons (or "Your messages" when logged in), and a note that the profiles are demo. **Choose your platform:** one tab per platform from the home page's list (`/experts/<platform>`); each shows that platform's 50 demo experts as cards with initials, name, specialty, three help topics, languages, time zone, a "Demo" tag and a **Chat with …** button. Ends with how our experts help (Appendix A, shortened) (`EXP-13`) |
+| **Chat** (`/chat/<expert>`) and **Messages** (`/messages`, `/messages/<id>`) | A member's one-to-one chat with one expert, and the list of their conversations with unread marks. Expert accounts see their profile's conversations on Messages and reply there. Both need logging in (`CHT-01` to `CHT-07`) |
+| **Sign up** (`/signup`) and **Log in** (`/login`) | Name, email and password; after logging in, back to the page you came from. The header shows "Log in", or "Messages" with the number of conversations with something new and "Log out" (`ACC-01` to `ACC-05`) |
 | **Contact us** (`/contact`; menu: "Contact us") | The general contact page (`CON-01` to `CON-06`): a heading and intro, "Prefer to chat?" with the Telegram and Discord buttons, and the "Send us a message" form. It shows no market data. Old `/platforms#contact` links land here |
 
 The **kind-of-work pages** are the main way experts arrive: a nurse searching "AI training jobs for nurses" should land on the right page, see real figures, and find a team expert from the same field.
@@ -273,6 +277,29 @@ stateDiagram-v2
 | `EXP-11` | The site stores only the request, its status and the outcome. Conversations happen off the site and are not recorded by us. |
 | `EXP-12` | Experts MUST NOT ask members for platform logins or account access, and MUST NOT take payments from members. |
 
+### Experts page, accounts and chat (30 November 2026)
+
+The owner asked for an Experts page with chat on the site instead of contact requests. See [ADR 0009](adr/0009-accounts-email-password.md) and [ADR 0010](adr/0010-expert-chat-demo-profiles.md). Until real experts join, the contact-request flow (`EXP-01` to `EXP-09`) is on hold, and `CHT-05` replaces `EXP-11`.
+
+| ID | Requirement |
+|---|---|
+| `EXP-13` | `/experts` has a short hero and one tab per platform from the home page's list, each with that platform's experts as cards (up to 50) with a Chat button. Until real experts join, they are fixed demo profiles from a seeded generator: invented first names and last initials, no photos, ratings or results, and labelled "Demo" on every card and chat. |
+| `ACC-01` | Anyone can sign up with a name, an email address and a password. Emails are unique, compared without capitals. A hidden field turns bots away. |
+| `ACC-02` | Passwords have 10 to 128 characters and are stored only as salted scrypt hashes. |
+| `ACC-03` | Sessions are stored in the database; the browser's cookie (HttpOnly, SameSite=Lax, Secure) holds only a random token, whose hash is stored. A session lasts 30 days from logging in; logging out ends it. |
+| `ACC-04` | In any 15 minutes, at most 5 wrong passwords per account and 10 per network address; at most 5 new accounts per address per hour. A wrong email and a wrong password get the same answer. Addresses and emails are stored for this only as salted hashes. |
+| `ACC-05` | Chat and Messages need logging in. A visitor who presses Chat is sent to log in (or sign up) and comes back to that chat afterwards. Only paths on this site are accepted as the way back. |
+| `ACC-06` | On `/admin/accounts` the owner sees every account, sets a temporary password for someone who forgot theirs (signing them out everywhere), and links or unlinks an account and an expert profile. |
+| `ACC-07` | Not yet built: email verification, password-reset emails and deleting your own account. They need email delivery to any address (a verified domain with Resend) and the privacy policy (`SEC-05`). |
+| `CHT-01` | Chat is one-to-one only, between a member and an expert profile, with at most one conversation per pair. There are no group chats, channels or rooms. |
+| `CHT-02` | Messages have up to 2,000 characters and are stored on our server. An open chat checks for new messages every 4 seconds (every 30 seconds in a background tab). |
+| `CHT-03` | Members start conversations with the Chat button. Expert accounts reply in their profile's conversations and cannot start new ones. |
+| `CHT-04` | An account answers for an expert profile once the owner links them (`ACC-06`). It then sees all of that profile's conversations, earlier ones included. One account per profile. |
+| `CHT-05` | Only a conversation's member and the account linked to its expert profile can read or write it. The admin pages do not show messages. |
+| `CHT-06` | At most 20 messages per minute per account and 10 new conversations per member per day. |
+| `CHT-07` | `/messages` lists your conversations, newest first, with the last message and an unread mark; the header shows how many have something new. |
+| `CHT-08` | Not yet built: reporting a conversation (`EXP-10`), blocking, deleting messages, and email alerts for new messages. |
+
 ### Safeguards
 
 The team agreement (Appendix B) is our main protection: the experts are our team, so platforms will treat their actions as ours. The community rules (Appendix A) are shown on the request form and linked from every profile.
@@ -314,7 +341,11 @@ This module carries over from v2.1 unchanged in substance. It is phase 3 and can
 
 | Entity | Key fields |
 |---|---|
-| `users` | id, email, role (member, expert, admin), status, locale, timezone, created_at |
+| `users` | id, email (lowercased, unique), name, password_hash (scrypt), role (member, expert), expert_slug (the linked demo expert profile, unique), created_at, last_login_at (`ACC-01`, `CHT-04`) |
+| `user_sessions` | id, token_hash (SHA-256 of the cookie's token), user_id, created_at, expires_at (`ACC-03`) |
+| `auth_attempts` | id, kind (login, signup), address_hash, email_hash, succeeded, attempted_at (`ACC-04`) |
+| `conversations` | id, member_id, expert_slug, created_at, last_message_at, last_sender, member_read_at, expert_read_at; one per member and expert (`CHT-01`, `CHT-07`) |
+| `chat_messages` | id, conversation_id, sender (member, expert), sender_user_id, body, created_at (`CHT-02`) |
 | `member_profiles` | user_id, professions[], kinds_of_work[], languages[], country |
 | `consents` | user_id, kind, version, granted_at, revoked_at |
 | `experts` | user_id, display_name, headline, photo_file_id, professions[], kinds_of_work[], languages[], timezone, weekly_capacity, status (active, paused), profile_consent_at |
@@ -362,7 +393,7 @@ All endpoints return JSON with `application/problem+json` errors and are rate-li
 
 | ID | Requirement |
 |---|---|
-| `SEC-01` | MFA for team experts and admins. Members sign in with a magic link or passkey. |
+| `SEC-01` | MFA for team experts and admins. Members sign in with a magic link or passkey. **Owner's decision (30 November 2026):** members sign in with an email address and a password for now (`ACC-01` to `ACC-04`, ADR 0009); expert accounts too, without MFA yet. |
 | `SEC-02` | Object-level authorization on every resource. A member sees only their own requests; an expert sees only requests sent to them. |
 | `SEC-03` | Contact channels are stored server-side and released only under `EXP-04`. Experts use work channels on our domain or work accounts, never personal ones. (The public contact section has a temporary exception; see `CON-05`.) |
 | `SEC-04` | Rate limits per IP and per account. Bot protection on sign-up and on contact requests. |
@@ -434,7 +465,8 @@ Sizes are rough, for one or two developers.
 | Email delivery for contact messages | Resolved for now | Operations | Resend, to the owner's Gmail address, decided 19 Nov 2026 (`CON-03`). Until the product domain is verified with Resend, emails come from onboarding@resend.dev and can only go to the address the Resend account was opened with |
 | How expert names appear (full name or first name) | Pending | Operations | Needs each expert's written consent |
 | Jobs module in the first release | Pending | Product owner | Recommended: after experts (phase 3) |
-| Privacy policy, terms of use, disclaimers | Pending | Legal | Include "no guarantee of work" and "experts give general guidance" |
+| Privacy policy, terms of use, disclaimers | Pending | Legal | Include "no guarantee of work" and "experts give general guidance". Since 30 November 2026 it must also cover accounts (name, email, password hash) and stored chat messages, including how long they are kept |
+| Real experts to replace the demo profiles | Pending | Operations | `EXP-13`: who they are, how their names appear, and which profile addresses they take over (ADR 0010) |
 
 ---
 
@@ -459,6 +491,10 @@ Sizes are rough, for one or two developers.
 | AT-15 | A contact-form message with a wrong email address or with a too-short message is refused with a clear message, and what was typed is kept. |
 | AT-16 | A fourth contact-form message from the same address within an hour is refused; a filled hidden field stores nothing. |
 | AT-17 | Opening a page records one visit with its time, page and IP address; moving to another page through the menu records another. `/admin/visits` asks for the admin password and then lists both. |
+| AT-18 | A visitor who presses Chat on an expert's card is sent to log in, can sign up from there, and lands back in that chat. |
+| AT-19 | A member's message reaches the account linked to that expert profile, whose reply appears in the member's open chat within a few seconds. Another member or expert account cannot open or write in the conversation. |
+| AT-20 | An expert account cannot start a conversation; there is no way to create a group chat or channel. |
+| AT-21 | A sixth wrong password for one account within 15 minutes is refused even when correct, and works again after the wait. |
 
 ---
 
