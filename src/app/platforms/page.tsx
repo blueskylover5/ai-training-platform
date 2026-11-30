@@ -74,7 +74,7 @@ export default function BestPlatformsPage() {
         <LiveSections />
       </Suspense>
       {/* The page ends with the way to get help, which has its own page (CON-01). */}
-      <div className={`${pageWidth} pb-16 sm:pb-24`}>
+      <div className={`${pageWidth} py-16 sm:py-24`}>
         <ContactTeaser />
       </div>
     </main>
