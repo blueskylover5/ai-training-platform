@@ -269,6 +269,8 @@ export const conversations = pgTable(
     expertSlug: text("expert_slug").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Which side wrote the newest message; with the read times below it gives the unread marks. */
+    lastSender: text("last_sender", { enum: ["member", "expert"] }).notNull().default("member"),
     memberReadAt: timestamp("member_read_at", { withTimezone: true }),
     expertReadAt: timestamp("expert_read_at", { withTimezone: true }),
   },

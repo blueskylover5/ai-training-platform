@@ -1,5 +1,5 @@
 {
-  "id": "ea927070-aab5-4bed-8085-79c8d2906608",
+  "id": "2d7fcb28-ba71-4313-9704-18eefde8663d",
   "prevId": "dc8a1195-2934-4d08-8178-c706832f592a",
   "version": "7",
   "dialect": "postgresql",
@@ -355,6 +355,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "last_sender": {
+          "name": "last_sender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'member'"
         },
         "member_read_at": {
           "name": "member_read_at",

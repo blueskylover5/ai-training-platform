@@ -22,6 +22,7 @@ CREATE TABLE "conversations" (
 	"expert_slug" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"last_message_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"last_sender" text DEFAULT 'member' NOT NULL,
 	"member_read_at" timestamp with time zone,
 	"expert_read_at" timestamp with time zone
 );
