@@ -56,22 +56,21 @@ async function MemberChat({ params }: { params: PageProps<"/chat/[slug]">["param
   const conversation = await memberConversation(db, user, expert.slug);
   const initial = conversation ? await latestMessages(db, conversation.id) : [];
   if (conversation) await markRead(db, conversation);
-  const first = expert.name.split(" ")[0];
 
   return (
     <ChatFrame
       back={back}
       avatar={<PlatformIcon platform={expert.platform} tone={expert.tone} />}
-      title={expert.name}
+      title={expert.title}
       tag={<DemoTag />}
-      subtitle={`${expert.platform.name} expert · ${expert.specialty}`}
+      subtitle={expert.specialty}
     >
       <ChatThread
         conversationId={conversation?.id ?? null}
         expertSlug={expert.slug}
         side="member"
         initial={initial}
-        otherName={first}
+        otherName={`the ${expert.title}`}
         settings={chatSettings}
       />
     </ChatFrame>

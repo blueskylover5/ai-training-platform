@@ -27,12 +27,12 @@ describe("demo experts: one per platform (EXP-13)", () => {
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
-  it("makes the same people every time, with different first names and listed topics only", () => {
+  it("names no one: each expert is called after their platform, with listed topics only", () => {
     expect(findExpert("outlier")).toBe(findExpert("outlier"));
-    const firstNames = demoExperts().map((e) => e.name.split(" ")[0]);
-    expect(new Set(firstNames).size).toBe(firstNames.length);
+    expect(findExpert("afterquery")?.title).toBe("AfterQuery expert");
     for (const expert of demoExperts()) {
-      expect(expert.name).toMatch(/^\S+ [A-Z]\.$/);
+      expect(expert.title).toBe(`${expert.platform.name} expert`);
+      expect(expert).not.toHaveProperty("name");
       expect(expert.helpsWith).toHaveLength(3);
       for (const tag of expert.helpsWith) expect(problemTags).toContain(tag);
       expect(expert.languages[0]).toBe("English");

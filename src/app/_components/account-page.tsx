@@ -21,7 +21,7 @@ const copy = {
   },
   login: {
     title: "Log in",
-    intro: "Log in to chat with our AI training experts and see your messages.",
+    intro: "Log in with your email and password to chat with our AI training experts. Experts: use the login you were given.",
   },
 } as const;
 
@@ -51,6 +51,8 @@ async function FormOrSignedIn({ mode, searchParams }: { mode: "signup" | "login"
   const returnTo = safeNext(typeof next === "string" ? next : null);
   // Already logged in, or just signed up or logged in with the form (the page renders again after
   // the form is sent): go on to where the person was heading, such as the chat they wanted.
-  if (await currentUser()) redirect(returnTo);
+  // Experts go to their conversations, unless they were heading somewhere in particular (ACC-08).
+  const user = await currentUser();
+  if (user) redirect(typeof next !== "string" && user.role === "expert" && user.expertSlug ? "/messages" : returnTo);
   return <AccountForm mode={mode} next={returnTo} settings={settings} />;
 }

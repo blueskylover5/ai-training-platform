@@ -1,6 +1,6 @@
 # ADR 0009: Member accounts with an email address and a password
 
-- **Status:** Accepted
+- **Status:** Accepted, amended 2026-12-01 (expert logins; see the amendment at the end)
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`ACC-01` to `ACC-07`), §10 (`SEC-01`, `SEC-04`, `SEC-05`)
 
@@ -24,3 +24,7 @@ The owner asked for a page where visitors chat with experts, and for registratio
 - Without email verification, anyone can sign up with an address that isn't theirs. Nothing is sent to that address, so the harm is limited to a wrong name in an expert's inbox.
 - A forgotten password needs the owner's help until reset emails exist.
 - Sessions can't be stolen from a copy of the database, because only token hashes are stored.
+
+## Amendment (2026-12-01): the owner creates expert logins
+
+At the owner's request, experts don't sign up. On `/admin/accounts` the owner picks an expert, types an email, and types a password or leaves it empty to have one made up (shown once). The account is created as that expert's login straight away (`ACC-08`). The expert logs in on `/login` like anyone else and lands on their Messages page. Linking an existing account to an expert still works.

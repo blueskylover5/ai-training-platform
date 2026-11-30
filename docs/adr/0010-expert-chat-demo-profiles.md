@@ -1,6 +1,6 @@
 # ADR 0010: One-to-one chat with experts on the site, starting with demo profiles
 
-- **Status:** Accepted, amended 2026-11-30 (one expert per platform; see the amendment at the end)
+- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names); see the amendments at the end
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`EXP-13`, `CHT-01` to `CHT-08`; replaces `EXP-11` for now)
 
@@ -51,3 +51,7 @@ The owner clarified the same day: each AI training platform has **one** expert, 
 - **Earlier data:** migration `0007_one_expert_per_platform` moves conversations and expert links made for the earlier addresses (such as `outlier-07`):
   - A member's conversations with several experts of one platform become one conversation, keeping every message.
   - When several accounts were linked to experts of one platform, the first keeps the platform's expert and the others become member accounts.
+
+## Amendment (2026-12-01): no expert names
+
+At the owner's request, experts have no personal names on the site. Each is called after their platform ("AfterQuery expert"), the cards say "Platform expert" with the "Demo" tag, and the buttons say "Chat with the expert". The demo profiles no longer have generated names. Expert logins are created by the owner (ADR 0009, `ACC-08`).

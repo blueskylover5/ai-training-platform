@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { linkExpertAsAdmin, listAccounts, resetPasswordAsAdmin, unlinkExpertAsAdmin } from "../../src/accounts/admin";
+import {
+  createExpertLoginAsAdmin,
+  expertsWithLogin,
+  linkExpertAsAdmin,
+  listAccounts,
+  resetPasswordAsAdmin,
+  unlinkExpertAsAdmin,
+} from "../../src/accounts/admin";
 import { logIn } from "../../src/accounts/credentials";
 import { hashPassword } from "../../src/accounts/password";
 import { createSession, sessionUser } from "../../src/accounts/sessions";
@@ -85,7 +92,64 @@ describe("admin: linking expert profiles (CHT-04)", () => {
 
     const taken = await linkExpertAsAdmin(asAdmin(), 1, "outlier");
     expect(taken.ok).toBe(false);
-    if (!taken.ok) expect(taken.error).toContain("already linked to team@example.com");
+    if (!taken.ok) expect(taken.error).toContain("already has a login: team@example.com");
     expect(await resetPasswordAsAdmin(asAdmin(), 99)).toEqual({ ok: false, error: "That account no longer exists." });
+  });
+});
+
+describe("admin: creating expert logins (ACC-08)", () => {
+  const logInWith = (email: string, password: string) => {
+    const form = new FormData();
+    form.set("email", email);
+    form.set("password", password);
+    return logIn(handle.db, form, { address: "203.0.113.7", hashSecret: "s" });
+  };
+
+  it("does nothing without the admin password", async () => {
+    expect(await createExpertLoginAsAdmin(asStranger(), { expertSlug: "afterquery", email: "aq@example.com", password: "" })).toEqual({
+      ok: false,
+      error: "Please sign in to the admin pages again.",
+    });
+  });
+
+  it("creates a login the expert can use straight away, answering that expert's chats", async () => {
+    const result = await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "afterquery", email: " AQ@Example.com ", password: "typed password 123" });
+
+    expect(result).toEqual({ ok: true, message: "Login created for the AfterQuery expert: aq@example.com, with the password you typed." });
+    const outcome = await logInWith("aq@example.com", "typed password 123");
+    expect(outcome.status).toBe("signed-in");
+    if (outcome.status === "signed-in") {
+      expect(outcome.user).toMatchObject({ name: "AfterQuery expert", role: "expert", expertSlug: "afterquery" });
+    }
+    expect(await expertsWithLogin(handle.db)).toEqual(new Set(["afterquery"]));
+  });
+
+  it("makes up a password when none is typed, and shows it once", async () => {
+    const result = await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "outlier", email: "outlier@example.com", password: "" });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok || !result.password) throw new Error("expected a made-up password");
+    expect(result.message).toContain("isn't shown again");
+    expect((await logInWith("outlier@example.com", result.password)).status).toBe("signed-in");
+  });
+
+  it("refuses a second login for one expert, an email already in use, and bad details", async () => {
+    await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "afterquery", email: "aq@example.com", password: "" });
+
+    const second = await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "afterquery", email: "other@example.com", password: "" });
+    expect(second.ok).toBe(false);
+    if (!second.ok) expect(second.error).toContain("already has a login: aq@example.com");
+
+    const usedEmail = await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "mercor", email: "MAYA@example.com", password: "" });
+    expect(usedEmail.ok).toBe(false);
+    if (!usedEmail.ok) expect(usedEmail.error).toContain("already an account with this email");
+
+    expect(await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "nobody", email: "x@example.com", password: "" })).toEqual({
+      ok: false,
+      error: "Please pick an expert.",
+    });
+    expect((await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "mercor", email: "not-an-email", password: "" })).ok).toBe(false);
+    expect((await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "mercor", email: "m@example.com", password: "short" })).ok).toBe(false);
+    expect(await expertsWithLogin(handle.db)).toEqual(new Set(["afterquery"]));
   });
 });

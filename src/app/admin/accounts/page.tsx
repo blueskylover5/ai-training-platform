@@ -4,20 +4,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { listAccounts } from "@/accounts/admin";
-import { siteConfig, visitConfig } from "@/config";
+import { expertsWithLogin, listAccounts } from "@/accounts/admin";
+import { accountConfig, siteConfig, visitConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { demoExperts, findExpert } from "@/experts/demo";
 import { adminAccess, adminSettings } from "@/visits/admin-auth";
 import { pageWidth } from "../../_components/page-width";
 import { AccountActions } from "./account-actions";
+import { CreateExpertLogin } from "./create-expert-login";
 
 export const metadata: Metadata = {
   title: `Accounts · ${siteConfig.shortName}`,
   robots: { index: false, follow: false },
 };
 
-/** Member accounts and expert links (ACC-06, CHT-04), for the owner only: proxy.ts asks for the admin password. */
+/** Expert logins, member accounts and expert links (ACC-06, ACC-08, CHT-04), for the owner only: proxy.ts asks for the admin password. */
 export default function AccountsPage({ searchParams }: PageProps<"/admin/accounts">) {
   return (
     <main className="flex-1">
@@ -27,9 +28,9 @@ export default function AccountsPage({ searchParams }: PageProps<"/admin/account
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Accounts</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
-          Everyone who has signed up. To let someone answer chats as one of the demo experts, link their account to that
-          expert profile; they then see its conversations on their Messages page. Until reset emails exist, set a
-          temporary password here when someone forgets theirs. Chat messages are private and not shown here.
+          Give each expert a login here: they log in with it and answer that expert&apos;s chats on their Messages page.
+          Below are all accounts, experts&apos; and members&apos;. Until reset emails exist, set a temporary password here when
+          someone forgets theirs. Chat messages are private and not shown here.
         </p>
         <Suspense fallback={<p className="mt-10 text-ink-2">Loading accounts…</p>}>
           <Accounts searchParams={searchParams} />
@@ -38,7 +39,7 @@ export default function AccountsPage({ searchParams }: PageProps<"/admin/account
       {/* Suggestions for the "Link" boxes: every demo expert profile. */}
       <datalist id="expert-profiles">
         {demoExperts().map((e) => (
-          <option key={e.slug} value={e.slug} label={`${e.platform.name} · ${e.name}`} />
+          <option key={e.slug} value={e.slug} label={e.title} />
         ))}
       </datalist>
     </main>
@@ -63,13 +64,25 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number.parseInt(String(pageParam ?? "1"), 10) || 1);
   await connection();
-  const { accounts, total, hasMore } = await listAccounts(getDb(), page, pageSize);
+  const db = getDb();
+  const [{ accounts, total, hasMore }, withLogin] = await Promise.all([listAccounts(db, page, pageSize), expertsWithLogin(db)]);
+  const experts = demoExperts().map((e) => ({ slug: e.slug, title: e.title, taken: withLogin.has(e.slug) }));
+  const createForm = <CreateExpertLogin experts={experts} passwordMinChars={accountConfig.passwordMinChars} />;
 
-  if (total === 0) return <p className="mt-10 text-lg text-ink-2">Nobody has signed up yet.</p>;
+  if (total === 0) {
+    return (
+      <>
+        {createForm}
+        <p className="mt-10 text-lg text-ink-2">No accounts yet.</p>
+      </>
+    );
+  }
 
   return (
     <>
-      <p className="mt-8 text-base text-ink-2">
+      {createForm}
+      <h2 className="mt-12 text-xl font-semibold text-ink">All accounts</h2>
+      <p className="mt-2 text-base text-ink-2">
         {total} {total === 1 ? "account" : "accounts"} · times in {timeZone.name} ({timeZone.label})
       </p>
       <ul role="list" className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
@@ -87,7 +100,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                 <p className="mt-2 text-sm">
                   {expert ? (
                     <span className="rounded-full bg-brand-wash px-3 py-1 font-medium text-brand-ink">
-                      Expert: {expert.name} · {expert.platform.name} ({expert.slug})
+                      {expert.title} ({expert.slug})
                     </span>
                   ) : (
                     <span className="text-ink-3">Member</span>
