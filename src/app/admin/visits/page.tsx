@@ -9,6 +9,7 @@ import { getDb } from "@/db/server";
 import { adminAccess, adminSettings } from "@/visits/admin-auth";
 import { browserLabel, recentVisits, visitSummary, type SiteVisit } from "@/visits/report";
 import { pageWidth } from "../../_components/page-width";
+import { AdminNav } from "../admin-nav";
 import { VisitTable, type VisitRow } from "./visit-table";
 
 export const metadata: Metadata = {
@@ -21,9 +22,7 @@ export default function VisitsPage({ searchParams }: PageProps<"/admin/visits">)
   return (
     <main className="flex-1">
       <div className={`${pageWidth} py-12 sm:py-16`}>
-        <p className="text-base">
-          <span className="font-semibold text-ink">Visitor log</span> · <Link href="/admin/accounts">Accounts</Link>
-        </p>
+        <AdminNav current="/admin/visits" />
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Visitor log</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
           Every page view on the site: time ({timeZone.name}, {timeZone.label}), page, IP address, approximate location

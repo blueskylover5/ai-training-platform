@@ -44,6 +44,7 @@ Everything is free. Data comes from AITraining.jobs open data (CC BY 4.0) and, f
 - 30 November 2026, later: the owner clarified that there is **one expert per platform**, all on one page. `/experts` now shows 50 platforms A to Z, each with one demo expert and a placeholder platform icon instead of a photo; the per-platform tabs are gone (`/experts/<platform>` goes to `/experts`). Conversations and expert links made for the earlier addresses (such as `outlier-07`) moved to the platform's expert (`outlier`) (`EXP-13`).
 - 1 December 2026: at the owner's request, experts have **no names** on the site: each is "the <platform> expert" (for example "AfterQuery expert"), and the buttons say "Chat with the expert". The owner **creates each expert's login** (email and password) on `/admin/accounts`; the expert logs in on the log-in page and lands on their Messages page (`ACC-08`, `CHT-04`, `EXP-13`).
 - 1 December 2026, later: at the owner's request, the header's unread count and the Messages page update **without reloading** (`CHT-07`).
+- 1 December 2026, later: at the owner's request, a new admin page, **Chats** (`/admin/chats`), shows every conversation with every expert in one place. The owner can read them, reply as the expert, and delete messages or whole conversations (`CHT-09`). `CHT-05` changed accordingly: the owner can now read members' chats, which the privacy policy must say.
 
 ### What changed in v3.1 (12 November 2026)
 
@@ -299,9 +300,10 @@ The owner asked for an Experts page with chat on the site instead of contact req
 | `CHT-02` | Messages have up to 2,000 characters and are stored on our server. An open chat checks for new messages every 4 seconds (every 30 seconds in a background tab). |
 | `CHT-03` | Members start conversations with the Chat button. Expert accounts reply in their profile's conversations and cannot start new ones. |
 | `CHT-04` | An account answers for an expert profile once the owner creates it as that expert's login (`ACC-08`) or links an existing account to the expert (`ACC-06`). It then sees all of that profile's conversations, earlier ones included. One account per profile. |
-| `CHT-05` | Only a conversation's member and the account linked to its expert profile can read or write it. The admin pages do not show messages. |
+| `CHT-05` | Only a conversation's member, the account linked to its expert profile, and the owner on the admin Chats page (`CHT-09`, since 1 December 2026) can read or write it. |
 | `CHT-06` | At most 20 messages per minute per account and 10 new conversations per member per day. |
 | `CHT-07` | `/messages` lists your conversations, newest first, with the last message and an unread mark; the header shows how many have something new. Both stay current without reloading: they check every 5 seconds while the page is open (every 30 seconds in a background tab), and at once when a chat has read something, so new messages show and read ones clear straight away. |
+| `CHT-09` | `/admin/chats` (owner's request, 1 December 2026; behind the admin password) lists every conversation with every expert, newest first, with totals (all conversations, waiting for a reply) and filters by expert and "waiting for a reply". Opening one shows all its messages; the owner can reply as that conversation's expert (the member sees it as the expert's reply), delete a message, or delete the whole conversation, each after a confirmation. The list and the open conversation update by themselves. Reading there marks nothing read for the member or the expert. |
 | `CHT-08` | Not yet built: reporting a conversation (`EXP-10`), blocking, deleting messages, and email alerts for new messages. |
 
 ### Safeguards
@@ -469,7 +471,7 @@ Sizes are rough, for one or two developers.
 | Email delivery for contact messages | Resolved for now | Operations | Resend, to the owner's Gmail address, decided 19 Nov 2026 (`CON-03`). Until the product domain is verified with Resend, emails come from onboarding@resend.dev and can only go to the address the Resend account was opened with |
 | How expert names appear (full name or first name) | Pending | Operations | Needs each expert's written consent |
 | Jobs module in the first release | Pending | Product owner | Recommended: after experts (phase 3) |
-| Privacy policy, terms of use, disclaimers | Pending | Legal | Include "no guarantee of work" and "experts give general guidance". Since 30 November 2026 it must also cover accounts (name, email, password hash) and stored chat messages, including how long they are kept |
+| Privacy policy, terms of use, disclaimers | Pending | Legal | Include "no guarantee of work" and "experts give general guidance". Since 30 November 2026 it must also cover accounts (name, email, password hash) and stored chat messages, including how long they are kept and, since 1 December 2026, that the owner can read, answer and delete them (`CHT-09`) |
 | Real experts to replace the demo profiles | Pending | Operations | `EXP-13`: who they are, how their names appear, and which profile addresses they take over (ADR 0010) |
 
 ---
