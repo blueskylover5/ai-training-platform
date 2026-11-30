@@ -274,6 +274,8 @@ export const chatConfig = {
   newChatsPerDay: 10,
   /** How many conversations the Messages page lists. */
   inboxSize: 100,
+  /** CHT-09: how many conversations the admin Chats page lists (newest first). */
+  adminListSize: 200,
 } as const;
 
 /** The home page (19 November 2026). Its words and images are in src/content/landing.ts. */

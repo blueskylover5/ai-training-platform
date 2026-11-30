@@ -1,6 +1,6 @@
 # ADR 0010: One-to-one chat with experts on the site, starting with demo profiles
 
-- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names); see the amendments at the end
+- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names; the owner's Chats page); see the amendments at the end
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`EXP-13`, `CHT-01` to `CHT-08`; replaces `EXP-11` for now)
 
@@ -55,3 +55,15 @@ The owner clarified the same day: each AI training platform has **one** expert, 
 ## Amendment (2026-12-01): no expert names
 
 At the owner's request, experts have no personal names on the site. Each is called after their platform ("AfterQuery expert"), the cards say "Platform expert" with the "Demo" tag, and the buttons say "Chat with the expert". The demo profiles no longer have generated names. Expert logins are created by the owner (ADR 0009, `ACC-08`).
+
+## Amendment (2026-12-01): the owner's Chats page
+
+At the owner's request, the admin pages gain **Chats** (`/admin/chats`, `CHT-09`): every conversation with every expert in one place, behind the admin password.
+
+- **Reading and filtering:** totals (all conversations, waiting for a reply), filters by expert and "waiting for a reply", and every message of any conversation.
+- **Replying:** the owner can reply as the conversation's expert. The message is stored as the expert's with no sending account; the member sees it as the expert's reply.
+- **Deleting:** the owner can delete a single message, which updates who wrote last, or a whole conversation. A conversation left with no messages goes too.
+- **Live updates:** the list and the open conversation refresh every few seconds, like the Messages page.
+- **Unread marks:** reading on the admin page marks nothing read for the member or the expert.
+
+This reverses the earlier rule that the admin pages never show messages (`CHT-05`). Members' chats are no longer seen only by the two people in them, so the privacy policy (§13) must say that the owner can read, answer and delete them.
