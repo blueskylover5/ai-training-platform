@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { ChatMessage, Side } from "@/chat/conversations";
+import { announceUnreadChange } from "./live-updates";
 
 /** The settings the chat needs, passed in so server-only configuration never reaches the browser. */
 export interface ChatSettings {
@@ -55,6 +56,11 @@ export function ChatThread({ conversationId: initialId, expertSlug, side, initia
     });
   }, []);
 
+  // Opening the chat marked it read on the server: let the header's count catch up now (CHT-07).
+  useEffect(() => {
+    announceUnreadChange();
+  }, []);
+
   // Ask for new messages every few seconds while the conversation exists and the page is open.
   useEffect(() => {
     if (conversationId === null) return;
@@ -74,7 +80,12 @@ export function ChatThread({ conversationId: initialId, expertSlug, side, initia
           setError("You've been logged out. Please log in again to keep chatting.");
           return;
         }
-        if (response.ok) merge(((await response.json()) as { messages: ChatMessage[] }).messages);
+        if (response.ok) {
+          const incoming = ((await response.json()) as { messages: ChatMessage[] }).messages;
+          merge(incoming);
+          // The server marks the other side's new messages read as it hands them over.
+          if (incoming.some((m) => m.sender !== side)) announceUnreadChange();
+        }
       } catch {
         // Offline for a moment: the next check tries again.
       } finally {
@@ -95,7 +106,7 @@ export function ChatThread({ conversationId: initialId, expertSlug, side, initia
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [conversationId, merge, settings.pollMs, settings.hiddenPollMs]);
+  }, [conversationId, merge, side, settings.pollMs, settings.hiddenPollMs]);
 
   // Keep the newest message in view, unless the reader has scrolled up to read older ones.
   useLayoutEffect(() => {

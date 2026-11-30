@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/accounts/current";
-import { inbox, sideOf, type InboxEntry } from "@/chat/conversations";
-import { siteConfig } from "@/config";
+import { inbox, sideOf } from "@/chat/conversations";
+import { inboxRows } from "@/chat/inbox-view";
+import { chatConfig, siteConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
-import { initialsOf } from "../_components/chat-frame";
-import { DemoTag, MemberAvatar, PlatformIcon } from "../_components/expert-avatar";
 import { pageWidth } from "../_components/page-width";
-import { RelativeTime } from "../_components/relative-time";
+import { LiveInbox } from "./live-inbox";
 
 export const metadata: Metadata = {
   title: `Messages · ${siteConfig.shortName}`,
@@ -33,7 +31,7 @@ export default function MessagesPage() {
 async function Inbox() {
   const user = await requireUser("/messages");
   const side = sideOf(user);
-  const entries = await inbox(getDb(), user);
+  const rows = inboxRows(await inbox(getDb(), user), side);
   const expert = side === "expert" && user.expertSlug ? findExpert(user.expertSlug) : null;
 
   return (
@@ -43,65 +41,7 @@ async function Inbox() {
           ? `You're answering as the ${expert?.title ?? "expert"}. Members write first; reply to them here.`
           : "Your one-to-one chats with experts."}
       </p>
-      {entries.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-line bg-surface p-8 text-center">
-          <p className="text-lg font-semibold text-ink">No conversations yet</p>
-          {side === "member" ? (
-            <>
-              <p className="mt-2 text-base leading-7 text-ink-2">Find an expert who knows your platform and say hello.</p>
-              <Link
-                href="/experts"
-                className="mt-5 inline-flex items-center rounded-full bg-brand px-6 py-3 font-semibold text-white hover:no-underline hover:opacity-90"
-              >
-                Find an expert →
-              </Link>
-            </>
-          ) : (
-            <p className="mt-2 text-base leading-7 text-ink-2">When a member writes to you, the conversation appears here.</p>
-          )}
-        </div>
-      ) : (
-        <ul role="list" className="mt-8 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
-          {entries.map((entry) => (
-            <InboxRow key={entry.conversationId} entry={entry} side={side} />
-          ))}
-        </ul>
-      )}
+      <LiveInbox initial={rows} side={side} pollMs={chatConfig.unreadPollMs} hiddenPollMs={chatConfig.hiddenPollMs} />
     </>
-  );
-}
-
-function InboxRow({ entry, side }: { entry: InboxEntry; side: "member" | "expert" }) {
-  const expert = findExpert(entry.expertSlug);
-  const href = side === "member" ? `/chat/${entry.expertSlug}` : `/messages/${entry.conversationId}`;
-  const name = side === "member" ? (expert?.title ?? "Expert") : entry.memberName;
-  const preview = entry.lastMessage ? `${entry.lastMessage.sender === side ? "You: " : ""}${entry.lastMessage.body}` : "";
-  return (
-    <li>
-      <Link href={href} className="flex items-center gap-4 px-4 py-4 hover:bg-tint hover:no-underline sm:px-6">
-        {side === "member" && expert ? (
-          <PlatformIcon platform={expert.platform} tone={expert.tone} size="sm" />
-        ) : (
-          <MemberAvatar initials={initialsOf(entry.memberName)} tone={entry.conversationId} />
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2">
-            <span className={`text-lg text-ink ${entry.unread ? "font-bold" : "font-semibold"}`}>{name}</span>
-            {side === "member" && expert && (
-              <DemoTag />
-            )}
-          </p>
-          <p className={`mt-0.5 truncate text-base ${entry.unread ? "font-medium text-ink" : "text-ink-2"}`}>{preview}</p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          {entry.lastMessage && <RelativeTime iso={entry.lastMessage.createdAt} className="text-sm text-ink-3" />}
-          {entry.unread && (
-            <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">
-              New<span className="sr-only"> messages</span>
-            </span>
-          )}
-        </div>
-      </Link>
-    </li>
   );
 }

@@ -264,6 +264,11 @@ export const chatConfig = {
   pollMs: 4_000,
   /** Slower checking while the tab is in the background. */
   hiddenPollMs: 30_000,
+  /**
+   * CHT-07: how often the header's unread count and the Messages page ask for changes while a
+   * logged-in page is open, so new messages show and read ones clear without reloading.
+   */
+  unreadPollMs: 5_000,
   /** CHT-06: limits per account. */
   messagesPerMinute: 20,
   newChatsPerDay: 10,

@@ -43,6 +43,7 @@ Everything is free. Data comes from AITraining.jobs open data (CC BY 4.0) and, f
 - 30 November 2026: at the owner's request, the site has **accounts** and an **Experts** page with **one-to-one chat**. People sign up and log in with an email address and a password (`ACC-01` to `ACC-07`, [ADR 0009](adr/0009-accounts-email-password.md)). `/experts` has one tab per platform with 50 demo expert profiles each, labelled as demo; each card's Chat button opens a chat with that expert, after logging in. Members start conversations; accounts the owner links to an expert profile reply to them. There are no group chats or channels (`EXP-13`, `CHT-01` to `CHT-08`, [ADR 0010](adr/0010-expert-chat-demo-profiles.md)). Conversations are now stored on the site, so `EXP-11` no longer holds, and the contact-request flow (`EXP-01` to `EXP-09`) is on hold.
 - 30 November 2026, later: the owner clarified that there is **one expert per platform**, all on one page. `/experts` now shows 50 platforms A to Z, each with one demo expert and a placeholder platform icon instead of a photo; the per-platform tabs are gone (`/experts/<platform>` goes to `/experts`). Conversations and expert links made for the earlier addresses (such as `outlier-07`) moved to the platform's expert (`outlier`) (`EXP-13`).
 - 1 December 2026: at the owner's request, experts have **no names** on the site: each is "the <platform> expert" (for example "AfterQuery expert"), and the buttons say "Chat with the expert". The owner **creates each expert's login** (email and password) on `/admin/accounts`; the expert logs in on the log-in page and lands on their Messages page (`ACC-08`, `CHT-04`, `EXP-13`).
+- 1 December 2026, later: at the owner's request, the header's unread count and the Messages page update **without reloading** (`CHT-07`).
 
 ### What changed in v3.1 (12 November 2026)
 
@@ -300,7 +301,7 @@ The owner asked for an Experts page with chat on the site instead of contact req
 | `CHT-04` | An account answers for an expert profile once the owner creates it as that expert's login (`ACC-08`) or links an existing account to the expert (`ACC-06`). It then sees all of that profile's conversations, earlier ones included. One account per profile. |
 | `CHT-05` | Only a conversation's member and the account linked to its expert profile can read or write it. The admin pages do not show messages. |
 | `CHT-06` | At most 20 messages per minute per account and 10 new conversations per member per day. |
-| `CHT-07` | `/messages` lists your conversations, newest first, with the last message and an unread mark; the header shows how many have something new. |
+| `CHT-07` | `/messages` lists your conversations, newest first, with the last message and an unread mark; the header shows how many have something new. Both stay current without reloading: they check every 5 seconds while the page is open (every 30 seconds in a background tab), and at once when a chat has read something, so new messages show and read ones clear straight away. |
 | `CHT-08` | Not yet built: reporting a conversation (`EXP-10`), blocking, deleting messages, and email alerts for new messages. |
 
 ### Safeguards

@@ -6,7 +6,8 @@ import { conversationFor, latestMessages, markRead } from "@/chat/conversations"
 import { siteConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
-import { ChatFrame, ChatLoading, ChatPageShell, chatSettings, initialsOf } from "../../_components/chat-frame";
+import { initialsOf } from "@/chat/inbox-view";
+import { ChatFrame, ChatLoading, ChatPageShell, chatSettings } from "../../_components/chat-frame";
 import { ChatThread } from "../../_components/chat-thread";
 import { MemberAvatar } from "../../_components/expert-avatar";
 
