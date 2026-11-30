@@ -14,11 +14,18 @@ const links = [
 
 /** Site navigation; marks the page you are on. */
 export function MainNav() {
-  const pathname = usePathname();
+  return <NavLinks pathname={usePathname()} />;
+}
+
+/**
+ * The links themselves. With no path (`null`) nothing is marked: the layout shows this while the
+ * address of a page that isn't built ahead (such as a chat) is still unknown.
+ */
+export function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 gap-y-2 text-base">
       {links.map((link) => {
-        const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const current = pathname !== null && (pathname === link.href || pathname.startsWith(`${link.href}/`));
         return (
           <Link
             key={link.href}

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { siteConfig, visitConfig } from "@/config";
 import { AccountNav, AccountNavFallback } from "./_components/account-nav";
 import { Logo } from "./_components/logo";
-import { MainNav } from "./_components/main-nav";
+import { MainNav, NavLinks } from "./_components/main-nav";
 import { pageWidth } from "./_components/page-width";
 import { VisitTracker } from "./_components/visit-tracker";
 import "./globals.css";
@@ -37,7 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Logo withName />
             </Link>
             <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-              <MainNav />
+              {/* Marking the current page needs its address, which pages such as a chat only have at request time. */}
+              <Suspense fallback={<NavLinks pathname={null} />}>
+                <MainNav />
+              </Suspense>
               {/* Reads the session, so it streams in; everything else in the header is static (ACC-03). */}
               <Suspense fallback={<AccountNavFallback />}>
                 <AccountNav />
@@ -47,7 +50,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         {/* No footer, at the owner's request (19 November 2026). The data credit sits with the figures (TRD-04). */}
         {children}
-        <VisitTracker endpoint={visitConfig.endpointPath} />
+        <Suspense fallback={null}>
+          <VisitTracker endpoint={visitConfig.endpointPath} />
+        </Suspense>
       </body>
     </html>
   );
