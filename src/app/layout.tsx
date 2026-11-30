@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import { siteConfig, visitConfig } from "@/config";
+import { AccountNav, AccountNavFallback } from "./_components/account-nav";
 import { Logo } from "./_components/logo";
 import { MainNav } from "./_components/main-nav";
 import { pageWidth } from "./_components/page-width";
@@ -34,7 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="hover:no-underline">
               <Logo withName />
             </Link>
-            <MainNav />
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+              <MainNav />
+              {/* Reads the session, so it streams in; everything else in the header is static (ACC-03). */}
+              <Suspense fallback={<AccountNavFallback />}>
+                <AccountNav />
+              </Suspense>
+            </div>
           </div>
         </header>
         {/* No footer, at the owner's request (19 November 2026). The data credit sits with the figures (TRD-04). */}
