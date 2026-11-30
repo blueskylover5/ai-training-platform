@@ -67,7 +67,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
   const db = getDb();
   const [{ accounts, total, hasMore }, withLogin] = await Promise.all([listAccounts(db, page, pageSize), expertsWithLogin(db)]);
   const experts = demoExperts().map((e) => ({ slug: e.slug, title: e.title, taken: withLogin.has(e.slug) }));
-  const createForm = <CreateExpertLogin experts={experts} passwordMinChars={accountConfig.passwordMinChars} />;
+  const createForm = <CreateExpertLogin experts={experts} passwordMinChars={accountConfig.expertPasswordMinChars} />;
 
   if (total === 0) {
     return (

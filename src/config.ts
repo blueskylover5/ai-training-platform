@@ -225,6 +225,12 @@ export const accountConfig = {
   nameMaxChars: 60,
   emailMaxChars: 254,
   passwordMinChars: 10,
+  /**
+   * ACC-08: shortest password for an expert login the owner creates on the admin page. The owner
+   * chose 4 on 1 December 2026, knowing that a short password is easy to guess and that an expert's
+   * login can read that expert's chats. Members signing up still need `passwordMinChars`.
+   */
+  expertPasswordMinChars: 4,
   /** Longer passwords are refused, so hashing one can't be used to slow the server down. */
   passwordMaxChars: 128,
   /** Password hashing (scrypt). Raising `cost` later still accepts older hashes: each stores its own settings. */

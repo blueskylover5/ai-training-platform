@@ -28,3 +28,5 @@ The owner asked for a page where visitors chat with experts, and for registratio
 ## Amendment (2026-12-01): the owner creates expert logins
 
 At the owner's request, experts don't sign up. On `/admin/accounts` the owner picks an expert, types an email, and types a password or leaves it empty to have one made up (shown once). The account is created as that expert's login straight away (`ACC-08`). The expert logs in on `/login` like anyone else and lands on their Messages page. Linking an existing account to an expert still works.
+
+On 1 December 2026 the owner chose to allow passwords as short as 4 characters for these expert logins (`accountConfig.expertPasswordMinChars`), to use one simple password for the experts. Members signing up still need 10. **Risk, accepted by the owner:** a short password is easy to guess, and an expert's login can read all of that expert's chats with members. The limit of 5 wrong passwords per account per 15 minutes (`ACC-04`) slows guessing but doesn't stop a guess as common as `1234`. Raising `expertPasswordMinChars` and setting new passwords on `/admin/accounts` undoes it.

@@ -125,7 +125,7 @@ const newLoginSchema = z.object({
     z.literal(""),
     z
       .string()
-      .min(accountConfig.passwordMinChars, `Please use at least ${accountConfig.passwordMinChars} characters, or leave it empty to have one made up.`)
+      .min(accountConfig.expertPasswordMinChars, `Please use at least ${accountConfig.expertPasswordMinChars} characters, or leave it empty to have one made up.`)
       .max(accountConfig.passwordMaxChars, `Please use at most ${accountConfig.passwordMaxChars} characters.`),
   ]),
 });
