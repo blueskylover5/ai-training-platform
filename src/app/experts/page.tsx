@@ -115,12 +115,14 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
       <div className="flex items-start gap-3">
         <PlatformIcon platform={expert.platform} tone={expert.tone} />
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg leading-6 font-semibold text-balance text-ink">{expert.platform.name}</h3>
-          <p className="mt-1 text-sm leading-5 text-ink-2">
-            Expert: <span className="font-medium text-ink">{expert.name}</span>
+          <h3 className="text-lg leading-6 font-semibold text-balance text-ink [overflow-wrap:anywhere]">{expert.platform.name}</h3>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5 text-ink-2">
+            <span>
+              Expert: <span className="font-medium whitespace-nowrap text-ink">{expert.name}</span>
+            </span>
+            <DemoTag />
           </p>
         </div>
-        <DemoTag />
       </div>
       <p className="mt-3 text-sm leading-5 text-ink-2">{expert.specialty}</p>
       <p className="mt-4 text-sm font-medium text-ink">Can help with</p>
