@@ -2,11 +2,12 @@ import { z } from "zod";
 import type { SessionUser } from "../accounts/sessions";
 import { chatConfig } from "../config";
 import type { Db } from "../db/client";
-import { conversationFor, markRead, messagesAfter, sendMessage } from "./conversations";
+import { conversationFor, inbox, markRead, messagesAfter, sendMessage, sideOf, unreadCount } from "./conversations";
+import { inboxRows } from "./inbox-view";
 
 /*
- * The chat's two addresses (CHT-02, CHT-05, ADR 0010), kept apart from the route files so tests can
- * call them with a plain Request and a signed-in person. Answers are never cached.
+ * The chat's addresses (CHT-02, CHT-05, CHT-07, ADR 0010), kept apart from the route files so tests
+ * can call them with a plain Request and a signed-in person. Answers are never cached.
  */
 
 const json = (body: unknown, status = 200) =>
@@ -81,4 +82,17 @@ export async function handleSendRequest(request: Request, user: SessionUser | nu
     case "not-found":
       return json({ error: "Not found." }, 404);
   }
+}
+
+/** GET: how many conversations have something new, for the header badge (CHT-07). */
+export async function handleUnreadRequest(user: SessionUser | null, db: Db): Promise<Response> {
+  if (!user) return json({ error: "Please log in again." }, 401);
+  return json({ unread: await unreadCount(db, user) });
+}
+
+/** GET: the Messages page's rows, newest first, so the page stays current without reloading (CHT-07). */
+export async function handleInboxRequest(user: SessionUser | null, db: Db): Promise<Response> {
+  if (!user) return json({ error: "Please log in again." }, 401);
+  const side = sideOf(user);
+  return json({ rows: inboxRows(await inbox(db, user), side) });
 }

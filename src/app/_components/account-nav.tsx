@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { currentUser } from "@/accounts/current";
 import { unreadCount } from "@/chat/conversations";
+import { chatConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { logOutAction } from "../_actions/account";
+import { UnreadBadge } from "./unread-badge";
 
 /**
  * The account part of the header (ACC-03, CHT-07): "Log in", or "Messages" with the number of
@@ -23,12 +25,8 @@ export async function AccountNav() {
     <div className="flex items-center gap-5 text-base">
       <Link href="/messages" className="flex items-center gap-2 py-1 font-medium text-ink-2 hover:text-ink hover:no-underline">
         Messages
-        {unread > 0 && (
-          <span className="min-w-6 rounded-full bg-accent px-1.5 text-center text-sm font-bold text-brand-deep">
-            {unread}
-            <span className="sr-only"> with new messages</span>
-          </span>
-        )}
+        {/* Keeps itself current: new messages show and read ones clear without reloading. */}
+        <UnreadBadge initial={unread} pollMs={chatConfig.unreadPollMs} hiddenPollMs={chatConfig.hiddenPollMs} />
       </Link>
       <form action={logOutAction}>
         <button type="submit" className="py-1 font-medium text-ink-3 hover:text-ink">

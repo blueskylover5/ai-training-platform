@@ -56,13 +56,6 @@ export function ChatFrame({
   );
 }
 
-/** Initials for a member's name, for the avatar experts see. */
-export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? [words[0], words.at(-1)!] : words;
-  return letters.map((w) => Array.from(w)[0]?.toUpperCase() ?? "").join("") || "?";
-}
-
 export function ChatLoading() {
   return <p className="py-16 text-center text-base text-ink-2">Opening the chat…</p>;
 }

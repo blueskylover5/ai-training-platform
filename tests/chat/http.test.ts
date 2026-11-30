@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { SessionUser } from "../../src/accounts/sessions";
-import { fromThisSite, handleMessagesRequest, handleSendRequest } from "../../src/chat/http";
+import { fromThisSite, handleInboxRequest, handleMessagesRequest, handleSendRequest, handleUnreadRequest } from "../../src/chat/http";
 import type { DbHandle } from "../../src/db/client";
 import { users } from "../../src/db/schema";
 import { createTestDb, resetAccountTables } from "../helpers";
@@ -77,5 +77,50 @@ describe("chat addresses (CHT-02, CHT-05)", () => {
 
     const nothingNew = await handleMessagesRequest(poll(1, 1), "1", maya, handle.db);
     expect((await nothingNew.json()).messages).toEqual([]);
+  });
+});
+
+describe("live unread count and Messages list (CHT-07)", () => {
+  it("counts conversations with something new, and clears once the chat is read", async () => {
+    await handleSendRequest(send({ expertSlug: "outlier", body: "Hello" }), maya, handle.db);
+
+    expect(await (await handleUnreadRequest(expert, handle.db)).json()).toEqual({ unread: 1 });
+    expect(await (await handleUnreadRequest(maya, handle.db)).json()).toEqual({ unread: 0 });
+
+    // The expert's open chat fetches the message, which marks it read.
+    await handleMessagesRequest(poll(1), "1", expert, handle.db);
+    expect(await (await handleUnreadRequest(expert, handle.db)).json()).toEqual({ unread: 0 });
+    expect((await handleUnreadRequest(null, handle.db)).status).toBe(401);
+  });
+
+  it("hands each side its own Messages rows, ready to show", async () => {
+    await handleSendRequest(send({ expertSlug: "outlier", body: "Hello from Maya" }), maya, handle.db);
+
+    const forMaya = (await (await handleInboxRequest(maya, handle.db)).json()).rows;
+    expect(forMaya).toEqual([
+      expect.objectContaining({
+        conversationId: 1,
+        href: "/chat/outlier",
+        name: "Outlier expert",
+        platform: { slug: "outlier", name: "Outlier" },
+        initials: null,
+        demo: true,
+        preview: "You: Hello from Maya",
+        unread: false,
+      }),
+    ]);
+
+    const forExpert = (await (await handleInboxRequest(expert, handle.db)).json()).rows;
+    expect(forExpert).toEqual([
+      expect.objectContaining({ href: "/messages/1", name: "Maya", platform: null, initials: "M", demo: false, preview: "Hello from Maya", unread: true }),
+    ]);
+    expect((await (await handleInboxRequest(leo, handle.db)).json()).rows).toEqual([]);
+    expect((await handleInboxRequest(null, handle.db)).status).toBe(401);
+  });
+
+  it("sends only a line of each last message", async () => {
+    await handleSendRequest(send({ expertSlug: "outlier", body: "x".repeat(1500) }), maya, handle.db);
+    const [row] = (await (await handleInboxRequest(expert, handle.db)).json()).rows;
+    expect(row.preview).toHaveLength(200);
   });
 });
