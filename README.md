@@ -9,7 +9,7 @@ A free service for people who are stuck on AI training work: rejected tasks, fai
 
 The product baseline is [docs/system-design-v3.md](docs/system-design-v3.md). Architecture decisions are in [docs/adr](docs/adr).
 
-**Status:** Phase 1 (Trends) is in development. The home page, collection every 6 hours, the Best platforms page (top picks, platform race, sectors, pay and hiring trend) and the Contact us page work; separate chart pages and share images are next.
+**Status:** Phase 1 (Trends) is in development. The home page, collection every 6 hours, the Best platforms page (top picks, platform race, sectors, pay and hiring trend), the Contact us page, accounts, and the Experts page with one-to-one chat (demo experts for now) work; separate chart pages and share images are next.
 
 ## Stack
 
@@ -74,6 +74,12 @@ On Vercel:
 ## Visitor log
 
 Every page view is recorded with its time, page, IP address, approximate location and browser, and kept without a time limit (`VIS-01` to `VIS-04`, [ADR 0008](docs/adr/0008-visitor-log.md)). Open `/admin/visits` to see it; times show in Japan time (JST). The browser asks for the user name `admin` (or `ADMIN_USER`) and `ADMIN_PASSWORD`. While no password of at least 12 characters is set, the admin pages answer "not found". **Download all as CSV** on that page gives every visit as a spreadsheet. To delete visits, tick them (Shift-click for a range, the header box for the whole page, then "Select all" for every visit) and press **Delete**; it asks for confirmation first.
+
+## Accounts, experts and chat
+
+People sign up at `/signup` and log in at `/login` with an email address and a password (`ACC-01` to `ACC-07`, [ADR 0009](docs/adr/0009-accounts-email-password.md)). `/experts` has one tab per platform with 50 demo expert profiles each; a card's **Chat** button opens `/chat/<expert>` after logging in, and `/messages` lists your conversations (`EXP-13`, `CHT-01` to `CHT-08`, [ADR 0010](docs/adr/0010-expert-chat-demo-profiles.md)). Chat is one-to-one only; there are no group chats or channels. The demo profiles come from `src/experts/demo.ts`; limits are in `accountConfig`, `expertsConfig` and `chatConfig` in `src/config.ts`.
+
+To let a team member answer as one of the demo experts: they sign up as usual, then on `/admin/accounts` (same password as the visitor log) type the expert's address, such as `outlier-07` (the end of the card's chat link), next to their account and press **Link**. Their Messages page then shows that expert's conversations, and they reply there. The same page sets a temporary password for anyone who forgets theirs, until reset emails exist. Chat messages are private: no admin page shows them.
 
 ## Scripts
 

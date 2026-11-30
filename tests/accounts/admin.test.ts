@@ -1,0 +1,88 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { linkExpertAsAdmin, listAccounts, resetPasswordAsAdmin, unlinkExpertAsAdmin } from "../../src/accounts/admin";
+import { logIn } from "../../src/accounts/credentials";
+import { hashPassword } from "../../src/accounts/password";
+import { createSession, sessionUser } from "../../src/accounts/sessions";
+import type { DbHandle } from "../../src/db/client";
+import { users } from "../../src/db/schema";
+import type { AdminSettings } from "../../src/visits/admin-auth";
+import { createTestDb, resetAccountTables } from "../helpers";
+
+const SETTINGS: AdminSettings = { user: "admin", password: "correct horse battery", passwordMinChars: 12 };
+const SIGNED_IN = `Basic ${Buffer.from("admin:correct horse battery").toString("base64")}`;
+
+let handle: DbHandle;
+const asAdmin = () => ({ authorization: SIGNED_IN, settings: SETTINGS, db: handle.db });
+const asStranger = () => ({ authorization: null, settings: SETTINGS, db: handle.db });
+
+beforeAll(async () => {
+  handle = await createTestDb();
+}, 60_000);
+
+afterAll(async () => {
+  await handle.close();
+});
+
+beforeEach(async () => {
+  await resetAccountTables(handle);
+  const passwordHash = await hashPassword("old password 123", { cost: 2 ** 10, blockSize: 8, parallelization: 1, keyLength: 64, saltBytes: 16 });
+  await handle.db.insert(users).values([
+    { email: "maya@example.com", name: "Maya", passwordHash, createdAt: new Date("2026-11-30T01:00:00Z") },
+    { email: "team@example.com", name: "Team member", passwordHash, createdAt: new Date("2026-11-30T02:00:00Z") },
+  ]);
+  vi.spyOn(console, "info").mockImplementation(() => {});
+});
+
+describe("admin: accounts (ACC-06)", () => {
+  it("lists accounts newest first, a page at a time", async () => {
+    const first = await listAccounts(handle.db, 1, 1);
+    expect(first.accounts.map((a) => a.email)).toEqual(["team@example.com"]);
+    expect(first).toMatchObject({ total: 2, hasMore: true });
+    expect((await listAccounts(handle.db, 2, 1)).hasMore).toBe(false);
+  });
+
+  it("does nothing without the admin password", async () => {
+    const denied = { ok: false, error: "Please sign in to the admin pages again." };
+    expect(await resetPasswordAsAdmin(asStranger(), 1)).toEqual(denied);
+    expect(await linkExpertAsAdmin(asStranger(), 1, "outlier-07")).toEqual(denied);
+    expect(await unlinkExpertAsAdmin(asStranger(), 1)).toEqual(denied);
+  });
+
+  it("sets a temporary password that works, and signs the person out everywhere", async () => {
+    const session = await createSession(handle.db, 1);
+    const result = await resetPasswordAsAdmin(asAdmin(), "1");
+
+    expect(result.ok).toBe(true);
+    if (!result.ok || !result.password) throw new Error("expected a password");
+    expect(await sessionUser(handle.db, session.token)).toBeNull();
+
+    const form = new FormData();
+    form.set("email", "maya@example.com");
+    form.set("password", result.password);
+    expect((await logIn(handle.db, form, { address: "203.0.113.7", hashSecret: "s" })).status).toBe("signed-in");
+    form.set("password", "old password 123");
+    expect((await logIn(handle.db, form, { address: "203.0.113.7", hashSecret: "s" })).status).toBe("wrong");
+  }, 30_000);
+});
+
+describe("admin: linking expert profiles (CHT-04)", () => {
+  it("links an account to one demo expert profile, and unlinks it", async () => {
+    expect(await linkExpertAsAdmin(asAdmin(), 2, " Outlier-07 ")).toMatchObject({ ok: true });
+    const [linked] = (await listAccounts(handle.db, 1, 10)).accounts;
+    expect(linked).toMatchObject({ email: "team@example.com", role: "expert", expertSlug: "outlier-07" });
+
+    expect(await unlinkExpertAsAdmin(asAdmin(), 2)).toMatchObject({ ok: true });
+    const [unlinked] = (await listAccounts(handle.db, 1, 10)).accounts;
+    expect(unlinked).toMatchObject({ role: "member", expertSlug: null });
+  });
+
+  it("refuses unknown profiles and profiles already linked to someone else", async () => {
+    expect(await linkExpertAsAdmin(asAdmin(), 2, "nobody-99")).toEqual({ ok: false, error: "Please pick an expert profile from the list." });
+    await linkExpertAsAdmin(asAdmin(), 2, "outlier-07");
+
+    const taken = await linkExpertAsAdmin(asAdmin(), 1, "outlier-07");
+    expect(taken.ok).toBe(false);
+    if (!taken.ok) expect(taken.error).toContain("already linked to team@example.com");
+    expect(await resetPasswordAsAdmin(asAdmin(), 99)).toEqual({ ok: false, error: "That account no longer exists." });
+  });
+});
