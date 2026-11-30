@@ -45,7 +45,7 @@ async function Conversation({ params }: { params: PageProps<"/messages/[id]">["p
       back={{ href: "/messages", label: "Messages" }}
       avatar={<MemberAvatar initials={initialsOf(conversation.memberName)} tone={conversation.id} />}
       title={conversation.memberName}
-      subtitle={`Member · writing to ${expert ? `${expert.name} (${expert.platform.name})` : "you"}`}
+      subtitle={`Member · writing to the ${expert?.title ?? "expert"}`}
     >
       <ChatThread
         conversationId={conversation.id}

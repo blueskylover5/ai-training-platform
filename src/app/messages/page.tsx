@@ -40,7 +40,7 @@ async function Inbox() {
     <>
       <p className="mt-3 text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
         {side === "expert"
-          ? `You're answering as ${expert?.name ?? "an expert"}${expert ? ` (${expert.platform.name})` : ""}. Members write first; reply to them here.`
+          ? `You're answering as the ${expert?.title ?? "expert"}. Members write first; reply to them here.`
           : "Your one-to-one chats with experts."}
       </p>
       {entries.length === 0 ? (
@@ -74,7 +74,7 @@ async function Inbox() {
 function InboxRow({ entry, side }: { entry: InboxEntry; side: "member" | "expert" }) {
   const expert = findExpert(entry.expertSlug);
   const href = side === "member" ? `/chat/${entry.expertSlug}` : `/messages/${entry.conversationId}`;
-  const name = side === "member" ? (expert?.name ?? "Expert") : entry.memberName;
+  const name = side === "member" ? (expert?.title ?? "Expert") : entry.memberName;
   const preview = entry.lastMessage ? `${entry.lastMessage.sender === side ? "You: " : ""}${entry.lastMessage.body}` : "";
   return (
     <li>
@@ -88,10 +88,7 @@ function InboxRow({ entry, side }: { entry: InboxEntry; side: "member" | "expert
           <p className="flex flex-wrap items-center gap-2">
             <span className={`text-lg text-ink ${entry.unread ? "font-bold" : "font-semibold"}`}>{name}</span>
             {side === "member" && expert && (
-              <>
-                <span className="text-sm text-ink-2">{expert.platform.name}</span>
-                <DemoTag />
-              </>
+              <DemoTag />
             )}
           </p>
           <p className={`mt-0.5 truncate text-base ${entry.unread ? "font-medium text-ink" : "text-ink-2"}`}>{preview}</p>

@@ -2,12 +2,18 @@
 
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
-import { linkExpertAsAdmin, resetPasswordAsAdmin, unlinkExpertAsAdmin, type AdminAccountResult } from "@/accounts/admin";
+import {
+  createExpertLoginAsAdmin,
+  linkExpertAsAdmin,
+  resetPasswordAsAdmin,
+  unlinkExpertAsAdmin,
+  type AdminAccountResult,
+} from "@/accounts/admin";
 import { getDb } from "@/db/server";
 import { adminSettings } from "@/visits/admin-auth";
 
 /*
- * The account page's Server Actions (ACC-06, CHT-04). proxy.ts asks for the admin password before
+ * The account page's Server Actions (ACC-06, ACC-08, CHT-04). proxy.ts asks for the admin password before
  * the page loads; each action checks it again, because Server Actions can be called directly.
  */
 
@@ -27,6 +33,16 @@ export async function linkExpertAction(_previous: AdminAccountResult | null, for
 
 export async function unlinkExpertAction(_previous: AdminAccountResult | null, form: FormData): Promise<AdminAccountResult> {
   const result = await unlinkExpertAsAdmin(await deps(), form.get("userId"));
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function createExpertLoginAction(_previous: AdminAccountResult | null, form: FormData): Promise<AdminAccountResult> {
+  const result = await createExpertLoginAsAdmin(await deps(), {
+    expertSlug: form.get("expertSlug"),
+    email: form.get("email"),
+    password: form.get("password"),
+  });
   if (result.ok) refresh();
   return result;
 }

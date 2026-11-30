@@ -109,7 +109,6 @@ async function HeroAccount() {
 }
 
 function ExpertCard({ expert }: { expert: DemoExpert }) {
-  const first = expert.name.split(" ")[0];
   return (
     <li id={expert.slug} className="flex scroll-mt-6 flex-col rounded-2xl border border-line bg-surface p-5 shadow-xs">
       <div className="flex items-start gap-3">
@@ -117,9 +116,7 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-6 font-semibold text-balance text-ink [overflow-wrap:anywhere]">{expert.platform.name}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5 text-ink-2">
-            <span>
-              Expert: <span className="font-medium whitespace-nowrap text-ink">{expert.name}</span>
-            </span>
+            <span>Platform expert</span>
             <DemoTag />
           </p>
         </div>
@@ -145,8 +142,8 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
           prefetch={false}
           className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-base font-semibold text-white hover:no-underline hover:opacity-90"
         >
-          Chat with {first}
-          <span className="sr-only">, the {expert.platform.name} expert</span>
+          Chat with the expert
+          <span className="sr-only"> for {expert.platform.name}</span>
         </Link>
       </div>
     </li>

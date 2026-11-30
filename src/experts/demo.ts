@@ -2,10 +2,11 @@ import { platforms } from "../content/landing";
 
 /*
  * The Experts page's demo profiles (EXP-13, ADR 0010). At the owner's request (30 November 2026)
- * there is one expert for each of 50 AI training platforms, all on one page. For now they are a
- * fixed set of invented people, made by a seeded generator so they never change between builds,
+ * there is one expert for each of 50 AI training platforms, all on one page. Experts have no names
+ * on the site (owner's request, 1 December 2026): each is "the <platform> expert". For now the
+ * profiles are a fixed demo set, made by a seeded generator so they never change between builds,
  * labelled "Demo" wherever they appear, and with no ratings or results, which would be made-up
- * records. Real experts replace them later.
+ * records. The admin gives each expert a login (ACC-08).
  */
 
 export interface ExpertPlatform {
@@ -16,8 +17,8 @@ export interface ExpertPlatform {
 export interface DemoExpert {
   /** Stable address of the profile: the platform's, such as "outlier". Conversations refer to it. */
   slug: string;
-  /** First name and last initial. */
-  name: string;
+  /** How the site names the expert: "AfterQuery expert". Experts have no personal names on the site. */
+  title: string;
   platform: ExpertPlatform;
   specialty: string;
   /** Topics from the controlled list of problem tags (design §6). */
@@ -51,14 +52,6 @@ const morePlatforms = [
 /** The 50 platforms with an expert: the home page's 12 (same names and addresses as there) first. */
 const platformNames = [...platforms.map((p) => p.name), ...morePlatforms];
 
-const firstNames = [
-  "Aiko", "Amara", "Ana", "Andrei", "Arjun", "Ayesha", "Bea", "Carlos", "Chen", "Chidi", "Daniel", "Dara",
-  "Diego", "Elena", "Emeka", "Fatima", "Felix", "Grace", "Hana", "Hiro", "Ines", "Isaac", "Jae", "Jonas",
-  "Kai", "Kemi", "Kenji", "Laila", "Leo", "Lina", "Luca", "Maya", "Mateo", "Mei", "Mina", "Nadia",
-  "Naveen", "Nia", "Noah", "Omar", "Priya", "Rafael", "Rania", "Ravi", "Rosa", "Sami", "Sara", "Sean",
-  "Sofia", "Tariq", "Tomas", "Uma", "Victor", "Yara", "Yuki", "Zainab", "Zoe", "Ivan", "Lucia", "Theo",
-];
-const initialsPool = "ABCDEFGHIJKLMNOPRSTVWYZ";
 
 const specialties = [
   "Coding and code review",
@@ -121,13 +114,11 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 function makeExperts(): DemoExpert[] {
   const random = seeded(20261130);
   const pick = <T,>(items: readonly T[]) => items[Math.floor(random() * items.length)];
-  // A different first name for every expert.
-  const names = shuffled(firstNames, random);
-  return platformNames.map((platformName, i) => {
+  return platformNames.map((platformName) => {
     const platform = { slug: platformSlug(platformName), name: platformName };
     return {
       slug: platform.slug,
-      name: `${names[i]} ${pick(initialsPool.split(""))}.`,
+      title: `${platformName} expert`,
       platform,
       specialty: pick(specialties),
       helpsWith: shuffled(problemTags, random).slice(0, 3),
