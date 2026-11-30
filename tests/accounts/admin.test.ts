@@ -9,6 +9,7 @@ import {
 } from "../../src/accounts/admin";
 import { logIn } from "../../src/accounts/credentials";
 import { hashPassword } from "../../src/accounts/password";
+import { accountConfig } from "../../src/config";
 import { createSession, sessionUser } from "../../src/accounts/sessions";
 import type { DbHandle } from "../../src/db/client";
 import { users } from "../../src/db/schema";
@@ -149,7 +150,26 @@ describe("admin: creating expert logins (ACC-08)", () => {
       error: "Please pick an expert.",
     });
     expect((await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "mercor", email: "not-an-email", password: "" })).ok).toBe(false);
-    expect((await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "mercor", email: "m@example.com", password: "short" })).ok).toBe(false);
+    expect((await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "mercor", email: "m@example.com", password: "abc" })).ok).toBe(false);
     expect(await expertsWithLogin(handle.db)).toEqual(new Set(["afterquery"]));
+  });
+});
+
+describe("admin: short expert passwords, by the owner's choice (ACC-08)", () => {
+  it("accepts a 4-character password for an expert login, and it works on the log-in page", async () => {
+    expect(accountConfig.expertPasswordMinChars).toBe(4);
+    const result = await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "afterquery", email: "afterqueryexperts@example.com", password: "1234" });
+    expect(result.ok).toBe(true);
+
+    const form = new FormData();
+    form.set("email", "afterqueryexperts@example.com");
+    form.set("password", "1234");
+    const outcome = await logIn(handle.db, form, { address: "203.0.113.7", hashSecret: "s" });
+    expect(outcome.status).toBe("signed-in");
+    if (outcome.status === "signed-in") expect(outcome.user).toMatchObject({ role: "expert", expertSlug: "afterquery" });
+  });
+
+  it("still needs 10 characters for members signing up themselves", () => {
+    expect(accountConfig.passwordMinChars).toBe(10);
   });
 });
