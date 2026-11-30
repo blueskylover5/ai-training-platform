@@ -1,4 +1,5 @@
 import {
+  boolean,
   date,
   doublePrecision,
   index,
@@ -196,4 +197,99 @@ export const siteVisits = pgTable(
     referrer: text("referrer"),
   },
   (t) => [index("site_visits_visited_at_idx").on(t.visitedAt), index("site_visits_ip_visited_at_idx").on(t.ip, t.visitedAt)],
+);
+
+/**
+ * Member accounts (ACC-01 to ACC-07, ADR 0009). The email is stored lowercased; the password only as
+ * a salted scrypt hash. An account becomes an expert's when the admin links it to a demo expert
+ * profile (`expertSlug`, CHT-04); it then sees that expert's conversations instead of its own.
+ */
+export const users = pgTable(
+  "users",
+  {
+    id: serial("id").primaryKey(),
+    email: text("email").notNull(),
+    name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    role: text("role", { enum: ["member", "expert"] }).notNull().default("member"),
+    expertSlug: text("expert_slug"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("users_email_idx").on(t.email), uniqueIndex("users_expert_slug_idx").on(t.expertSlug)],
+);
+
+/** Signed-in sessions (ACC-03). The cookie holds a random token; only its SHA-256 hash is stored. */
+export const userSessions = pgTable(
+  "user_sessions",
+  {
+    id: serial("id").primaryKey(),
+    tokenHash: text("token_hash").notNull(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [uniqueIndex("user_sessions_token_hash_idx").on(t.tokenHash), index("user_sessions_user_idx").on(t.userId)],
+);
+
+/**
+ * Log-in and sign-up attempts, for the limits in ACC-04. The network address and the email are
+ * kept only as hashes mixed with a server secret, as for the contact form (CON-04).
+ */
+export const authAttempts = pgTable(
+  "auth_attempts",
+  {
+    id: serial("id").primaryKey(),
+    kind: text("kind", { enum: ["login", "signup"] }).notNull(),
+    addressHash: text("address_hash").notNull(),
+    emailHash: text("email_hash"),
+    succeeded: boolean("succeeded").notNull(),
+    attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("auth_attempts_address_idx").on(t.kind, t.addressHash, t.attemptedAt),
+    index("auth_attempts_email_idx").on(t.kind, t.emailHash, t.attemptedAt),
+  ],
+);
+
+/**
+ * One-to-one conversations between a member and an expert (CHT-01, ADR 0010): at most one per pair,
+ * started by the member. There are no group chats or channels. Each side's "read up to" time drives
+ * the unread marks.
+ */
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: serial("id").primaryKey(),
+    memberId: integer("member_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expertSlug: text("expert_slug").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull().defaultNow(),
+    memberReadAt: timestamp("member_read_at", { withTimezone: true }),
+    expertReadAt: timestamp("expert_read_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("conversations_member_expert_idx").on(t.memberId, t.expertSlug),
+    index("conversations_expert_idx").on(t.expertSlug, t.lastMessageAt),
+  ],
+);
+
+/** Messages in a conversation (CHT-02). `sender` says which side wrote it. */
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: serial("id").primaryKey(),
+    conversationId: integer("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    sender: text("sender", { enum: ["member", "expert"] }).notNull(),
+    senderUserId: integer("sender_user_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("chat_messages_conversation_idx").on(t.conversationId, t.id), index("chat_messages_sender_idx").on(t.senderUserId, t.createdAt)],
 );
