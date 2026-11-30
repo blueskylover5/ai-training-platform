@@ -3,10 +3,7 @@ import { formatDataDate, formatUpdateTime, updateCadence } from "@/trends/presen
 /** TRD-09: the newest figures are older than one missed update. */
 export function StaleNotice({ dataDate, updatedAt }: { dataDate: string; updatedAt: Date }) {
   return (
-    <div role="status" className="flex gap-3 rounded-2xl border border-warning/60 bg-warning-wash px-6 py-5 text-base leading-7 text-ink">
-      <span aria-hidden="true" className="text-lg leading-7 text-warning">
-        ⚠
-      </span>
+    <div role="status" className="rounded-2xl border border-warning/60 bg-warning-wash px-6 py-5 text-base leading-7 text-ink">
       <p>
         <span className="font-medium">Out of date.</span> These figures are from {formatDataDate(dataDate)},{" "}
         {formatUpdateTime(updatedAt)}. We update them {updateCadence()}, and the latest update has not arrived yet.

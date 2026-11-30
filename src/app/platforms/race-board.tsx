@@ -129,7 +129,6 @@ export function RaceBoard({ board }: { board: RaceBoardData }) {
                     : "cursor-not-allowed border-line bg-surface text-ink-3"
               }`}
             >
-              <span aria-hidden="true">{race.emoji}</span>
               {race.label}
             </button>
           );
@@ -153,7 +152,7 @@ export function RaceBoard({ board }: { board: RaceBoardData }) {
 
         <div aria-live="polite" className="mt-6 rounded-xl bg-tint px-5 py-4 sm:px-6 sm:py-5">
           <p className="text-sm font-semibold tracking-wide text-ink-2 uppercase">
-            <span aria-hidden="true">🎙️ </span>Race commentary
+            Race commentary
           </p>
           <ul className="mt-2 flex flex-col gap-1.5 text-base leading-7 text-ink sm:text-lg sm:leading-8">
             {active.commentary.map((line) => (

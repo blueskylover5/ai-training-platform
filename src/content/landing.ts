@@ -27,12 +27,11 @@ export const heroBackgrounds: HeroBackground[] = [
 
 export interface Challenge {
   key: string;
-  /** For example "/images/challenges/rejected.jpg"; null shows the coloured panel with the emoji. */
+  /** For example "/images/challenges/rejected.jpg"; null shows a plain coloured panel. */
   src: string | null;
   alt: string;
   /** Which part of the photo to keep when the card crops it (CSS object-position); centre by default. */
   position?: string;
-  emoji: string;
   title: string;
   text: string;
 }
@@ -43,7 +42,6 @@ export const challenges: Challenge[] = [
     key: "rejected",
     src: "/images/challenges/rejected.jpg",
     alt: "A man at a laptop, holding his head in frustration.",
-    emoji: "🙅",
     title: "Your tasks keep getting rejected",
     text: "Reviewers call your work “too easy”, “low effort” or “not challenging enough”, and you can’t tell what they want.",
   },
@@ -51,7 +49,6 @@ export const challenges: Challenge[] = [
     key: "assessment",
     src: "/images/challenges/assessment.jpg",
     alt: "A woman at a laptop with her hand on her head, worried.",
-    emoji: "📝",
     title: "You can’t pass the assessment",
     text: "You failed the qualification test, and there may be only one try left.",
   },
@@ -59,7 +56,6 @@ export const challenges: Challenge[] = [
     key: "stump",
     src: "/images/challenges/stump.jpg",
     alt: "A man at his desk late at night, head in his hand, in front of an AI assistant on screen.",
-    emoji: "🤖",
     title: "The model solves everything you write",
     text: "Your problems have to defeat models like Gemini, but they keep getting the answer right.",
   },
@@ -67,7 +63,6 @@ export const challenges: Challenge[] = [
     key: "no-work",
     src: "/images/challenges/no-work.jpg",
     alt: "A woman resting her chin on her hand, waiting in front of her laptop.",
-    emoji: "📭",
     title: "No tasks after onboarding",
     text: "You were accepted, but your dashboard has been empty for weeks.",
   },
@@ -76,7 +71,6 @@ export const challenges: Challenge[] = [
     src: "/images/challenges/quality.jpg",
     alt: "A stressed woman with both hands on her head.",
     position: "center 20%",
-    emoji: "📉",
     title: "Your quality score keeps dropping",
     text: "Warnings, lower scores, or the risk of being removed from a project you like.",
   },
@@ -84,7 +78,6 @@ export const challenges: Challenge[] = [
     key: "field",
     src: "/images/challenges/field.jpg",
     alt: "A man at a laptop, hand over his mouth, unsure what to do next.",
-    emoji: "🎓",
     title: "Your expertise isn’t paying off",
     text: "You’re a nurse, lawyer, engineer or teacher, but can’t find the projects that need your field.",
   },

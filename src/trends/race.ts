@@ -22,7 +22,6 @@ export interface RaceEntry {
 
 export interface RaceView {
   key: RaceKey;
-  emoji: string;
   label: string;
   question: string;
   /** Unit after a number: "open roles", "new roles"… */
@@ -100,7 +99,6 @@ export function buildRaces(data: PlatformRaceData, options: RaceOptions): RaceVi
   );
   const openRace: RaceView = {
     key: "open",
-    emoji: "🏁",
     label: "Most open roles",
     question: "Who has the most open roles right now?",
     unit: "open roles",
@@ -118,10 +116,9 @@ export function buildRaces(data: PlatformRaceData, options: RaceOptions): RaceVi
   const counted = platforms.filter((p) => p.stats !== null);
   const notYet = "Starts after the next update.";
   if (!stats || counted.length === 0) {
-    const pending = (key: RaceKey, emoji: string, label: string): RaceView => ({
+    const pending = (key: RaceKey, label: string): RaceView => ({
       ...openRace,
       key,
-      emoji,
       label,
       available: false,
       unavailableNote: notYet,
@@ -129,7 +126,7 @@ export function buildRaces(data: PlatformRaceData, options: RaceOptions): RaceVi
       entries: [],
       dataDate: null,
     });
-    return [openRace, pending("new", "🔥", "Hottest this week"), pending("big-pay", "💰", "Big pay")];
+    return [openRace, pending("new", "Hottest this week"), pending("big-pay", "Big pay")];
   }
 
   const threshold = `$${formatCount(stats.bigPayMinHourlyUsd)}`;
@@ -148,7 +145,6 @@ export function buildRaces(data: PlatformRaceData, options: RaceOptions): RaceVi
   const climber = biggestClimber(fresh, open, options.size);
   const newRace: RaceView = {
     key: "new",
-    emoji: "🔥",
     label: "Hottest this week",
     question: `Who listed the most new roles in the last ${days} days?`,
     unit: "new roles",
@@ -179,7 +175,6 @@ export function buildRaces(data: PlatformRaceData, options: RaceOptions): RaceVi
   const openLeaderHere = openLeader ? bigPay.find((e) => e.slug === openLeader.slug) : undefined;
   const bigPayRace: RaceView = {
     key: "big-pay",
-    emoji: "💰",
     label: "Big pay",
     question: `Who has the most roles advertising ${threshold}+ an hour?`,
     unit: `roles at ${threshold}+/h`,

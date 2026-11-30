@@ -198,12 +198,7 @@ function ChallengeCard({ challenge }: { challenge: Challenge }) {
             style={challenge.position ? { objectPosition: challenge.position } : undefined}
           />
         ) : (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-brand-wash to-accent-wash text-6xl"
-          >
-            {challenge.emoji}
-          </div>
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-br from-brand-wash to-accent-wash" />
         )}
       </div>
       <div className="p-6">
