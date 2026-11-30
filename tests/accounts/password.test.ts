@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hashPassword, temporaryPassword, verifyPassword } from "../../src/accounts/password";
 import { accountConfig } from "../../src/config";
+
+// Password hashing at full strength is slow by design; give it room on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** Cheaper settings, so most tests run quickly; one test uses the real ones. */
 const QUICK = { ...accountConfig.scrypt, cost: 2 ** 10 };

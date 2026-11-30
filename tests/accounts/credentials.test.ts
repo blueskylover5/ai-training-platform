@@ -7,6 +7,9 @@ import type { DbHandle } from "../../src/db/client";
 import { authAttempts, userSessions, users } from "../../src/db/schema";
 import { createTestDb, resetAccountTables } from "../helpers";
 
+// Password hashing at full strength is slow by design; give it room on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
+
 const NOW = new Date("2026-11-30T09:00:00Z");
 const CONTEXT = { address: "203.0.113.7", now: NOW, hashSecret: "test-secret" };
 

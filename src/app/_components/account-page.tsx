@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { safeNext } from "@/accounts/credentials";
 import { currentUser } from "@/accounts/current";
@@ -49,21 +49,8 @@ export function AccountPage({ mode, searchParams }: { mode: "signup" | "login"; 
 async function FormOrSignedIn({ mode, searchParams }: { mode: "signup" | "login"; searchParams: SearchParams }) {
   const { next } = await searchParams;
   const returnTo = safeNext(typeof next === "string" ? next : null);
-  const user = await currentUser();
-  if (user) {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <p className="text-base leading-7 text-ink">
-          You&apos;re logged in as <span className="font-semibold">{user.name}</span> ({user.email}).
-        </p>
-        <Link
-          href={returnTo}
-          className="inline-flex items-center rounded-full bg-brand px-6 py-3 font-semibold text-white hover:no-underline hover:opacity-90"
-        >
-          Continue →
-        </Link>
-      </div>
-    );
-  }
+  // Already logged in, or just signed up or logged in with the form (the page renders again after
+  // the form is sent): go on to where the person was heading, such as the chat they wanted.
+  if (await currentUser()) redirect(returnTo);
   return <AccountForm mode={mode} next={returnTo} settings={settings} />;
 }

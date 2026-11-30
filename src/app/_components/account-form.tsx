@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import type { AccountField, AccountFormState } from "@/accounts/credentials";
 import { logInAction, signUpAction } from "../_actions/account";
 
@@ -33,6 +33,11 @@ export function AccountForm({ mode, next, settings }: { mode: "signup" | "login"
     setSeen(state);
     setAttempt((n) => n + 1);
   }
+
+  // Signed in: load the page the person came from afresh, so it sees the new session cookie.
+  useEffect(() => {
+    if (state.status === "done") window.location.assign(state.next);
+  }, [state]);
 
   const other = mode === "signup" ? "/login" : "/signup";
   const otherHref = next === "/experts" ? other : `${other}?next=${encodeURIComponent(next)}`;
@@ -117,7 +122,7 @@ export function AccountForm({ mode, next, settings }: { mode: "signup" | "login"
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || state.status === "done"}
         className="mt-1 inline-flex h-13 items-center justify-center rounded-full bg-brand px-8 text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
       >
         {mode === "signup" ? (pending ? "Creating your account…" : "Create account") : pending ? "Logging in…" : "Log in"}
@@ -143,6 +148,12 @@ function Notice({ state, mode, otherHref }: { state: AccountFormState; mode: "si
   switch (state.status) {
     case "idle":
       return null;
+    case "done":
+      return (
+        <p role="status" className={`${box} border-good/40 bg-good-wash`}>
+          You&apos;re logged in. Taking you back… <Link href={state.next}>Continue</Link>
+        </p>
+      );
     case "invalid":
       return (
         <p role="alert" className={`${box} border-error/40 bg-error-wash`}>

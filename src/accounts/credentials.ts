@@ -28,7 +28,12 @@ export type AccountFormState =
   /** Log-in: the email or the password is wrong (we don't say which). */
   | { status: "wrong"; values: AccountValues }
   | { status: "limited"; values: AccountValues }
-  | { status: "error"; values: AccountValues };
+  | { status: "error"; values: AccountValues }
+  /**
+   * Signed in; the browser now loads `next` afresh. A server-side redirect would render `next` in
+   * the same response, before the new session cookie is visible to it, and bounce back to log in.
+   */
+  | { status: "done"; next: string; values: AccountValues };
 
 export type AccountOutcome = AccountFormState | { status: "signed-in"; user: SessionUser; session: NewSession };
 

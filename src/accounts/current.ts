@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { accountConfig } from "../config";
 import { getDb } from "../db/server";
@@ -13,6 +14,9 @@ import { sessionUser, type NewSession, type SessionUser } from "./sessions";
 
 /** Read once per request, however many components ask. */
 export const currentUser = cache(async (): Promise<SessionUser | null> => {
+  // Only on real visits, never while a page is prepared ahead of a click (prefetched): the session's
+  // expiry is checked against the time of the visit, and nothing private is prepared early.
+  await connection();
   const token = (await cookies()).get(accountConfig.session.cookie)?.value;
   if (!token) return null;
   return sessionUser(getDb(), token);

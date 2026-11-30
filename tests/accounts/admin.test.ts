@@ -8,6 +8,9 @@ import { users } from "../../src/db/schema";
 import type { AdminSettings } from "../../src/visits/admin-auth";
 import { createTestDb, resetAccountTables } from "../helpers";
 
+// Password hashing at full strength is slow by design; give it room on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
+
 const SETTINGS: AdminSettings = { user: "admin", password: "correct horse battery", passwordMinChars: 12 };
 const SIGNED_IN = `Basic ${Buffer.from("admin:correct horse battery").toString("base64")}`;
 

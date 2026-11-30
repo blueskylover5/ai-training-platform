@@ -24,7 +24,8 @@ async function finish(outcome: AccountOutcome, form: FormData): Promise<AccountF
   if (outcome.status !== "signed-in") return outcome;
   await setSessionCookie(outcome.session);
   const next = typeof form.get("next") === "string" ? String(form.get("next")) : null;
-  redirect(safeNext(next));
+  // The form then loads `next` in a fresh request, which carries the new cookie (see AccountFormState).
+  return { status: "done", next: safeNext(next), values: { name: outcome.user.name, email: outcome.user.email } };
 }
 
 async function attempt(form: FormData, run: typeof signUp): Promise<AccountFormState> {
