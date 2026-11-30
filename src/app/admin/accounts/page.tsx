@@ -28,8 +28,8 @@ export default function AccountsPage({ searchParams }: PageProps<"/admin/account
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Accounts</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
-          Give each expert a login here: they log in with it and answer that expert's chats on their Messages page.
-          Below are all accounts, experts' and members'. Until reset emails exist, set a temporary password here when
+          Give each expert a login here: they log in with it and answer that expert&apos;s chats on their Messages page.
+          Below are all accounts, experts&apos; and members&apos;. Until reset emails exist, set a temporary password here when
           someone forgets theirs. Chat messages are private and not shown here.
         </p>
         <Suspense fallback={<p className="mt-10 text-ink-2">Loading accounts…</p>}>
