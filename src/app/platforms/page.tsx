@@ -85,8 +85,8 @@ function Hero() {
   return (
     <section className="border-b border-line bg-linear-to-b from-brand-wash to-page">
       <div className={`${pageWidth} py-14 sm:py-20`}>
-        <p className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-brand-ink ring-1 ring-brand-soft">
-          <span aria-hidden="true">🏆</span> Updated {updateCadence()}
+        <p className="inline-flex items-center rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-brand-ink ring-1 ring-brand-soft">
+          Updated {updateCadence()}
         </p>
         <h1 className="mt-6 max-w-4xl text-4xl leading-[1.1] font-bold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl">
           The best AI training platforms right now
@@ -105,11 +105,11 @@ function Hero() {
   );
 }
 
-const pickLabels: Record<TopPick["kind"], { icon: string; label: string }> = {
-  mostOpen: { icon: "📋", label: "Most open roles" },
-  mostNew: { icon: "🚀", label: "Hiring fastest" },
-  mostBigPay: { icon: "💰", label: "Most high-paying roles" },
-  bestOdds: { icon: "🎯", label: "Best odds of high pay" },
+const pickLabels: Record<TopPick["kind"], string> = {
+  mostOpen: "Most open roles",
+  mostNew: "Hiring fastest",
+  mostBigPay: "Most high-paying roles",
+  bestOdds: "Best odds of high pay",
 };
 
 async function TopPicks() {
@@ -135,7 +135,7 @@ async function TopPicks() {
 }
 
 function PickCard({ pick, race }: { pick: TopPick; race: PlatformRaceData }) {
-  const { icon, label } = pickLabels[pick.kind];
+  const label = pickLabels[pick.kind];
   const threshold = race.stats ? `$${formatCount(race.stats.bigPayMinHourlyUsd)}` : "";
   const figure = pick.kind === "bestOdds" ? `${pick.value}%` : formatCount(pick.value);
   const text: Record<TopPick["kind"], string> = {
@@ -148,9 +148,7 @@ function PickCard({ pick, race }: { pick: TopPick; race: PlatformRaceData }) {
   };
   return (
     <li className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(11,11,11,0.04)] sm:p-6">
-      <p className="text-sm font-semibold text-brand-ink">
-        <span aria-hidden="true">{icon}</span> {label}
-      </p>
+      <p className="text-sm font-semibold text-brand-ink">{label}</p>
       <h3 className="mt-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink">
         <PlatformIcon name={pick.name} />
         <span className="min-w-0 break-words">{pick.name}</span>
@@ -182,20 +180,15 @@ function SignUpSupport() {
       aria-labelledby="signup-help-heading"
       className="mt-8 flex flex-col gap-6 rounded-2xl bg-brand-deep p-6 text-white sm:mt-10 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
     >
-      <div className="flex gap-4">
-        <span aria-hidden="true" className="text-3xl leading-none sm:text-4xl">
-          🤝
-        </span>
-        <div>
-          <h2 id="signup-help-heading" className="text-xl font-bold tracking-tight sm:text-2xl">
-            Having trouble creating an account?
-          </h2>
-          <p className="mt-2 max-w-2xl text-base leading-7 text-brand-soft sm:text-lg sm:leading-8">
-            Sign-up forms, verification and onboarding tests can stop you before you start. We give{" "}
-            <strong className="font-semibold text-accent">full support</strong> to anyone who gets stuck, until your
-            account is up and running.
-          </p>
-        </div>
+      <div>
+        <h2 id="signup-help-heading" className="text-xl font-bold tracking-tight sm:text-2xl">
+          Having trouble creating an account?
+        </h2>
+        <p className="mt-2 max-w-2xl text-base leading-7 text-brand-soft sm:text-lg sm:leading-8">
+          Sign-up forms, verification and onboarding tests can stop you before you start. We give{" "}
+          <strong className="font-semibold text-accent">full support</strong> to anyone who gets stuck, until your
+          account is up and running.
+        </p>
       </div>
       <HeroCta onDark className="shrink-0" />
     </aside>
