@@ -8,7 +8,7 @@ import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
 import { ChatFrame, ChatLoading, ChatPageShell, chatSettings, initialsOf } from "../../_components/chat-frame";
 import { ChatThread } from "../../_components/chat-thread";
-import { ExpertAvatar } from "../../_components/expert-avatar";
+import { MemberAvatar } from "../../_components/expert-avatar";
 
 export const metadata: Metadata = {
   title: `Conversation · ${siteConfig.shortName}`,
@@ -43,7 +43,7 @@ async function Conversation({ params }: { params: PageProps<"/messages/[id]">["p
   return (
     <ChatFrame
       back={{ href: "/messages", label: "Messages" }}
-      avatar={<ExpertAvatar expert={{ initials: initialsOf(conversation.memberName), tone: conversation.id }} />}
+      avatar={<MemberAvatar initials={initialsOf(conversation.memberName)} tone={conversation.id} />}
       title={conversation.memberName}
       subtitle={`Member · writing to ${expert ? `${expert.name} (${expert.platform.name})` : "you"}`}
     >

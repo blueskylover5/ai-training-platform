@@ -9,7 +9,7 @@ import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
 import { ChatFrame, ChatLoading, ChatPageShell, chatSettings } from "../../_components/chat-frame";
 import { ChatThread } from "../../_components/chat-thread";
-import { DemoTag, ExpertAvatar, PlatformBadge } from "../../_components/expert-avatar";
+import { DemoTag, PlatformIcon } from "../../_components/expert-avatar";
 
 export const metadata: Metadata = {
   title: `Chat · ${siteConfig.shortName}`,
@@ -33,7 +33,7 @@ async function MemberChat({ params }: { params: PageProps<"/chat/[slug]">["param
   if (!expert) notFound();
   const user = await requireUser(`/chat/${slug}`);
 
-  const back = { href: `/experts/${expert.platform.slug}`, label: `${expert.platform.name} experts` };
+  const back = { href: `/experts#${expert.slug}`, label: "All experts" };
   if (sideOf(user) === "expert") {
     // CHT-03: expert accounts answer members; they don't start chats with other experts.
     return (
@@ -61,15 +61,10 @@ async function MemberChat({ params }: { params: PageProps<"/chat/[slug]">["param
   return (
     <ChatFrame
       back={back}
-      avatar={<ExpertAvatar expert={expert} />}
+      avatar={<PlatformIcon platform={expert.platform} tone={expert.tone} />}
       title={expert.name}
       tag={<DemoTag />}
-      subtitle={
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <PlatformBadge platform={expert.platform} eager />
-          {expert.platform.name} · {expert.specialty}
-        </span>
-      }
+      subtitle={`${expert.platform.name} expert · ${expert.specialty}`}
     >
       <ChatThread
         conversationId={conversation?.id ?? null}

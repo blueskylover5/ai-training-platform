@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
       // The Job market page became part of the Best platforms page on 23 November 2026. Permanent (308),
       // so saved links and search results move with it.
       { source: "/market", destination: "/platforms", permanent: true },
+      // The Experts page had a tab per platform on 30 November 2026 for an hour; now every platform
+      // and its expert are on one page (owner's request). Temporary, as /experts/<name> may be reused.
+      { source: "/experts/:platform", destination: "/experts", permanent: false },
     ];
   },
   turbopack: {

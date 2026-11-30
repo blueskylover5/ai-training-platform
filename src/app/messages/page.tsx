@@ -7,7 +7,7 @@ import { siteConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
 import { initialsOf } from "../_components/chat-frame";
-import { DemoTag, ExpertAvatar } from "../_components/expert-avatar";
+import { DemoTag, MemberAvatar, PlatformIcon } from "../_components/expert-avatar";
 import { pageWidth } from "../_components/page-width";
 import { RelativeTime } from "../_components/relative-time";
 
@@ -80,9 +80,9 @@ function InboxRow({ entry, side }: { entry: InboxEntry; side: "member" | "expert
     <li>
       <Link href={href} className="flex items-center gap-4 px-4 py-4 hover:bg-tint hover:no-underline sm:px-6">
         {side === "member" && expert ? (
-          <ExpertAvatar expert={expert} />
+          <PlatformIcon platform={expert.platform} tone={expert.tone} size="sm" />
         ) : (
-          <ExpertAvatar expert={{ initials: initialsOf(entry.memberName), tone: entry.conversationId }} />
+          <MemberAvatar initials={initialsOf(entry.memberName)} tone={entry.conversationId} />
         )}
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
