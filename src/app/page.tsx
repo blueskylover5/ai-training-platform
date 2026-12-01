@@ -147,8 +147,8 @@ function Challenges() {
             These are the problems people bring to us most often. If one of them sounds like you, we can help.
           </p>
         </div>
-        {/* One hairline grid: the 1px gaps show the line colour behind the cards. */}
-        <ul role="list" className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {/* Six separate cards with space between them (owner's request, 1 December 2026). */}
+        <ul role="list" className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {challenges.map((challenge) => (
             <ChallengeCard key={challenge.key} challenge={challenge} />
           ))}
@@ -167,8 +167,8 @@ function Challenges() {
 /** A challenge with its photo on top (owner's request, 1 December 2026: the same photos as before). */
 function ChallengeCard({ challenge }: { challenge: Challenge }) {
   return (
-    <li className="flex flex-col bg-surface">
-      <div className="relative aspect-[3/2] overflow-hidden">
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="relative aspect-[3/2] overflow-hidden border-b border-line">
         <Image
           src={challenge.src}
           alt={challenge.alt}
@@ -178,7 +178,7 @@ function ChallengeCard({ challenge }: { challenge: Challenge }) {
           style={challenge.position ? { objectPosition: challenge.position } : undefined}
         />
       </div>
-      <div className="p-7 sm:p-8">
+      <div className="p-6 sm:p-7">
         <h3 className="text-lg font-semibold tracking-tight text-ink">{challenge.title}</h3>
         <p className="mt-2 text-base leading-7 text-ink-2">{challenge.text}</p>
       </div>

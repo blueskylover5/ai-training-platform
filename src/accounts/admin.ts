@@ -26,7 +26,16 @@ export interface AccountRow {
   lastLoginAt: Date | null;
 }
 
-export async function listAccounts(db: Db, page: number, pageSize: number): Promise<{ accounts: AccountRow[]; total: number; hasMore: boolean }> {
+/** The two kinds of account, each on its own tab of the admin page (owner's request, 1 December 2026). */
+export type AccountKind = AccountRow["role"];
+
+/** One kind of account, newest first, a page at a time. */
+export async function listAccounts(
+  db: Db,
+  kind: AccountKind,
+  page: number,
+  pageSize: number,
+): Promise<{ accounts: AccountRow[]; hasMore: boolean }> {
   const rows = await db
     .select({
       id: users.id,
@@ -38,11 +47,19 @@ export async function listAccounts(db: Db, page: number, pageSize: number): Prom
       lastLoginAt: users.lastLoginAt,
     })
     .from(users)
+    .where(eq(users.role, kind))
     .orderBy(desc(users.createdAt), desc(users.id))
     .limit(pageSize + 1)
     .offset((page - 1) * pageSize);
-  const [{ n }] = await db.select({ n: count() }).from(users);
-  return { accounts: rows.slice(0, pageSize), total: n, hasMore: rows.length > pageSize };
+  return { accounts: rows.slice(0, pageSize), hasMore: rows.length > pageSize };
+}
+
+/** How many accounts of each kind there are, for the tabs. */
+export async function accountCounts(db: Db): Promise<Record<AccountKind, number>> {
+  const rows = await db.select({ role: users.role, n: count() }).from(users).groupBy(users.role);
+  const counts: Record<AccountKind, number> = { expert: 0, member: 0 };
+  for (const row of rows) counts[row.role] = row.n;
+  return counts;
 }
 
 export type AdminAccountResult =
