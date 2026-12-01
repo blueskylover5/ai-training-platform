@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  accountCounts,
   createExpertLoginAsAdmin,
   expertsWithLogin,
   linkExpertAsAdmin,
@@ -46,10 +47,24 @@ beforeEach(async () => {
 
 describe("admin: accounts (ACC-06)", () => {
   it("lists accounts newest first, a page at a time", async () => {
-    const first = await listAccounts(handle.db, 1, 1);
+    const first = await listAccounts(handle.db, "member", 1, 1);
     expect(first.accounts.map((a) => a.email)).toEqual(["team@example.com"]);
-    expect(first).toMatchObject({ total: 2, hasMore: true });
-    expect((await listAccounts(handle.db, 2, 1)).hasMore).toBe(false);
+    expect(first.hasMore).toBe(true);
+    expect((await listAccounts(handle.db, "member", 2, 1)).hasMore).toBe(false);
+  });
+
+  it("keeps expert accounts and user accounts apart, with a count of each, for the tabs", async () => {
+    expect(await accountCounts(handle.db)).toEqual({ expert: 0, member: 2 });
+    expect((await listAccounts(handle.db, "expert", 1, 10)).accounts).toEqual([]);
+
+    await createExpertLoginAsAdmin(asAdmin(), { expertSlug: "afterquery", email: "aq@example.com", password: "" });
+
+    expect(await accountCounts(handle.db)).toEqual({ expert: 1, member: 2 });
+    expect((await listAccounts(handle.db, "expert", 1, 10)).accounts.map((a) => a.email)).toEqual(["aq@example.com"]);
+    expect((await listAccounts(handle.db, "member", 1, 10)).accounts.map((a) => a.email)).toEqual([
+      "team@example.com",
+      "maya@example.com",
+    ]);
   });
 
   it("does nothing without the admin password", async () => {
@@ -79,12 +94,15 @@ describe("admin: accounts (ACC-06)", () => {
 describe("admin: linking expert profiles (CHT-04)", () => {
   it("links an account to one demo expert profile, and unlinks it", async () => {
     expect(await linkExpertAsAdmin(asAdmin(), 2, " Outlier ")).toMatchObject({ ok: true });
-    const [linked] = (await listAccounts(handle.db, 1, 10)).accounts;
-    expect(linked).toMatchObject({ email: "team@example.com", role: "expert", expertSlug: "outlier" });
+    // A linked account moves from the user tab to the expert tab.
+    const { accounts: linked } = await listAccounts(handle.db, "expert", 1, 10);
+    expect(linked).toEqual([expect.objectContaining({ email: "team@example.com", role: "expert", expertSlug: "outlier" })]);
+    expect((await listAccounts(handle.db, "member", 1, 10)).accounts.map((a) => a.email)).toEqual(["maya@example.com"]);
 
     expect(await unlinkExpertAsAdmin(asAdmin(), 2)).toMatchObject({ ok: true });
-    const [unlinked] = (await listAccounts(handle.db, 1, 10)).accounts;
-    expect(unlinked).toMatchObject({ role: "member", expertSlug: null });
+    expect((await listAccounts(handle.db, "expert", 1, 10)).accounts).toEqual([]);
+    const [unlinked] = (await listAccounts(handle.db, "member", 1, 10)).accounts;
+    expect(unlinked).toMatchObject({ email: "team@example.com", role: "member", expertSlug: null });
   });
 
   it("refuses unknown profiles and profiles already linked to someone else", async () => {
