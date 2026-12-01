@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { challenges, heroPlatformNames, heroVideos, platforms, type Challenge, type PlatformMark } from "@/content/landing";
 import { updateCadence } from "@/trends/present";
-import { buttonSize, primaryButton } from "./_components/buttons";
+import { brandOutlineButton, buttonSize, primaryButton } from "./_components/buttons";
 import { HeroCta } from "./_components/hero-cta";
 import { HeroVideo } from "./_components/hero-video";
 import { pageWidth } from "./_components/page-width";
@@ -11,7 +11,7 @@ import { heroLede, heroTitle, lede, panelTitle, sectionTitle } from "./_componen
 /*
  * The home page (19 November 2026): ATRE helps people who are stuck on AI training work. Fresh
  * design (1 December 2026), then at the owner's request the same day: a background video in the
- * hero and a photo for each challenge. "What we do" shows an example of the one-to-one help.
+ * hero and a photo for each challenge. "What we do" has two buttons: Contact us and the Experts page.
  * Words, photos and videos are listed in src/content/landing.ts.
  */
 
@@ -90,29 +90,6 @@ function Hero() {
   );
 }
 
-/**
- * What the help looks like: a short, made-up exchange with a platform expert, labelled as an
- * example. It follows the experts' rules (EXP-12): no task content, no answers. Just the member's
- * message: the expert's reply was removed at the owner's request (1 December 2026).
- */
-function ExampleChat() {
-  const handshake = platforms.find((p) => p.name === "Handshake") ?? { name: "Handshake", logo: null };
-  return (
-    <figure className="mt-6 overflow-hidden rounded-xl border border-line bg-surface">
-      <figcaption className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-        <PlatformLogo platform={handshake} size={28} />
-        <span className="min-w-0 flex-1 text-sm font-semibold text-ink">Handshake expert</span>
-        <span className="rounded-md bg-tint px-1.5 py-0.5 text-xs font-medium text-ink-2 ring-1 ring-line">Example</span>
-      </figcaption>
-      <div className="flex flex-col px-4 py-4 text-[0.9375rem] leading-6">
-        <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-white">
-          I keep failing &ldquo;Attempt 2&rdquo; on the Bibliotheca project.
-        </p>
-      </div>
-    </figure>
-  );
-}
-
 /** "Who is this for?" and "What we do", in their own section below the hero (owner's request). */
 function WhoWeHelp() {
   return (
@@ -137,19 +114,18 @@ function WhoWeHelp() {
           </p>
         </div>
 
-        {/* Compact and a little wider (owner's request, 1 December 2026): a shorter text and a one-message example. */}
+        {/* Compact and a little wider (owner's request, 1 December 2026): a short text and two buttons, no example chat. */}
         <div className="self-start rounded-2xl border border-line bg-tint p-6 sm:p-8 lg:mt-1">
           <h2 className={panelTitle}>What we do</h2>
           <p className="mt-3 text-base leading-7 text-ink-2">
             Tell us where you&apos;re stuck. Someone who knows these projects works through it with you, step by step,
             until you have a complete solution.
           </p>
-          <ExampleChat />
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/contact" className={`${primaryButton} ${buttonSize.lg} w-full sm:w-auto`}>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link href="/contact" className={`${primaryButton} ${buttonSize.lg} w-full sm:w-auto lg:w-full`}>
               Tell us where you&apos;re stuck&nbsp;→
             </Link>
-            <Link href="/experts" className="text-base font-medium">
+            <Link href="/experts" className={`${brandOutlineButton} ${buttonSize.lg} w-full sm:w-auto lg:w-full`}>
               Chat with a platform expert&nbsp;→
             </Link>
           </div>
