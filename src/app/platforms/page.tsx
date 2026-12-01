@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import Image from "next/image";
 import { cache, Suspense, type ReactNode } from "react";
 import { siteConfig, trendsConfig } from "@/config";
-import { platformLogo } from "@/content/landing";
+import { heroVideos, platformLogo } from "@/content/landing";
 import { getDb } from "@/db/server";
 import {
   bigPayOdds,
@@ -31,9 +31,10 @@ import { BarList, WeeklyColumns } from "../_components/charts";
 import { ContactTeaser } from "../_components/contact-teaser";
 import { Credit } from "../_components/credit";
 import { HeroCta } from "../_components/hero-cta";
+import { HeroVideo } from "../_components/hero-video";
 import { NoDataYet, StaleNotice } from "../_components/notices";
 import { pageWidth } from "../_components/page-width";
-import { lede, pageTitle, panelTitle, sectionTitle } from "../_components/typography";
+import { heroLede, heroTitle, lede, panelTitle, sectionTitle } from "../_components/typography";
 import { PayBySectorCard } from "../_components/pay-by-sector-card";
 import { RaceBoard } from "./race-board";
 import { ForwardOldContactLink, ScrollToHash } from "./scroll-to-hash";
@@ -82,26 +83,34 @@ export default function BestPlatformsPage() {
   );
 }
 
+/** The title over a background video (owner's request, 1 December 2026), then today's top picks on white. */
 function Hero() {
   return (
-    <section className="border-b border-line">
-      <div className={`${pageWidth} py-14 sm:py-20`}>
-        <p className="inline-flex items-center gap-2 text-sm font-medium text-ink-2">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-          Updated {updateCadence()}
-        </p>
-        <h1 className={`${pageTitle} mt-5 max-w-4xl`}>The best AI training platforms right now</h1>
-        <p className={`${lede} mt-6 max-w-3xl`}>
-          We compare the AI training platforms {updateCadence()}: how much work each one has, how fast it is hiring and
-          what its roles advertise per hour. These are today&apos;s leaders.
-        </p>
-        <Suspense fallback={<PicksLoading />}>
-          <TopPicks />
-        </Suspense>
-        <SignUpSupport />
-        <SectionNav />
+    <>
+      <section className="relative isolate overflow-hidden text-white">
+        <HeroVideo video={heroVideos.platforms} />
+        <div className={`${pageWidth} py-20 sm:py-28 lg:py-32`}>
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-white/80">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+            Updated {updateCadence()}
+          </p>
+          <h1 className={`${heroTitle} mt-5 max-w-4xl`}>The best AI training platforms right now</h1>
+          <p className={`${heroLede} mt-6 max-w-3xl`}>
+            We compare the AI training platforms {updateCadence()}: how much work each one has, how fast it is hiring
+            and what its roles advertise per hour. These are today&apos;s leaders.
+          </p>
+        </div>
+      </section>
+      <div className="border-b border-line">
+        <div className={`${pageWidth} pt-2 pb-14 sm:pb-20`}>
+          <Suspense fallback={<PicksLoading />}>
+            <TopPicks />
+          </Suspense>
+          <SignUpSupport />
+          <SectionNav />
+        </div>
       </div>
-    </section>
+    </>
   );
 }
 

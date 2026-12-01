@@ -10,6 +10,11 @@ export const primaryButton = `${base} bg-brand text-white hover:bg-brand-strong 
 
 export const secondaryButton = `${base} border border-line-strong bg-surface text-ink hover:border-ink focus-visible:outline-ink`;
 
+/** On a hero's dark video: a white button, and an outlined one beside it. */
+export const lightButton = `${base} bg-white text-ink hover:bg-white/90 focus-visible:outline-white`;
+
+export const ghostButton = `${base} border border-white/45 text-white hover:border-white hover:bg-white/10 focus-visible:outline-white`;
+
 /** Outlined until pointed at, then green: for a button repeated down a page, such as each expert's Chat button. */
 export const quietButton = `${base} border border-line-strong bg-surface text-ink hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-brand`;
 
