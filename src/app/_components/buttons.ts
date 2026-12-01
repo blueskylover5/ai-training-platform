@@ -10,6 +10,9 @@ export const primaryButton = `${base} bg-brand text-white hover:bg-brand-strong 
 
 export const secondaryButton = `${base} border border-line-strong bg-surface text-ink hover:border-ink focus-visible:outline-ink`;
 
+/** White with a green border and green text: a second action beside a green one (owner's request, 1 December 2026). */
+export const brandOutlineButton = `${base} border border-brand bg-white text-brand hover:bg-brand-wash focus-visible:outline-brand`;
+
 /** On a hero's dark video: a white button, and an outlined one beside it. */
 export const lightButton = `${base} bg-white text-ink hover:bg-white/90 focus-visible:outline-white`;
 
