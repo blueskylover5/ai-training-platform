@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { buttonSize, primaryButton } from "./buttons";
+import { sectionTitle } from "./typography";
 
 /** The "Struggling with AI training?" box that sends people to the Contact us page (CON-01). */
 export function ContactTeaser({ className = "" }: { className?: string }) {
   return (
     <section
       aria-labelledby="help-title"
-      className={`flex flex-col items-start gap-6 rounded-3xl bg-brand-wash p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between ${className}`}
+      className={`flex flex-col items-start gap-6 rounded-2xl border border-brand-soft bg-brand-wash p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between ${className}`}
     >
       <div className="max-w-2xl">
-        <h2 id="help-title" className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+        <h2 id="help-title" className={sectionTitle}>
           Struggling with AI training?
         </h2>
         <p className="mt-3 text-lg leading-8 text-ink-2">
@@ -17,9 +19,9 @@ export function ContactTeaser({ className = "" }: { className?: string }) {
       </div>
       <Link
         href="/contact"
-        className="inline-flex shrink-0 items-center rounded-full bg-brand px-7 py-3.5 text-lg font-semibold text-white hover:no-underline hover:opacity-90"
+        className={`${primaryButton} ${buttonSize.lg} w-full shrink-0 sm:w-auto`}
       >
-        Contact us →
+        Contact us&nbsp;→
       </Link>
     </section>
   );

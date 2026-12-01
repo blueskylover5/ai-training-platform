@@ -5,7 +5,7 @@ import type { AdminAccountResult } from "@/accounts/admin";
 import { linkExpertAction, resetPasswordAction, unlinkExpertAction } from "./actions";
 
 const smallButton =
-  "inline-flex h-9 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:border-ink disabled:opacity-50";
+  "inline-flex h-9 items-center rounded-lg border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:border-ink disabled:opacity-50";
 
 function Result({ result }: { result: AdminAccountResult | null }) {
   if (!result) return null;
@@ -69,7 +69,7 @@ export function AccountActions({ userId, linkedTo }: { userId: number; linkedTo:
               name="expertSlug"
               list="expert-profiles"
               placeholder="Expert profile, e.g. outlier"
-              className="h-9 w-60 rounded-full border border-line-strong bg-surface px-4 text-sm text-ink placeholder:text-ink-3 focus:border-series focus:ring-4 focus:ring-series/15 focus:outline-none"
+              className="h-9 w-60 rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-3 focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none"
             />
             <button type="submit" disabled={linking} className={smallButton}>
               {linking ? "Linking…" : "Link"}

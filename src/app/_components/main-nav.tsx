@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { buttonSize, primaryButton } from "./buttons";
 
 /**
  * The Best platforms page replaced "Job market" and "Platform guide" on 23 November 2026 (/market redirects there).
@@ -23,7 +24,7 @@ export function MainNav() {
  */
 export function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 gap-y-2 text-base">
+    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] sm:gap-x-6">
       {links.map((link) => {
         const current = pathname !== null && (pathname === link.href || pathname.startsWith(`${link.href}/`));
         return (
@@ -31,8 +32,8 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
             key={link.href}
             href={link.href}
             aria-current={current ? "page" : undefined}
-            className={`py-1 hover:no-underline ${
-              current ? "font-semibold text-ink underline decoration-2 underline-offset-8" : "text-ink-2 hover:text-ink"
+            className={`py-1 font-medium hover:no-underline ${
+              current ? "text-ink underline decoration-brand decoration-2 underline-offset-[10px]" : "text-ink-2 hover:text-ink"
             }`}
           >
             {link.label}
@@ -42,9 +43,7 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
       <Link
         href="/contact"
         aria-current={pathname === "/contact" ? "page" : undefined}
-        className={`rounded-full bg-brand px-5 py-2 font-semibold text-white hover:opacity-90 ${
-          pathname === "/contact" ? "underline decoration-2 underline-offset-4" : "hover:no-underline"
-        }`}
+        className={`${primaryButton} ${buttonSize.sm} ${pathname === "/contact" ? "underline decoration-2 underline-offset-4" : ""}`}
       >
         Contact us
       </Link>

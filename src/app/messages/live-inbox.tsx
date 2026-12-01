@@ -36,14 +36,14 @@ export function LiveInbox({
 
   if (rows.length === 0) {
     return (
-      <div className="mt-8 rounded-3xl border border-line bg-surface p-8 text-center">
+      <div className="mt-8 rounded-2xl border border-line bg-surface p-8 text-center">
         <p className="text-lg font-semibold text-ink">No conversations yet</p>
         {side === "member" ? (
           <>
             <p className="mt-2 text-base leading-7 text-ink-2">Find an expert who knows your platform and say hello.</p>
             <Link
               href="/experts"
-              className="mt-5 inline-flex items-center rounded-full bg-brand px-6 py-3 font-semibold text-white hover:no-underline hover:opacity-90"
+              className="mt-5 inline-flex h-11 items-center rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-strong hover:no-underline"
             >
               Find an expert →
             </Link>
@@ -56,7 +56,7 @@ export function LiveInbox({
   }
 
   return (
-    <ul role="list" className="mt-8 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+    <ul role="list" className="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
       {rows.map((row) => (
         <li key={row.conversationId}>
           <Link href={row.href} className="flex items-center gap-4 px-4 py-4 hover:bg-tint hover:no-underline sm:px-6">
@@ -75,7 +75,7 @@ export function LiveInbox({
             <div className="flex shrink-0 flex-col items-end gap-1.5">
               {row.lastAt && <RelativeTime iso={row.lastAt} className="text-sm text-ink-3" />}
               {row.unread && (
-                <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-white">
                   New<span className="sr-only"> messages</span>
                 </span>
               )}

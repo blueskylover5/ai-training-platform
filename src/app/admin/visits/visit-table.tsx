@@ -88,7 +88,7 @@ export function VisitTable({ rows, total, timeZoneLabel }: { rows: VisitRow[]; t
   }
 
   const button =
-    "inline-flex h-10 items-center rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div>

@@ -98,7 +98,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                 </p>
                 <p className="mt-2 text-sm">
                   {expert ? (
-                    <span className="rounded-full bg-brand-wash px-3 py-1 font-medium text-brand-ink">
+                    <span className="rounded-md bg-brand-wash px-2 py-0.5 font-medium text-brand-ink">
                       {expert.title} ({expert.slug})
                     </span>
                   ) : (

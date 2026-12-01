@@ -1,23 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { landingConfig } from "@/config";
-import {
-  challenges,
-  heroBackgrounds,
-  heroPlatformNames,
-  platforms,
-  type Challenge,
-  type PlatformMark,
-} from "@/content/landing";
+import type { ReactNode } from "react";
+import { challenges, heroPlatformNames, platforms, type Challenge, type PlatformMark } from "@/content/landing";
 import { updateCadence } from "@/trends/present";
-import { HeroBackdrop } from "./_components/hero-backdrop";
+import { buttonSize, primaryButton } from "./_components/buttons";
 import { HeroCta } from "./_components/hero-cta";
 import { pageWidth } from "./_components/page-width";
+import { lede, pageTitle, panelTitle, sectionTitle } from "./_components/typography";
 
 /*
- * The home page (19 November 2026): ATRE helps people who are stuck on AI training work. The job
- * market figures moved to /market. Images for the hero background, the challenges and the
- * platforms are in src/content/landing.ts.
+ * The home page (19 November 2026): ATRE helps people who are stuck on AI training work. Fresh
+ * design (owner's request, 1 December 2026): no photos or slideshow; the hero shows an example of
+ * the one-to-one help instead, and each challenge has a drawn icon. Words are in
+ * src/content/landing.ts.
  */
 
 /** Real situations people bring to us, in the owner's words; the list ends with "…" on purpose. */
@@ -35,9 +30,6 @@ const whoFor = [
     solve them.
   </>,
 ];
-
-const primaryButton =
-  "inline-flex items-center rounded-full px-7 py-3.5 text-lg font-semibold hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export default function Home() {
   return (
@@ -58,94 +50,126 @@ const heroPlatforms: PlatformMark[] = heroPlatformNames.map(
 );
 
 /**
- * The hero, over a background slideshow of photos (19 November 2026). At the owner's request
- * (21 November 2026) it names the main platforms, asks whether the visitor works on any of them,
- * and offers full support when something goes wrong there.
+ * The hero. At the owner's request (21 November 2026) it names the main platforms, asks whether the
+ * visitor works on any of them, and offers full support when something goes wrong there. Beside it,
+ * an example of what that help looks like.
  */
 function Hero() {
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[30rem] items-center bg-brand-deep text-white sm:min-h-[36rem] lg:min-h-[42rem]"
-    >
-      <HeroBackdrop images={heroBackgrounds} intervalMs={landingConfig.heroBackgroundIntervalMs} />
-      <div className={`${pageWidth} relative py-20 sm:py-24`}>
-        <p className="text-sm font-semibold tracking-widest text-accent uppercase">AI Training Resolution Expert</p>
-        <h1
-          id="hero-title"
-          className="mt-4 max-w-4xl text-4xl leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
-        >
-          Are you working on any of these AI training platforms?
-        </h1>
-        <ul role="list" aria-label="AI training platforms" className="mt-8 flex flex-wrap items-center gap-3">
-          {heroPlatforms.map((platform) => (
-            <HeroPlatform key={platform.name} platform={platform} />
-          ))}
-          <li className="px-1 text-lg font-medium text-white/80">and more</li>
-        </ul>
-        <p className="mt-8 max-w-2xl text-lg leading-8 text-white/90 sm:text-2xl sm:leading-9">
-          If you run into any trouble while working on them, we&apos;ll give you{" "}
-          <strong className="font-semibold text-accent">full support</strong>, every step of the way.
-        </p>
-        <HeroCta onDark className="mt-10" />
+    <section aria-labelledby="hero-title" className="border-b border-line">
+      <div
+        className={`${pageWidth} grid grid-cols-1 items-center gap-12 py-14 sm:py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:py-24`}
+      >
+        <div>
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-ink-2">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+            AI Training Resolution Expert
+          </p>
+          <h1 id="hero-title" className={`${pageTitle} mt-5 lg:text-[4.25rem]`}>
+            Are you working on any of these AI training platforms?
+          </h1>
+          <ul role="list" aria-label="AI training platforms" className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {heroPlatforms.map((platform) => (
+              <li key={platform.name} className="flex items-center gap-2.5 text-base font-medium text-ink">
+                <PlatformLogo platform={platform} size={24} eager />
+                {platform.name}
+              </li>
+            ))}
+            <li className="text-base text-ink-3">and more</li>
+          </ul>
+          <p className={`${lede} mt-8 max-w-xl`}>
+            If you run into any trouble while working on them, we&apos;ll give you{" "}
+            <strong className="font-semibold text-ink">full support</strong>, every step of the way.
+          </p>
+          <HeroCta className="mt-10" />
+        </div>
+        <ExampleChat />
       </div>
     </section>
   );
 }
 
-function HeroPlatform({ platform }: { platform: PlatformMark }) {
+/**
+ * What the help looks like: a short, made-up conversation with a platform expert, labelled as an
+ * example. It follows the experts' rules (EXP-12): no task content, no answers.
+ */
+function ExampleChat() {
+  const handshake = platforms.find((p) => p.name === "Handshake") ?? { name: "Handshake", logo: null };
   return (
-    <li className="flex items-center gap-2.5 rounded-full bg-white/10 py-1.5 pr-4 pl-1.5 text-base font-semibold ring-1 ring-white/25 sm:text-lg">
-      <span className="flex size-8 items-center justify-center rounded-full bg-white sm:size-9">
-        {platform.logo ? (
-          // The name sits next to it, so the icon needs no description. Top of the page: load it right away.
-          <Image src={platform.logo} alt="" width={24} height={24} loading="eager" className="size-5 object-contain sm:size-6" />
-        ) : (
-          <span aria-hidden="true" className="text-sm font-bold text-brand-deep">
-            {platform.name.charAt(0)}
-          </span>
-        )}
-      </span>
-      {platform.name}
-    </li>
+    <figure className="rounded-2xl border border-line bg-tint p-2.5 sm:p-3">
+      <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+          <PlatformLogo platform={handshake} size={32} eager />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink">Handshake expert</p>
+            <p className="text-xs text-ink-3">One-to-one chat</p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2.5 px-4 py-5 text-[0.9375rem] leading-6">
+          <Bubble from="member">I&apos;m on the Bibliotheca project and I keep failing &ldquo;Attempt 2&rdquo;.</Bubble>
+          <Bubble from="expert">
+            Let&apos;s sort it out. What did the reviewers say about your first attempt? Leave out the task itself.
+          </Bubble>
+          <Bubble from="member">That my rubric was too vague.</Bubble>
+          <Bubble from="expert">Then let&apos;s go through what they look for in a rubric, step by step.</Bubble>
+        </div>
+        <div className="flex items-center gap-2 border-t border-line px-4 py-3 text-sm text-ink-2">
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 text-brand">
+            <circle cx="10" cy="10" r="10" className="fill-brand-wash" />
+            <path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Until you have a complete solution
+        </div>
+      </div>
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1.5 pt-2.5 text-sm text-ink-3">
+        <span>Example conversation</span>
+        <Link href="/experts" className="font-medium">
+          Chat with a platform expert →
+        </Link>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Bubble({ from, children }: { from: "member" | "expert"; children: ReactNode }) {
+  return from === "member" ? (
+    <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-white">{children}</p>
+  ) : (
+    <p className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-tint px-3.5 py-2 text-ink">{children}</p>
   );
 }
 
 /** "Who is this for?" and "What we do", in their own section below the hero (owner's request). */
 function WhoWeHelp() {
   return (
-    <section aria-labelledby="who-title" className="bg-brand-wash py-16 sm:py-24">
-      <div className={`${pageWidth} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-14`}>
+    <section aria-labelledby="who-title" className="py-20 sm:py-28">
+      <div className={`${pageWidth} grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16`}>
         <div>
-          <h2 id="who-title" className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <h2 id="who-title" className={sectionTitle}>
             Who is this for?
           </h2>
-          <ul role="list" className="mt-8 space-y-4">
+          <ol role="list" className="mt-10 border-t border-line">
             {whoFor.map((item, i) => (
-              <li
-                key={i}
-                className="flex gap-4 rounded-2xl bg-surface p-5 text-base leading-7 text-ink-2 shadow-[0_1px_2px_rgba(11,11,11,0.05)] sm:text-lg sm:leading-8"
-              >
-                <span aria-hidden="true" className="mt-2.5 size-2.5 shrink-0 rounded-full bg-brand sm:mt-3" />
+              <li key={i} className="flex gap-5 border-b border-line py-6 text-base leading-7 text-ink-2 sm:gap-7 sm:text-lg sm:leading-8">
+                <span aria-hidden="true" className="font-display text-xl leading-7 text-brand tabular-nums sm:text-2xl sm:leading-8">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <span>{item}</span>
               </li>
             ))}
-            <li className="pl-5 text-2xl leading-none text-brand" aria-label="and many more situations like these">
-              …
-            </li>
-          </ul>
+          </ol>
+          <p className="mt-4 text-2xl leading-none text-ink-3" aria-label="and many more situations like these">
+            …
+          </p>
         </div>
 
-        <div className="rounded-3xl bg-brand-deep p-7 text-white sm:p-10">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">What we do</h2>
-          <p className="mt-4 text-lg leading-8 text-brand-soft">
+        <div className="self-start rounded-2xl border border-line bg-tint p-7 sm:p-9 lg:mt-1">
+          <h2 className={panelTitle}>What we do</h2>
+          <p className="mt-4 text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
             Tell us where you&apos;re stuck. Someone who knows these projects looks at your situation and works through
             it with you, step by step, until you have a complete solution and can get back to earning.
           </p>
-          <Link
-            href="/contact"
-            className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-3.5 text-center text-base font-semibold text-brand-deep hover:no-underline hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto sm:px-7 sm:text-lg"
-          >
+          <Link href="/contact" className={`${primaryButton} ${buttonSize.lg} mt-8 w-full sm:w-auto`}>
             Tell us where you&apos;re stuck&nbsp;→
           </Link>
         </div>
@@ -156,27 +180,26 @@ function WhoWeHelp() {
 
 function Challenges() {
   return (
-    <section aria-labelledby="challenges-title" className="py-16 sm:py-24">
+    <section aria-labelledby="challenges-title" className="border-y border-line bg-tint py-20 sm:py-28">
       <div className={pageWidth}>
-        <p className="text-sm font-semibold tracking-widest text-brand uppercase">You&apos;re not alone</p>
-        <h2 id="challenges-title" className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink sm:text-4xl">
-          Are you facing these challenges?
-        </h2>
-        <p className="mt-4 max-w-3xl text-lg leading-8 text-ink-2">
-          These are the problems people bring to us most often. If one of them sounds like you, we can help.
-        </p>
-        <ul role="list" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="max-w-3xl">
+          <h2 id="challenges-title" className={sectionTitle}>
+            Are you facing these challenges?
+          </h2>
+          <p className={`${lede} mt-4`}>
+            These are the problems people bring to us most often. If one of them sounds like you, we can help.
+          </p>
+        </div>
+        {/* One hairline grid: the 1px gaps show the line colour behind the cards. */}
+        <ul role="list" className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {challenges.map((challenge) => (
             <ChallengeCard key={challenge.key} challenge={challenge} />
           ))}
         </ul>
-        <div className="mt-12 flex flex-col items-start gap-4 rounded-3xl bg-brand-wash p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <p className="text-xl font-semibold text-brand-ink">Sounds familiar? Tell us about it, and we&apos;ll work through it together.</p>
-          <Link
-            href="/contact"
-            className={`${primaryButton} w-full shrink-0 justify-center text-center bg-brand text-white hover:bg-brand-strong focus-visible:outline-brand sm:w-auto`}
-          >
-            Get help with your challenge →
+        <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-lg font-medium text-ink">Sounds familiar? Tell us about it, and we&apos;ll work through it together.</p>
+          <Link href="/contact" className={`${primaryButton} ${buttonSize.lg} w-full shrink-0 sm:w-auto`}>
+            Get help with your challenge&nbsp;→
           </Link>
         </div>
       </div>
@@ -186,42 +209,88 @@ function Challenges() {
 
 function ChallengeCard({ challenge }: { challenge: Challenge }) {
   return (
-    <li className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(11,11,11,0.04)]">
-      <div className="relative aspect-[4/3]">
-        {challenge.src ? (
-          <Image
-            src={challenge.src}
-            alt={challenge.alt}
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
-            style={challenge.position ? { objectPosition: challenge.position } : undefined}
-          />
-        ) : (
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-br from-brand-wash to-accent-wash" />
-        )}
-      </div>
-      <div className="p-6">
-        <h3 className="text-xl font-semibold tracking-tight text-ink">{challenge.title}</h3>
-        <p className="mt-2 text-base leading-7 text-ink-2">{challenge.text}</p>
-      </div>
+    <li className="bg-surface p-7 sm:p-8">
+      <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-lg bg-brand-wash text-brand">
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {challengeIcons[challenge.key]}
+        </svg>
+      </span>
+      <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{challenge.title}</h3>
+      <p className="mt-2 text-base leading-7 text-ink-2">{challenge.text}</p>
     </li>
   );
 }
 
+/** Line icons for the challenges, drawn on a 24 × 24 grid. Decoration only. */
+const challengeIcons: Record<Challenge["key"], ReactNode> = {
+  // A cross in a circle: rejected.
+  rejected: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M15 9l-6 6M9 9l6 6" />
+    </>
+  ),
+  // A clipboard with a test on it.
+  assessment: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4.5V3h6v1.5M9 11l1.5 1.5L13 10M9 16.5h6" />
+    </>
+  ),
+  // A chip: the model.
+  stump: (
+    <>
+      <rect x="7" y="7" width="10" height="10" rx="2" />
+      <path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3" />
+    </>
+  ),
+  // An empty tray: no tasks.
+  "no-work": (
+    <>
+      <path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <path d="M3 13h5l1.5 2.5h5L16 13h5" />
+    </>
+  ),
+  // A line going down: the score.
+  quality: (
+    <>
+      <path d="M3 7l6 6 4-4 8 8" />
+      <path d="M21 11v6h-6" />
+    </>
+  ),
+  // A briefcase: your profession.
+  field: (
+    <>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18" />
+    </>
+  ),
+};
+
 function Platforms() {
   return (
-    <section aria-labelledby="platforms-title" className="border-y border-line bg-tint py-14 sm:py-16">
+    <section aria-labelledby="platforms-title" className="py-20 sm:py-24">
       <div className={pageWidth}>
-        <h2 id="platforms-title" className="text-center text-lg font-semibold text-ink-2">
+        <h2 id="platforms-title" className="text-center text-base font-medium text-ink-2">
           We help with projects on platforms like these
         </h2>
-        <ul role="list" className="mt-8 flex flex-wrap justify-center gap-3 sm:gap-4">
+        <ul role="list" className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-x-9 gap-y-6">
           {platforms.map((platform) => (
-            <PlatformBadge key={platform.name} platform={platform} />
+            <li key={platform.name} className="flex items-center gap-2.5 text-[0.9375rem] font-medium text-ink">
+              <PlatformLogo platform={platform} size={28} />
+              {platform.name}
+            </li>
           ))}
         </ul>
-        <p className="mt-8 text-center text-sm text-ink-3">
+        <p className="mt-10 text-center text-sm text-ink-3">
           Names and logos belong to their owners. We are not affiliated with any of these platforms.
         </p>
       </div>
@@ -229,39 +298,45 @@ function Platforms() {
   );
 }
 
-function PlatformBadge({ platform }: { platform: PlatformMark }) {
+/** A platform's own icon, or its first letter. The name always sits next to it, so it needs no description. */
+function PlatformLogo({ platform, size, eager = false }: { platform: PlatformMark; size: 24 | 28 | 32; eager?: boolean }) {
+  const box = { 24: "size-6 rounded-md text-xs", 28: "size-7 rounded-md text-sm", 32: "size-8 rounded-lg text-sm" }[size];
+  if (platform.logo) {
+    return (
+      <Image
+        src={platform.logo}
+        alt=""
+        width={size}
+        height={size}
+        loading={eager ? "eager" : "lazy"}
+        className={`${box} shrink-0 object-contain ring-1 ring-line`}
+      />
+    );
+  }
   return (
-    <li className="flex h-14 items-center gap-3 rounded-xl border border-line bg-surface px-4 text-base font-semibold text-ink">
-      {platform.logo ? (
-        // The name sits next to it, so the icon itself needs no description.
-        <Image src={platform.logo} alt="" width={32} height={32} className="size-8 rounded-lg object-contain" />
-      ) : (
-        <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">
-          {platform.name.charAt(0).toUpperCase()}
-        </span>
-      )}
-      {platform.name}
-    </li>
+    <span aria-hidden="true" className={`${box} flex shrink-0 items-center justify-center bg-ink font-semibold text-white`}>
+      {platform.name.charAt(0).toUpperCase()}
+    </span>
   );
 }
 
 function MarketPointer() {
   return (
-    <section aria-labelledby="market-title" className="py-20 sm:py-28">
+    <section aria-labelledby="market-title" className="pb-20 sm:pb-28">
       <div className={pageWidth}>
-        <div className="rounded-3xl bg-brand-deep p-8 text-white sm:p-12">
-          <h2 id="market-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Where is the work right now?
-          </h2>
-          <p className="mt-3 max-w-2xl text-lg leading-8 text-brand-soft">
-            The best AI training platforms today: who has the most work, who is hiring fastest and what the roles pay,
-            updated {updateCadence()}.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/platforms" className={`${primaryButton} bg-white text-brand-deep hover:bg-brand-wash focus-visible:outline-white`}>
-              See the best platforms →
-            </Link>
+        <div className="flex flex-col gap-8 rounded-2xl border border-brand-soft bg-brand-wash p-8 sm:p-12 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 id="market-title" className={sectionTitle}>
+              Where is the work right now?
+            </h2>
+            <p className="mt-4 text-lg leading-8 text-ink-2">
+              The best AI training platforms today: who has the most work, who is hiring fastest and what the roles pay,
+              updated {updateCadence()}.
+            </p>
           </div>
+          <Link href="/platforms" className={`${primaryButton} ${buttonSize.lg} w-full shrink-0 sm:w-auto`}>
+            See the best platforms&nbsp;→
+          </Link>
         </div>
       </div>
     </section>

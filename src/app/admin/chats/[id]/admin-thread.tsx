@@ -133,7 +133,7 @@ export function AdminThread({
       <Link href="/admin/chats" className="mt-6 inline-flex items-center gap-1 text-base font-medium">
         ← All chats
       </Link>
-      <section aria-labelledby="admin-chat-title" className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+      <section aria-labelledby="admin-chat-title" className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <h1 id="admin-chat-title" className="text-xl font-bold tracking-tight text-ink">
@@ -147,7 +147,7 @@ export function AdminThread({
           <button
             type="button"
             onClick={() => void removeConversation()}
-            className="inline-flex h-10 items-center rounded-full border border-error/50 px-4 text-sm font-semibold text-error hover:bg-error-wash"
+            className="inline-flex h-10 items-center rounded-lg border border-error/50 px-4 text-sm font-semibold text-error hover:bg-error-wash"
           >
             Delete conversation
           </button>
@@ -221,12 +221,12 @@ export function AdminThread({
                 onChange={(event) => setDraft(event.currentTarget.value)}
                 onKeyDown={onKeyDown}
                 placeholder={`Write to ${conversation.memberName}…`}
-                className="block max-h-48 min-h-14 w-full resize-y rounded-2xl border border-line-strong bg-surface px-4 py-3 text-base leading-6 text-ink placeholder:text-ink-3 focus:border-series focus:ring-4 focus:ring-series/15 focus:outline-none"
+                className="block max-h-48 min-h-14 w-full resize-y rounded-2xl border border-line-strong bg-surface px-4 py-3 text-base leading-6 text-ink placeholder:text-ink-3 focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={busy || draft.trim() === ""}
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? "Sending…" : "Send"}
               </button>

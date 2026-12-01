@@ -13,7 +13,7 @@ export const chatSettings: ChatSettings = {
 /** The page around a conversation: a back link, then a card with the other person and the chat. */
 export function ChatPageShell({ children }: { children: ReactNode }) {
   return (
-    <main className="flex-1 bg-linear-to-b from-brand-wash to-page">
+    <main className="flex-1 bg-tint">
       <div className={`${pageWidth} max-w-4xl py-6 sm:py-10`}>{children}</div>
     </main>
   );
@@ -39,11 +39,11 @@ export function ChatFrame({
       <Link href={back.href} className="inline-flex items-center gap-1 text-base font-medium">
         ← {back.label}
       </Link>
-      <section aria-labelledby="chat-title" className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+      <section aria-labelledby="chat-title" className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface">
         <header className="flex items-center gap-4 border-b border-line px-4 py-4 sm:px-6">
           {avatar}
           <div className="min-w-0 flex-1">
-            <h1 id="chat-title" className="flex flex-wrap items-center gap-2 text-xl font-bold tracking-tight text-ink">
+            <h1 id="chat-title" className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-ink">
               {title}
               {tag}
             </h1>

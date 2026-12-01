@@ -278,11 +278,3 @@ export const chatConfig = {
   adminListSize: 200,
 } as const;
 
-/** The home page (19 November 2026). Its words and images are in src/content/landing.ts. */
-export const landingConfig = {
-  /**
-   * How long each hero background photo shows before fading into the next. Visitors who ask for
-   * less motion see the first photo only.
-   */
-  heroBackgroundIntervalMs: 7_000,
-} as const;

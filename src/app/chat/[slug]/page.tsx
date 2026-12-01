@@ -41,8 +41,8 @@ async function MemberChat({ params }: { params: PageProps<"/chat/[slug]">["param
         <Link href={back.href} className="inline-flex items-center gap-1 text-base font-medium">
           ← {back.label}
         </Link>
-        <div className="mt-4 rounded-3xl border border-line bg-surface p-6 sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight text-ink">You&apos;re logged in as an expert</h1>
+        <div className="mt-4 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          <h1 className="font-display text-3xl font-medium tracking-tight text-ink">You&apos;re logged in as an expert</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">
             Expert accounts reply to the members who write to them; they can&apos;t start chats. Your conversations are on
             the <Link href="/messages">Messages</Link> page.

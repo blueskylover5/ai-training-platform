@@ -21,7 +21,7 @@ export function UnreadBadge({ initial, pollMs, hiddenPollMs }: { initial: number
   );
   if (unread <= 0) return null;
   return (
-    <span className="min-w-6 rounded-full bg-accent px-1.5 text-center text-sm font-bold text-brand-deep">
+    <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">
       {unread}
       <span className="sr-only"> with new messages</span>
     </span>

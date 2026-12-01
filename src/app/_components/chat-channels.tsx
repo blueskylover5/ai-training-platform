@@ -24,7 +24,7 @@ export function ChatChannels({ className = "" }: { className?: string }) {
             href={telegram.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-line-strong bg-surface px-6 py-3.5 text-base font-semibold text-ink hover:border-brand hover:no-underline sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-line-strong bg-surface px-5 text-base font-semibold text-ink hover:border-ink hover:no-underline sm:w-auto"
           >
             <TelegramIcon className="size-6" />
             Message us on Telegram
