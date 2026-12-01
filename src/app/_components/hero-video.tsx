@@ -3,35 +3,31 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { HeroVideo as HeroVideoFiles } from "@/content/landing";
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
 /**
- * True when the video should stay still: the visitor asked for less motion, or to save data.
- * Assumed on the server, so nothing moves before the page is ready.
+ * True when the visitor's browser asks to save data. Assumed on the server, so nothing loads or
+ * moves before the page is ready.
  */
-function useStill(): boolean {
+function useSaveData(): boolean {
   return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(REDUCED_MOTION);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(REDUCED_MOTION).matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true,
+    () => () => {},
+    () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true,
     () => true,
   );
 }
 
 /**
  * A hero's background video (owner's request, 1 December 2026): muted, looping, behind a dark layer
- * that keeps the white headline readable. Phones get a lighter copy. Visitors who ask for less motion
- * or to save data see its still picture instead, and anyone can pause it with the button in the
- * corner. The hero around it needs `relative isolate overflow-hidden`.
+ * that keeps the white headline readable. Phones get a lighter copy. It plays for everyone, also when
+ * the device asks for less motion (owner's decision, 1 December 2026: Windows with "Show animations"
+ * off asks for that, and the video then never played); the pause button in the corner stops it.
+ * Only visitors whose browser asks to save data see its still picture instead.
+ * The hero around it needs `relative isolate overflow-hidden`.
  */
 export function HeroVideo({ video }: { video: HeroVideoFiles }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const still = useStill();
+  const saveData = useSaveData();
   const [paused, setPaused] = useState(false);
-  const playing = !still && !paused;
+  const playing = !saveData && !paused;
 
   useEffect(() => {
     const element = ref.current;
@@ -49,7 +45,7 @@ export function HeroVideo({ video }: { video: HeroVideoFiles }) {
           muted
           loop
           playsInline
-          preload={still ? "none" : "auto"}
+          preload={saveData ? "none" : "auto"}
           poster={video.poster}
           className="size-full object-cover"
         >
@@ -59,7 +55,7 @@ export function HeroVideo({ video }: { video: HeroVideoFiles }) {
         {/* Darkest where the text is: about 75% everywhere on phones, from 85% on the left to 30% on the right on wider screens. */}
         <div className="absolute inset-0 bg-[#0b1210]/75 sm:bg-transparent sm:bg-linear-to-r sm:from-[#0b1210]/85 sm:via-[#0b1210]/65 sm:to-[#0b1210]/30" />
       </div>
-      {!still && (
+      {!saveData && (
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}

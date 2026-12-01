@@ -92,43 +92,23 @@ function Hero() {
 }
 
 /**
- * What the help looks like: a short, made-up conversation with a platform expert, labelled as an
- * example. It follows the experts' rules (EXP-12): no task content, no answers.
+ * What the help looks like: a short, made-up exchange with a platform expert, labelled as an
+ * example. It follows the experts' rules (EXP-12): no task content, no answers. Kept to two
+ * messages so "What we do" stays compact (owner's request, 1 December 2026).
  */
 function ExampleChat() {
   const handshake = platforms.find((p) => p.name === "Handshake") ?? { name: "Handshake", logo: null };
   return (
-    <figure className="mt-8">
-      <div className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <PlatformLogo platform={handshake} size={32} eager />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-ink">Handshake expert</p>
-            <p className="text-xs text-ink-3">One-to-one chat</p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2.5 px-4 py-5 text-[0.9375rem] leading-6">
-          <Bubble from="member">I&apos;m on the Bibliotheca project and I keep failing &ldquo;Attempt 2&rdquo;.</Bubble>
-          <Bubble from="expert">
-            Let&apos;s sort it out. What did the reviewers say about your first attempt? Leave out the task itself.
-          </Bubble>
-          <Bubble from="member">That my rubric was too vague.</Bubble>
-          <Bubble from="expert">Then let&apos;s go through what they look for in a rubric, step by step.</Bubble>
-        </div>
-        <div className="flex items-center gap-2 border-t border-line px-4 py-3 text-sm text-ink-2">
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 text-brand">
-            <circle cx="10" cy="10" r="10" className="fill-brand-wash" />
-            <path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Until you have a complete solution
-        </div>
-      </div>
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pt-2.5 text-sm text-ink-3">
-        <span>Example conversation</span>
-        <Link href="/experts" className="font-medium">
-          Chat with a platform expert →
-        </Link>
+    <figure className="mt-6 overflow-hidden rounded-xl border border-line bg-surface">
+      <figcaption className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
+        <PlatformLogo platform={handshake} size={28} />
+        <span className="min-w-0 flex-1 text-sm font-semibold text-ink">Handshake expert</span>
+        <span className="rounded-md bg-tint px-1.5 py-0.5 text-xs font-medium text-ink-2 ring-1 ring-line">Example</span>
       </figcaption>
+      <div className="flex flex-col gap-2 px-4 py-4 text-[0.9375rem] leading-6">
+        <Bubble from="member">I keep failing &ldquo;Attempt 2&rdquo; on the Bibliotheca project.</Bubble>
+        <Bubble from="expert">Let&apos;s sort it out. What did the reviewers say? Leave out the task itself.</Bubble>
+      </div>
     </figure>
   );
 }
@@ -145,9 +125,8 @@ function Bubble({ from, children }: { from: "member" | "expert"; children: React
 function WhoWeHelp() {
   return (
     <section aria-labelledby="who-title" className="py-20 sm:py-28">
-      <div className={`${pageWidth} grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16`}>
-        {/* "What we do" is taller (it holds the example conversation), so on wide screens this list stays in view beside it. */}
-        <div className="lg:sticky lg:top-10 lg:self-start">
+      <div className={`${pageWidth} grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14`}>
+        <div>
           <h2 id="who-title" className={sectionTitle}>
             Who is this for?
           </h2>
@@ -166,16 +145,22 @@ function WhoWeHelp() {
           </p>
         </div>
 
-        <div className="self-start rounded-2xl border border-line bg-tint p-7 sm:p-9 lg:mt-1">
+        {/* Compact and a little wider (owner's request, 1 December 2026): a shorter text and a two-message example. */}
+        <div className="self-start rounded-2xl border border-line bg-tint p-6 sm:p-8 lg:mt-1">
           <h2 className={panelTitle}>What we do</h2>
-          <p className="mt-4 text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
-            Tell us where you&apos;re stuck. Someone who knows these projects looks at your situation and works through
-            it with you, step by step, until you have a complete solution and can get back to earning.
+          <p className="mt-3 text-base leading-7 text-ink-2">
+            Tell us where you&apos;re stuck. Someone who knows these projects works through it with you, step by step,
+            until you have a complete solution.
           </p>
           <ExampleChat />
-          <Link href="/contact" className={`${primaryButton} ${buttonSize.lg} mt-8 w-full sm:w-auto`}>
-            Tell us where you&apos;re stuck&nbsp;→
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/contact" className={`${primaryButton} ${buttonSize.lg} w-full sm:w-auto`}>
+              Tell us where you&apos;re stuck&nbsp;→
+            </Link>
+            <Link href="/experts" className="text-base font-medium">
+              Chat with a platform expert&nbsp;→
+            </Link>
+          </div>
         </div>
       </div>
     </section>
