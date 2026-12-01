@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { challenges, heroPlatformNames, heroVideos, platforms, type Challenge, type PlatformMark } from "@/content/landing";
 import { updateCadence } from "@/trends/present";
 import { buttonSize, primaryButton } from "./_components/buttons";
@@ -93,8 +92,8 @@ function Hero() {
 
 /**
  * What the help looks like: a short, made-up exchange with a platform expert, labelled as an
- * example. It follows the experts' rules (EXP-12): no task content, no answers. Kept to two
- * messages so "What we do" stays compact (owner's request, 1 December 2026).
+ * example. It follows the experts' rules (EXP-12): no task content, no answers. Just the member's
+ * message: the expert's reply was removed at the owner's request (1 December 2026).
  */
 function ExampleChat() {
   const handshake = platforms.find((p) => p.name === "Handshake") ?? { name: "Handshake", logo: null };
@@ -105,19 +104,12 @@ function ExampleChat() {
         <span className="min-w-0 flex-1 text-sm font-semibold text-ink">Handshake expert</span>
         <span className="rounded-md bg-tint px-1.5 py-0.5 text-xs font-medium text-ink-2 ring-1 ring-line">Example</span>
       </figcaption>
-      <div className="flex flex-col gap-2 px-4 py-4 text-[0.9375rem] leading-6">
-        <Bubble from="member">I keep failing &ldquo;Attempt 2&rdquo; on the Bibliotheca project.</Bubble>
-        <Bubble from="expert">Let&apos;s sort it out. What did the reviewers say? Leave out the task itself.</Bubble>
+      <div className="flex flex-col px-4 py-4 text-[0.9375rem] leading-6">
+        <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-white">
+          I keep failing &ldquo;Attempt 2&rdquo; on the Bibliotheca project.
+        </p>
       </div>
     </figure>
-  );
-}
-
-function Bubble({ from, children }: { from: "member" | "expert"; children: ReactNode }) {
-  return from === "member" ? (
-    <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-white">{children}</p>
-  ) : (
-    <p className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-tint px-3.5 py-2 text-ink">{children}</p>
   );
 }
 
@@ -145,7 +137,7 @@ function WhoWeHelp() {
           </p>
         </div>
 
-        {/* Compact and a little wider (owner's request, 1 December 2026): a shorter text and a two-message example. */}
+        {/* Compact and a little wider (owner's request, 1 December 2026): a shorter text and a one-message example. */}
         <div className="self-start rounded-2xl border border-line bg-tint p-6 sm:p-8 lg:mt-1">
           <h2 className={panelTitle}>What we do</h2>
           <p className="mt-3 text-base leading-7 text-ink-2">
