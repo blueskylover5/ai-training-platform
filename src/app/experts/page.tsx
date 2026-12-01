@@ -129,11 +129,10 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
           </li>
         ))}
       </ul>
+      {/* No time zone (owner's request, 1 December 2026). */}
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-ink-3">Speaks</dt>
         <dd className="text-ink-2">{expert.languages.join(", ")}</dd>
-        <dt className="text-ink-3">Time zone</dt>
-        <dd className="text-ink-2">{expert.timeZone}</dd>
       </dl>
       <div className="mt-auto pt-5">
         <Link

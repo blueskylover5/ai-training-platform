@@ -67,3 +67,7 @@ At the owner's request, the admin pages gain **Chats** (`/admin/chats`, `CHT-09`
 - **Unread marks:** reading on the admin page marks nothing read for the member or the expert.
 
 This reverses the earlier rule that the admin pages never show messages (`CHT-05`). Members' chats are no longer seen only by the two people in them, so the privacy policy (§13) must say that the owner can read, answer and delete them.
+
+## Amendment (2026-12-01): platform logos, no time zone
+
+At the owner's request, an expert's picture is now the platform's own logo: its site icon, as the home page's platforms already had, saved as a 128 × 128 PNG in `public/images/platforms` (sources in [image and video credits](../image-credits.md)). Where we have none, the placeholder icon stays: Sigma AI's site has no icon, and we could not confirm the sites of Lifted (Upwork), Pasiflora AI and Fleet AI, so we show no logo rather than a wrong one. The cards no longer show a time zone; the generator still makes the same draw, so every expert's other details stay as they were.

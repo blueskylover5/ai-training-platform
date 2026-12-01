@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ExpertPlatform } from "@/experts/demo";
 
 /** Tile colours: decoration only, never meaning. Quiet on purpose (fresh design, 1 December 2026); each pair has at least 7:1 contrast. */
@@ -8,13 +9,26 @@ const toneClass = (tone: number) => tones[Math.abs(tone) % tones.length];
 const firstCharacter = (name: string) => (name.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase();
 
 /**
- * A placeholder icon for an AI training platform (owner's request, 30 November 2026): a chip with
- * the platform's first letter on a coloured tile. Stands in for each expert's picture until real
- * experts and artwork exist. The platform's name always sits next to it, so it is hidden from
- * screen readers.
+ * An AI training platform's icon, standing in for each expert's picture: the platform's own logo
+ * (owner's request, 1 December 2026), or where we have none, a placeholder chip with the platform's
+ * first letter on a coloured tile (owner's request, 30 November 2026). The platform's name always
+ * sits next to it, so it is hidden from screen readers.
  */
 export function PlatformIcon({ platform, tone, size = "md" }: { platform: ExpertPlatform; tone: number; size?: "sm" | "md" | "lg" }) {
   const box = { sm: "size-10 rounded-lg", md: "size-12 rounded-xl", lg: "size-14 rounded-xl" }[size];
+  if (platform.logo) {
+    const pixels = { sm: 40, md: 48, lg: 56 }[size];
+    return (
+      <Image
+        src={platform.logo}
+        alt=""
+        aria-hidden="true"
+        width={pixels}
+        height={pixels}
+        className={`shrink-0 bg-white object-contain ring-1 ring-line ${box}`}
+      />
+    );
+  }
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center ring-1 ring-line ${box} ${toneClass(tone)}`}>
       <svg viewBox="0 0 48 48" className="size-[78%]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.85">

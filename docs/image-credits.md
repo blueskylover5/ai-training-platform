@@ -29,4 +29,16 @@ The hero photo slideshow of 19 November 2026 (three StockSnap CC0 photos) was re
 
 The Telegram and Discord marks come from [Simple Icons](https://simpleicons.org) 16.36.0 (CC0); the marks themselves are trademarks of their owners. Platform icons in `public/images/platforms` are each platform’s own site icon (the one browsers show in the tab), taken from its public home page on 19 November 2026 and redrawn as 128 × 128 PNGs. They are trademarks of their owners, shown only to name the platforms we help with; the page says we are not affiliated with them, and it does not link to them.
 
+### Expert platform icons
+
+The Experts page shows each platform's icon (owner's request, 1 December 2026): the home page's 12 above, and 34 more, saved as `public/images/platforms/<expert address>.png`. Each is the platform's own site icon, taken on 1 December 2026 from its public home page (the apple-touch-icon or icon it names, or `/favicon.ico`) and redrawn as a 128 × 128 PNG. For three sites that refuse automated visits, the icon came from Google's public favicon service, which serves the site's own icon. They are trademarks of their owners, shown only to name the platform each expert knows; the page does not link to them.
+
+| Sites | Icon from |
+|---|---|
+| anyoneai.com, appen.com, babel.audio, usebraintrust.com, cohere.com, elsevier.com, imerit.ai, innodata.com, mindrift.ai, oneforma.com, opentrain.ai, perle.ai, pila8.com, realtrainai.com, rex.zone (RemoExperts), risedatalabs.com, rws.com (TrainAI), sama.com, scale.com (Human Frontier Collective), shaip.com, sovrano.ai, superannotate.com, surgehq.ai, terac.com, dataforce.ai (TransPerfect DataForce), vetto.ai, volgapartners.com, weekday.works | The site's own page |
+| claru.ai, mistral.ai, x.ai (xAI) | The site's `/favicon.ico` |
+| telusdigital.com (TELUS Digital AI), datamundi.ai, remotasks.com | Google's favicon service for that site |
+
+No icon: Sigma AI (sigma.ai has none), and Lifted (Upwork), Pasiflora AI and Fleet AI, whose sites we could not confirm. Their cards keep the placeholder icon.
+
 To replace a photo, video or icon, put the new file in `public/images` or `public/videos` and change its path in `src/content/landing.ts`; the content test checks that every path exists and that the videos stay small.

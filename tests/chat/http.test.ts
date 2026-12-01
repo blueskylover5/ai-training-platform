@@ -102,7 +102,8 @@ describe("live unread count and Messages list (CHT-07)", () => {
         conversationId: 1,
         href: "/chat/outlier",
         name: "Outlier expert",
-        platform: { slug: "outlier", name: "Outlier" },
+        // The platform's logo shows next to the expert (owner's request, 1 December 2026).
+        platform: { slug: "outlier", name: "Outlier", logo: "/images/platforms/outlier.png" },
         initials: null,
         demo: true,
         preview: "You: Hello from Maya",
