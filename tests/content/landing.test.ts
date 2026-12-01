@@ -1,22 +1,44 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { challenges, heroPlatformNames, platformLogo, platforms } from "../../src/content/landing";
+import { heroVideoConfig } from "../../src/config";
+import { challenges, heroPlatformNames, heroVideos, platformLogo, platforms } from "../../src/content/landing";
 
-/** An image path must be under /images and the file must be in /public, so a typo never ships a broken picture. */
+/** An image path must be under /images (or /videos, for a video's still) and the file must be in /public, so a typo never ships a broken picture. */
 function expectImage(src: string | null) {
   if (src === null) return;
-  expect(src).toMatch(/^\/images\/[a-z0-9/_-]+\.(jpe?g|png|webp|avif|svg)$/);
+  expect(src).toMatch(/^\/(images|videos)\/[a-z0-9/_-]+\.(jpe?g|png|webp|avif|svg)$/);
   expect(existsSync(new URL(`../../public${src}`, import.meta.url)), `missing file public${src}`).toBe(true);
 }
 
 describe("home page content (19 November 2026)", () => {
-  it("gives every challenge a title and a line; no photos since the fresh design (1 December 2026)", () => {
+  it("gives every challenge a title, a line, and a photo with a description (back on 1 December 2026)", () => {
     for (const challenge of challenges) {
       expect(challenge.title.trim()).not.toBe("");
       expect(challenge.text.trim()).not.toBe("");
-      expect(Object.keys(challenge).sort()).toEqual(["key", "text", "title"]);
+      expect(challenge.alt.trim().length).toBeGreaterThan(10);
+      expectImage(challenge.src);
     }
+    expect(new Set(challenges.map((c) => c.src)).size).toBe(challenges.length);
     expect(new Set(challenges.map((c) => c.key)).size).toBe(challenges.length);
+  });
+
+  it("has a background video for each hero, with a phone copy and a still, all in /public", () => {
+    expect(Object.keys(heroVideos).sort()).toEqual(["experts", "home", "platforms"]);
+    for (const video of Object.values(heroVideos)) {
+      for (const path of [video.src, video.srcSmall]) {
+        expect(path).toMatch(/^\/videos\/[a-z0-9-]+\.mp4$/);
+        expect(existsSync(new URL(`../../public${path}`, import.meta.url)), `missing file public${path}`).toBe(true);
+      }
+      expect(video.srcSmall).not.toBe(video.src);
+      expectImage(video.poster);
+    }
+  });
+
+  it("keeps each hero video small enough for a fast first view", () => {
+    for (const video of Object.values(heroVideos)) {
+      expect(statSync(new URL(`../../public${video.src}`, import.meta.url)).size).toBeLessThan(heroVideoConfig.maxBytes);
+      expect(statSync(new URL(`../../public${video.srcSmall}`, import.meta.url)).size).toBeLessThan(heroVideoConfig.maxBytesSmall);
+    }
   });
 
   it("lists each platform once, with its logo file when there is one", () => {

@@ -278,3 +278,10 @@ export const chatConfig = {
   adminListSize: 200,
 } as const;
 
+
+/** The heroes' background videos (owner's request, 1 December 2026); the files are listed in src/content/landing.ts. */
+export const heroVideoConfig = {
+  /** Size limits that keep the first view fast: the 1280-pixel copy, and the 640-pixel copy for phones. */
+  maxBytes: 1_500_000,
+  maxBytesSmall: 500_000,
+} as const;

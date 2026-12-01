@@ -1,46 +1,85 @@
 /*
- * What the home page shows (19 November 2026). Since the fresh design of 1 December 2026 (owner's
- * request) the home page has no photos: the hero slideshow and the stock photos of people at
- * laptops are gone, and each challenge has a drawn icon instead (see src/app/page.tsx).
- * Platform logos are in /public/images/platforms; where they come from is in docs/image-credits.md.
+ * What the home page shows (19 November 2026). Fresh design (1 December 2026), then at the owner's
+ * request the same day: a background video in each hero (home, Best platforms, Experts) and the
+ * challenge photos back. Videos are in /public/videos, photos in /public/images; where each one
+ * comes from is in docs/image-credits.md.
  */
 
+export interface HeroVideo {
+  /** For wider screens: 1280 pixels wide, H.264, no sound. */
+  src: string;
+  /** For phones (up to 640 pixels wide): a lighter 640-pixel copy. */
+  srcSmall: string;
+  /** A still from the video: shown while it loads, and instead of it for visitors who ask for less motion. */
+  poster: string;
+}
+
+/**
+ * The heroes' background videos (owner's request, 1 December 2026): free Mixkit stock videos,
+ * trimmed and compressed. Decoration only (the headline says it all), so they have no descriptions.
+ */
+export const heroVideos = {
+  // A woman working at her laptop by a window: someone doing AI training work at home.
+  home: { src: "/videos/hero-home.mp4", srcSmall: "/videos/hero-home-640.mp4", poster: "/videos/hero-home.jpg" },
+  // A laptop showing charts: the platform figures.
+  platforms: { src: "/videos/hero-platforms.mp4", srcSmall: "/videos/hero-platforms-640.mp4", poster: "/videos/hero-platforms.jpg" },
+  // A woman waving on a video call: talking with an expert.
+  experts: { src: "/videos/hero-experts.mp4", srcSmall: "/videos/hero-experts-640.mp4", poster: "/videos/hero-experts.jpg" },
+} satisfies Record<string, HeroVideo>;
+
 export interface Challenge {
-  /** Also picks the challenge's icon on the home page. */
   key: "rejected" | "assessment" | "stump" | "no-work" | "quality" | "field";
+  /** For example "/images/challenges/rejected.jpg". */
+  src: string;
+  alt: string;
+  /** Which part of the photo to keep when the card crops it (CSS object-position); centre by default. */
+  position?: string;
   title: string;
   text: string;
 }
 
-/** "Are you facing these challenges?" */
+/** "Are you facing these challenges?": one photo of someone struggling per challenge (back at the owner's request, 1 December 2026). */
 export const challenges: Challenge[] = [
   {
     key: "rejected",
+    src: "/images/challenges/rejected.jpg",
+    alt: "A man at a laptop, holding his head in frustration.",
     title: "Your tasks keep getting rejected",
     text: "Reviewers call your work “too easy”, “low effort” or “not challenging enough”, and you can’t tell what they want.",
   },
   {
     key: "assessment",
+    src: "/images/challenges/assessment.jpg",
+    alt: "A woman at a laptop with her hand on her head, worried.",
     title: "You can’t pass the assessment",
     text: "You failed the qualification test, and there may be only one try left.",
   },
   {
     key: "stump",
+    src: "/images/challenges/stump.jpg",
+    alt: "A man at his desk late at night, head in his hand, in front of an AI assistant on screen.",
     title: "The model solves everything you write",
     text: "Your problems have to defeat models like Gemini, but they keep getting the answer right.",
   },
   {
     key: "no-work",
+    src: "/images/challenges/no-work.jpg",
+    alt: "A woman resting her chin on her hand, waiting in front of her laptop.",
     title: "No tasks after onboarding",
     text: "You were accepted, but your dashboard has been empty for weeks.",
   },
   {
     key: "quality",
+    src: "/images/challenges/quality.jpg",
+    alt: "A stressed woman with both hands on her head.",
+    position: "center 20%",
     title: "Your quality score keeps dropping",
     text: "Warnings, lower scores, or the risk of being removed from a project you like.",
   },
   {
     key: "field",
+    src: "/images/challenges/field.jpg",
+    alt: "A man at a laptop, hand over his mouth, unsure what to do next.",
     title: "Your expertise isn’t paying off",
     text: "You’re a nurse, lawyer, engineer or teacher, but can’t find the projects that need your field.",
   },

@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { currentUser } from "@/accounts/current";
 import { siteConfig } from "@/config";
+import { heroVideos } from "@/content/landing";
 import { demoExperts, type DemoExpert } from "@/experts/demo";
-import { buttonSize, primaryButton, quietButton, secondaryButton } from "../_components/buttons";
+import { buttonSize, ghostButton, lightButton, quietButton } from "../_components/buttons";
 import { DemoTag, PlatformIcon } from "../_components/expert-avatar";
+import { HeroVideo } from "../_components/hero-video";
 import { pageWidth } from "../_components/page-width";
-import { lede, pageTitle, sectionTitle } from "../_components/typography";
+import { heroLede, heroTitle, sectionTitle } from "../_components/typography";
 
 export const metadata: Metadata = {
   title: `Chat with AI training experts · ${siteConfig.shortName}`,
@@ -46,30 +48,32 @@ export default function ExpertsPage() {
 
 function Hero({ platformCount }: { platformCount: number }) {
   return (
-    <section className="border-b border-line">
-      <div className={`${pageWidth} py-14 sm:py-20`}>
-        <p className="inline-flex items-center gap-2 text-sm font-medium text-ink-2">
+    // Over a background video (owner's request, 1 December 2026).
+    <section className="relative isolate overflow-hidden text-white">
+      <HeroVideo video={heroVideos.experts} />
+      <div className={`${pageWidth} py-20 sm:py-24`}>
+        <p className="inline-flex items-center gap-2 text-sm font-medium text-white/80">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
           One-to-one chat · Free
         </p>
-        <h1 className={`${pageTitle} mt-5 max-w-4xl`}>Chat with an expert on your AI training platform</h1>
-        <p className={`${lede} mt-6 max-w-3xl`}>
+        <h1 className={`${heroTitle} mt-5 max-w-4xl`}>Chat with an expert on your AI training platform</h1>
+        <p className={`${heroLede} mt-6 max-w-3xl`}>
           Every platform works differently. Each of these {platformCount} platforms has its own expert: find yours and
           message them directly about getting accepted, preparing for assessments, finding work or getting paid.
         </p>
-        <ol className="mt-10 grid max-w-4xl grid-cols-1 border-t border-line sm:grid-cols-3 sm:border-t-0">
+        <ol className="mt-10 grid max-w-4xl grid-cols-1 border-t border-white/20 sm:grid-cols-3 sm:border-t-0">
           {["Find your platform", "Meet its expert", "Log in and start chatting"].map((step, i) => (
-            <li key={step} className="flex items-baseline gap-3 border-b border-line py-3 sm:border-t sm:border-b-0 sm:pt-4 sm:pr-6">
-              <span className="font-display text-lg leading-none text-brand tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-              <span className="text-base font-medium text-ink">{step}</span>
+            <li key={step} className="flex items-baseline gap-3 border-b border-white/20 py-3 sm:border-t sm:border-b-0 sm:pt-4 sm:pr-6">
+              <span className="font-display text-lg leading-none text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-base font-medium text-white">{step}</span>
             </li>
           ))}
         </ol>
         <Suspense fallback={<div className="mt-8 h-12" />}>
           <HeroAccount />
         </Suspense>
-        <p className="mt-10 max-w-3xl border-l-2 border-brand-soft pl-4 text-base leading-7 text-ink-2">
-          <span className="font-semibold text-ink">These are demo profiles.</span> The experts below are examples while
+        <p className="mt-10 max-w-3xl border-l-2 border-white/40 pl-4 text-base leading-7 text-white/80">
+          <span className="font-semibold text-white">These are demo profiles.</span> The experts below are examples while
           our team of experts gets set up, so replies may be slow for now.
         </p>
       </div>
@@ -84,19 +88,19 @@ async function HeroAccount() {
   if (user) {
     return (
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Link href="/messages" className={`${primaryButton} ${buttonSize.lg}`}>
+        <Link href="/messages" className={`${lightButton} ${buttonSize.lg}`}>
           Your messages&nbsp;→
         </Link>
-        <p className="text-base text-ink-2">Logged in as {user.name}.</p>
+        <p className="text-base text-white/80">Logged in as {user.name}.</p>
       </div>
     );
   }
   return (
     <div className="mt-8 flex flex-wrap items-center gap-3">
-      <Link href="/signup" className={`${primaryButton} ${buttonSize.lg}`}>
+      <Link href="/signup" className={`${lightButton} ${buttonSize.lg}`}>
         Create a free account
       </Link>
-      <Link href="/login" className={`${secondaryButton} ${buttonSize.lg}`}>
+      <Link href="/login" className={`${ghostButton} ${buttonSize.lg}`}>
         Log in
       </Link>
     </div>
