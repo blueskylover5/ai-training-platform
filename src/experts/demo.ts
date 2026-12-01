@@ -12,6 +12,11 @@ import { platforms } from "../content/landing";
 export interface ExpertPlatform {
   slug: string;
   name: string;
+  /**
+   * The platform's own site icon as a 128 × 128 PNG in /public/images/platforms (owner's request,
+   * 1 December 2026), or null where we have none: the placeholder icon shows instead.
+   */
+  logo: string | null;
 }
 
 export interface DemoExpert {
@@ -24,7 +29,6 @@ export interface DemoExpert {
   /** Topics from the controlled list of problem tags (design §6). */
   helpsWith: string[];
   languages: string[];
-  timeZone: string;
   /** Picks the colour of the placeholder icon. */
   tone: number;
 }
@@ -51,6 +55,26 @@ const morePlatforms = [
 
 /** The 50 platforms with an expert: the home page's 12 (same names and addresses as there) first. */
 const platformNames = [...platforms.map((p) => p.name), ...morePlatforms];
+
+/**
+ * Platforms beyond the home page's 12 whose own site icon we have, saved as /images/platforms/<address>.png
+ * (1 December 2026; sources in docs/image-credits.md). Not here, so with the placeholder icon: Sigma AI
+ * (its site has no icon), and Lifted (Upwork), Pasiflora AI and Fleet AI (we couldn't confirm their sites).
+ */
+const moreLogos = new Set([
+  "anyone-ai", "appen", "babel-audio", "braintrust", "claru", "cohere", "datamundi", "elsevier-health", "imerit",
+  "innodata", "mindrift", "mistral-ai", "oneforma", "opentrain-ai", "perle-labs", "pila8", "realtrainai",
+  "remoexperts", "remotasks", "rise-data-labs", "rws-trainai-community", "sama", "scale-ai-human-frontier-collective",
+  "shaip-collaborate-by-shaip", "sovrano-ai", "superannotate-sme", "surge-ai", "telus-digital-ai", "terac",
+  "transperfect-dataforce", "vetto", "volga-partners", "weekday", "xai-spacexai",
+]);
+
+/** The platform's icon: the home page's own for its 12, then the ones listed above. */
+function logoOf(name: string, slug: string): string | null {
+  const home = platforms.find((p) => p.name === name);
+  if (home) return home.logo;
+  return moreLogos.has(slug) ? `/images/platforms/${slug}.png` : null;
+}
 
 
 const specialties = [
@@ -85,11 +109,6 @@ const otherLanguages = [
   "Indonesian", "Swahili", "Polish", "Turkish", "Korean", "Mandarin", "Italian", "Vietnamese",
 ];
 
-const timeZones = [
-  "UTC−8", "UTC−7", "UTC−6", "UTC−5", "UTC−3", "UTC+0", "UTC+1", "UTC+2", "UTC+3",
-  "UTC+5:30", "UTC+7", "UTC+8", "UTC+9",
-];
-
 /** A small, fast seeded random number generator (mulberry32), so every build makes the same people. */
 function seeded(seed: number): () => number {
   let a = seed >>> 0;
@@ -115,16 +134,23 @@ function makeExperts(): DemoExpert[] {
   const random = seeded(20261130);
   const pick = <T,>(items: readonly T[]) => items[Math.floor(random() * items.length)];
   return platformNames.map((platformName) => {
-    const platform = { slug: platformSlug(platformName), name: platformName };
+    const slug = platformSlug(platformName);
+    // Drawn in this order, so every build makes the same details.
+    const specialty = pick(specialties);
+    const helpsWith = shuffled(problemTags, random).slice(0, 3);
+    const languages = ["English", ...shuffled(otherLanguages, random).slice(0, Math.floor(random() * 3))];
+    // The time zone was drawn here; it is no longer shown (owner's request, 1 December 2026). The
+    // draw stays so every expert's other details stay as they were.
+    random();
+    const tone = Math.floor(random() * 6);
     return {
-      slug: platform.slug,
+      slug,
       title: `${platformName} expert`,
-      platform,
-      specialty: pick(specialties),
-      helpsWith: shuffled(problemTags, random).slice(0, 3),
-      languages: ["English", ...shuffled(otherLanguages, random).slice(0, Math.floor(random() * 3))],
-      timeZone: pick(timeZones),
-      tone: Math.floor(random() * 6),
+      platform: { slug, name: platformName, logo: logoOf(platformName, slug) },
+      specialty,
+      helpsWith,
+      languages,
+      tone,
     };
   });
 }
