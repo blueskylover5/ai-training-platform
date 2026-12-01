@@ -121,9 +121,9 @@ export function RaceBoard({ board }: { board: RaceBoardData }) {
               title={race.unavailableNote ?? undefined}
               onClick={() => select(race)}
               onKeyDown={onTabKeyDown}
-              className={`flex items-center gap-2 rounded-full border px-5 py-2.5 text-base font-medium transition-colors ${
+              className={`flex h-10 items-center gap-2 rounded-lg border px-4 text-[0.9375rem] font-medium transition-colors ${
                 selected
-                  ? "border-brand bg-brand text-white"
+                  ? "border-ink bg-ink text-white"
                   : race.available
                     ? "border-line bg-surface text-ink hover:border-ink-3"
                     : "cursor-not-allowed border-line bg-surface text-ink-3"
@@ -137,12 +137,12 @@ export function RaceBoard({ board }: { board: RaceBoardData }) {
 
       <div id="race-panel" role="tabpanel" aria-labelledby={`race-tab-${active.key}`} className="mt-8">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
-          <h3 className="min-w-0 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{active.question}</h3>
+          <h3 className="min-w-0 font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">{active.question}</h3>
           {!reducedMotion && (
             <button
               type="button"
               onClick={() => setRun((n) => n + 1)}
-              className="shrink-0 rounded-full border border-line-strong bg-surface px-5 py-2 text-base text-ink hover:border-ink"
+              className="h-10 shrink-0 rounded-lg border border-line-strong bg-surface px-4 text-[0.9375rem] font-medium text-ink hover:border-ink"
             >
               <span aria-hidden="true">↻ </span>Run it again
             </button>
@@ -215,7 +215,7 @@ function FinishLine() {
     <div className={`${laneGrid} pointer-events-none absolute inset-x-0 -top-6 -bottom-1 grid-rows-1 sm:grid-rows-1`}>
       <div className={`relative h-full ${trackCell.replace("row-start-2", "row-start-1")}`}>
         <span
-          className="absolute top-0 text-xs font-semibold tracking-widest text-ink-3 uppercase"
+          className="absolute top-0 text-xs font-medium tracking-wide text-ink-3"
           style={{ left: `calc(100% - ${valueRoom})`, transform: "translateX(-50%)" }}
         >
           Finish

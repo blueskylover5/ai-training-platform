@@ -19,7 +19,7 @@ export default function MessagesPage() {
   return (
     <main className="flex-1">
       <div className={`${pageWidth} max-w-4xl py-10 sm:py-14`}>
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Messages</h1>
+        <h1 className="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">Messages</h1>
         <Suspense fallback={<p className="mt-8 text-base text-ink-2">Loading your conversations…</p>}>
           <Inbox />
         </Suspense>

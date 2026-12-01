@@ -78,7 +78,7 @@ export function LiveChatList({
             name="expert"
             defaultValue={expert ?? ""}
             onChange={(event) => event.currentTarget.form?.requestSubmit()}
-            className="block h-11 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink focus:border-series focus:ring-4 focus:ring-series/15 focus:outline-none"
+            className="block h-11 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none"
           >
             <option value="">All experts</option>
             {experts.map((e) => (
@@ -100,7 +100,7 @@ export function LiveChatList({
           Waiting for a reply only
         </label>
         <noscript>
-          <button type="submit" className="h-11 rounded-full border border-line-strong px-5 font-medium">
+          <button type="submit" className="h-11 rounded-lg border border-line-strong px-5 font-medium hover:border-ink">
             Apply
           </button>
         </noscript>
@@ -135,9 +135,9 @@ export function LiveChatList({
                     {row.messages} {row.messages === 1 ? "message" : "messages"}
                   </span>
                   {row.waiting ? (
-                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-brand-deep">Waiting for a reply</span>
+                    <span className="rounded-md bg-warning-wash px-2 py-0.5 text-xs font-semibold text-[#6b4500] ring-1 ring-warning/50">Waiting for a reply</span>
                   ) : (
-                    <span className="rounded-full bg-good-wash px-2.5 py-0.5 text-xs font-semibold text-[#14532d]">Answered</span>
+                    <span className="rounded-md bg-good-wash px-2 py-0.5 text-xs font-semibold text-[#14532d]">Answered</span>
                   )}
                 </div>
               </Link>

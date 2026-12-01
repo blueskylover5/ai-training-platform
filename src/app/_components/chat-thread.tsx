@@ -218,7 +218,7 @@ export function ChatThread({ conversationId: initialId, expertSlug, side, initia
         className="border-t border-line bg-surface p-4 sm:p-5"
       >
         {error && (
-          <p role="alert" className="mb-3 rounded-xl border border-error/40 bg-error-wash px-4 py-3 text-base leading-6 text-ink">
+          <p role="alert" className="mb-3 rounded-lg border border-error/40 bg-error-wash px-4 py-3 text-base leading-6 text-ink">
             {error}
           </p>
         )}
@@ -236,12 +236,12 @@ export function ChatThread({ conversationId: initialId, expertSlug, side, initia
             onKeyDown={onKeyDown}
             placeholder={`Write to ${otherName}…`}
             aria-describedby="chat-message-help"
-            className="block max-h-48 min-h-14 w-full resize-y rounded-2xl border border-line-strong bg-surface px-4 py-3 text-base leading-6 text-ink placeholder:text-ink-3 focus:border-series focus:ring-4 focus:ring-series/15 focus:outline-none"
+            className="block max-h-48 min-h-12 w-full resize-y rounded-lg border border-line-strong bg-surface px-4 py-3 text-base leading-6 text-ink placeholder:text-ink-3 focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none"
           />
           <button
             type="submit"
             disabled={sending || draft.trim() === ""}
-            className="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-white transition-colors hover:bg-brand-strong disabled:opacity-50"
           >
             {sending ? "Sending…" : "Send"}
           </button>

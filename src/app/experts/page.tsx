@@ -4,8 +4,10 @@ import { Suspense } from "react";
 import { currentUser } from "@/accounts/current";
 import { siteConfig } from "@/config";
 import { demoExperts, type DemoExpert } from "@/experts/demo";
+import { buttonSize, primaryButton, quietButton, secondaryButton } from "../_components/buttons";
 import { DemoTag, PlatformIcon } from "../_components/expert-avatar";
 import { pageWidth } from "../_components/page-width";
+import { lede, pageTitle, sectionTitle } from "../_components/typography";
 
 export const metadata: Metadata = {
   title: `Chat with AI training experts · ${siteConfig.shortName}`,
@@ -25,12 +27,12 @@ export default function ExpertsPage() {
       <section aria-labelledby="experts-heading" className="py-12 sm:py-16">
         <div className={pageWidth}>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="experts-heading" className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h2 id="experts-heading" className={sectionTitle}>
               One expert for each platform
             </h2>
-            <p className="text-base text-ink-2">{experts.length} platforms, A to Z · demo profiles</p>
+            <p className="text-sm text-ink-3">{experts.length} platforms, A to Z · demo profiles</p>
           </div>
-          <ul role="list" className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul role="list" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {experts.map((expert) => (
               <ExpertCard key={expert.slug} expert={expert} />
             ))}
@@ -44,24 +46,21 @@ export default function ExpertsPage() {
 
 function Hero({ platformCount }: { platformCount: number }) {
   return (
-    <section className="border-b border-line bg-linear-to-b from-brand-wash to-page">
+    <section className="border-b border-line">
       <div className={`${pageWidth} py-14 sm:py-20`}>
-        <p className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-brand-ink ring-1 ring-brand-soft">
+        <p className="inline-flex items-center gap-2 text-sm font-medium text-ink-2">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
           One-to-one chat · Free
         </p>
-        <h1 className="mt-6 max-w-4xl text-4xl leading-[1.1] font-bold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl">
-          Chat with an expert on your AI training platform
-        </h1>
-        <p className="mt-6 max-w-3xl text-lg leading-8 text-ink-2 sm:text-xl sm:leading-9">
+        <h1 className={`${pageTitle} mt-5 max-w-4xl`}>Chat with an expert on your AI training platform</h1>
+        <p className={`${lede} mt-6 max-w-3xl`}>
           Every platform works differently. Each of these {platformCount} platforms has its own expert: find yours and
           message them directly about getting accepted, preparing for assessments, finding work or getting paid.
         </p>
-        <ol className="mt-8 grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-3">
+        <ol className="mt-10 grid max-w-4xl grid-cols-1 border-t border-line sm:grid-cols-3 sm:border-t-0">
           {["Find your platform", "Meet its expert", "Log in and start chatting"].map((step, i) => (
-            <li key={step} className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-line">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
-                {i + 1}
-              </span>
+            <li key={step} className="flex items-baseline gap-3 border-b border-line py-3 sm:border-t sm:border-b-0 sm:pt-4 sm:pr-6">
+              <span className="font-display text-lg leading-none text-brand tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               <span className="text-base font-medium text-ink">{step}</span>
             </li>
           ))}
@@ -69,7 +68,7 @@ function Hero({ platformCount }: { platformCount: number }) {
         <Suspense fallback={<div className="mt-8 h-12" />}>
           <HeroAccount />
         </Suspense>
-        <p className="mt-8 max-w-3xl rounded-xl border border-line bg-surface px-5 py-4 text-base leading-7 text-ink-2">
+        <p className="mt-10 max-w-3xl border-l-2 border-brand-soft pl-4 text-base leading-7 text-ink-2">
           <span className="font-semibold text-ink">These are demo profiles.</span> The experts below are examples while
           our team of experts gets set up, so replies may be slow for now.
         </p>
@@ -78,10 +77,6 @@ function Hero({ platformCount }: { platformCount: number }) {
   );
 }
 
-const primaryButton =
-  "inline-flex items-center rounded-full bg-brand px-6 py-3 text-base font-semibold text-white hover:no-underline hover:opacity-90";
-const secondaryButton =
-  "inline-flex items-center rounded-full border border-line-strong bg-surface px-6 py-3 text-base font-semibold text-ink hover:border-ink hover:no-underline";
 
 /** Signed out: how to start. Signed in: the way to your conversations. */
 async function HeroAccount() {
@@ -89,8 +84,8 @@ async function HeroAccount() {
   if (user) {
     return (
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Link href="/messages" className={primaryButton}>
-          Your messages →
+        <Link href="/messages" className={`${primaryButton} ${buttonSize.lg}`}>
+          Your messages&nbsp;→
         </Link>
         <p className="text-base text-ink-2">Logged in as {user.name}.</p>
       </div>
@@ -98,10 +93,10 @@ async function HeroAccount() {
   }
   return (
     <div className="mt-8 flex flex-wrap items-center gap-3">
-      <Link href="/signup" className={primaryButton}>
+      <Link href="/signup" className={`${primaryButton} ${buttonSize.lg}`}>
         Create a free account
       </Link>
-      <Link href="/login" className={secondaryButton}>
+      <Link href="/login" className={`${secondaryButton} ${buttonSize.lg}`}>
         Log in
       </Link>
     </div>
@@ -110,7 +105,7 @@ async function HeroAccount() {
 
 function ExpertCard({ expert }: { expert: DemoExpert }) {
   return (
-    <li id={expert.slug} className="flex scroll-mt-6 flex-col rounded-2xl border border-line bg-surface p-5 shadow-xs">
+    <li id={expert.slug} className="flex scroll-mt-6 flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong">
       <div className="flex items-start gap-3">
         <PlatformIcon platform={expert.platform} tone={expert.tone} />
         <div className="min-w-0 flex-1">
@@ -122,10 +117,10 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
         </div>
       </div>
       <p className="mt-3 text-sm leading-5 text-ink-2">{expert.specialty}</p>
-      <p className="mt-4 text-sm font-medium text-ink">Can help with</p>
+      <p className="mt-4 text-xs font-medium text-ink-3">Can help with</p>
       <ul role="list" className="mt-2 flex flex-wrap gap-1.5">
         {expert.helpsWith.map((tag) => (
-          <li key={tag} className="rounded-full bg-brand-wash px-2.5 py-1 text-xs font-medium text-brand-ink">
+          <li key={tag} className="rounded-md bg-tint px-2 py-1 text-xs font-medium text-ink-2">
             {tag}
           </li>
         ))}
@@ -140,7 +135,7 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
         <Link
           href={`/chat/${expert.slug}`}
           prefetch={false}
-          className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-base font-semibold text-white hover:no-underline hover:opacity-90"
+          className={`${quietButton} ${buttonSize.md} w-full`}
         >
           Chat with the expert
           <span className="sr-only"> for {expert.platform.name}</span>
@@ -153,7 +148,7 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
 /** The community rules, shortened (Appendix A, EXP-12). */
 function Rules() {
   return (
-    <aside aria-labelledby="rules-heading" className="mt-12 rounded-2xl bg-tint p-6 sm:p-8">
+    <aside aria-labelledby="rules-heading" className="mt-12 rounded-xl border border-line bg-tint p-6 sm:p-8">
       <h2 id="rules-heading" className="text-lg font-semibold text-ink">
         How our experts help
       </h2>

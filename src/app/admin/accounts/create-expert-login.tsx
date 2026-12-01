@@ -5,7 +5,7 @@ import type { AdminAccountResult } from "@/accounts/admin";
 import { createExpertLoginAction } from "./actions";
 
 const field =
-  "block w-full rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-base text-ink placeholder:text-ink-3 focus:border-series focus:ring-4 focus:ring-series/15 focus:outline-none";
+  "block w-full rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-base text-ink placeholder:text-ink-3 focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none";
 
 export interface ExpertChoice {
   slug: string;
@@ -97,7 +97,7 @@ export function CreateExpertLogin({ experts, passwordMinChars }: { experts: Expe
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white hover:opacity-90 disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-5 text-base font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
         >
           {pending ? "Creating…" : "Create login"}
         </button>

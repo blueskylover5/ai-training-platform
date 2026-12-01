@@ -15,14 +15,14 @@ export async function AccountNav() {
   const user = await currentUser();
   if (!user) {
     return (
-      <Link href="/login" className="py-1 text-base font-medium text-ink-2 hover:text-ink hover:no-underline">
+      <Link href="/login" className="py-1 text-[0.9375rem] font-medium text-ink-2 hover:text-ink hover:no-underline">
         Log in
       </Link>
     );
   }
   const unread = await unreadCount(getDb(), user);
   return (
-    <div className="flex items-center gap-5 text-base">
+    <div className="flex items-center gap-5 text-[0.9375rem]">
       <Link href="/messages" className="flex items-center gap-2 py-1 font-medium text-ink-2 hover:text-ink hover:no-underline">
         Messages
         {/* Keeps itself current: new messages show and read ones clear without reloading. */}

@@ -32,7 +32,7 @@ export function DiscordHandle({ username, profileUrl, icon }: { username: string
 
   const nameClass = "font-semibold break-all select-all";
   return (
-    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-line-strong bg-surface py-2 pr-2 pl-6 text-base text-ink sm:w-auto sm:rounded-full">
+    <div className="flex min-h-12 w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line-strong bg-surface py-1.5 pr-1.5 pl-5 text-base text-ink sm:w-auto">
       {icon}
       <span className="font-semibold">Message us on Discord:</span>
       {profileUrl ? (
@@ -48,7 +48,7 @@ export function DiscordHandle({ username, profileUrl, icon }: { username: string
         type="button"
         onClick={copy}
         aria-label={`Copy the Discord username ${username}`}
-        className="ml-auto inline-flex h-9 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:border-brand"
+        className="ml-auto inline-flex h-9 items-center rounded-md border border-line-strong px-3.5 text-sm font-semibold text-ink hover:border-ink"
       >
         {state === "copied" ? "Copied" : state === "selected" ? "Selected" : "Copy"}
       </button>

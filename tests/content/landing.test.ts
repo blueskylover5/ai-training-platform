@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { landingConfig } from "../../src/config";
-import { challenges, heroBackgrounds, heroPlatformNames, platformLogo, platforms } from "../../src/content/landing";
+import { challenges, heroPlatformNames, platformLogo, platforms } from "../../src/content/landing";
 
 /** An image path must be under /images and the file must be in /public, so a typo never ships a broken picture. */
 function expectImage(src: string | null) {
@@ -11,22 +10,11 @@ function expectImage(src: string | null) {
 }
 
 describe("home page content (19 November 2026)", () => {
-  it("has several hero background photos, each with a stand-in panel", () => {
-    expect(heroBackgrounds.length).toBeGreaterThanOrEqual(2);
-    for (const background of heroBackgrounds) {
-      expect(background.panel.trim()).not.toBe("");
-      expectImage(background.src);
-    }
-    const photos = heroBackgrounds.flatMap((b) => (b.src ? [b.src] : []));
-    expect(new Set(photos).size).toBe(photos.length);
-  });
-
-  it("gives every challenge a title, a line and a description of its photo", () => {
+  it("gives every challenge a title and a line; no photos since the fresh design (1 December 2026)", () => {
     for (const challenge of challenges) {
       expect(challenge.title.trim()).not.toBe("");
       expect(challenge.text.trim()).not.toBe("");
-      expect(challenge.alt.trim().length).toBeGreaterThan(10);
-      expectImage(challenge.src);
+      expect(Object.keys(challenge).sort()).toEqual(["key", "text", "title"]);
     }
     expect(new Set(challenges.map((c) => c.key)).size).toBe(challenges.length);
   });
@@ -43,10 +31,6 @@ describe("home page content (19 November 2026)", () => {
       expect(platform, `${name} is not in the platform list`).toBeDefined();
       expect(platform?.logo).not.toBeNull();
     }
-  });
-
-  it("changes the hero background slowly", () => {
-    expect(landingConfig.heroBackgroundIntervalMs).toBeGreaterThanOrEqual(5_000);
   });
 });
 

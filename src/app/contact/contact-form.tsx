@@ -2,12 +2,13 @@
 
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ContactField, ContactResult } from "@/contact/submit";
+import { buttonSize, primaryButton, secondaryButton } from "../_components/buttons";
 import { sendContactMessage } from "./actions";
 
 const initial: ContactResult = { status: "idle" };
 
 const input =
-  "block w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-3 focus:border-series focus:outline-none focus:ring-4 focus:ring-series/15 aria-[invalid=true]:border-error";
+  "block w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-3 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-error";
 
 /** The settings the form needs, passed in so server-only configuration never reaches the browser. */
 export interface ContactFormSettings {
@@ -54,7 +55,7 @@ function ContactFormRound({ settings, onAnother }: { settings: ContactFormSettin
         <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-good-wash text-2xl text-good">
           ✓
         </span>
-        <h3 ref={doneRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight text-balance text-ink focus:outline-none">
+        <h3 ref={doneRef} tabIndex={-1} className="font-display text-3xl font-medium tracking-tight text-balance text-ink focus:outline-none">
           Thank you{state.name ? `, ${state.name}` : ""}. Your message has reached us.
         </h3>
         <p className="text-lg leading-8 text-ink-2">
@@ -64,7 +65,7 @@ function ContactFormRound({ settings, onAnother }: { settings: ContactFormSettin
         <button
           type="button"
           onClick={onAnother}
-          className="mt-2 rounded-full border border-line-strong px-6 py-3 text-base font-medium text-ink hover:border-ink"
+          className={`${secondaryButton} ${buttonSize.md} mt-2`}
         >
           Send another message
         </button>
@@ -78,17 +79,17 @@ function ContactFormRound({ settings, onAnother }: { settings: ContactFormSettin
   return (
     <form action={formAction} className="relative flex flex-col gap-6">
       {state.status === "limited" && (
-        <p key={attempt} role="alert" className="rounded-xl border border-warning/60 bg-warning-wash px-5 py-4 text-base leading-7 text-ink">
+        <p key={attempt} role="alert" className="rounded-lg border border-warning/60 bg-warning-wash px-5 py-4 text-base leading-7 text-ink">
           You&apos;ve already sent a few messages in the last hour. Please try again later.
         </p>
       )}
       {state.status === "error" && (
-        <p key={attempt} role="alert" className="rounded-xl border border-error/40 bg-error-wash px-5 py-4 text-base leading-7 text-ink">
+        <p key={attempt} role="alert" className="rounded-lg border border-error/40 bg-error-wash px-5 py-4 text-base leading-7 text-ink">
           Sorry, something went wrong on our side and your message wasn&apos;t sent. Please try again in a few minutes.
         </p>
       )}
       {state.status === "invalid" && (
-        <p key={attempt} role="alert" className="rounded-xl border border-error/40 bg-error-wash px-5 py-4 text-base leading-7 text-ink">
+        <p key={attempt} role="alert" className="rounded-lg border border-error/40 bg-error-wash px-5 py-4 text-base leading-7 text-ink">
           Please check the {Object.keys(errors).length === 1 ? "field" : "fields"} marked below.
         </p>
       )}
@@ -155,7 +156,7 @@ function ContactFormRound({ settings, onAnother }: { settings: ContactFormSettin
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-14 items-center justify-center rounded-full bg-brand px-8 text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+          className={`${primaryButton} h-12 px-7 text-base`}
         >
           {pending ? "Sending…" : "Send message"}
         </button>

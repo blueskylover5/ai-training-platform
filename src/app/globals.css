@@ -3,33 +3,35 @@
 /*
  * Colour tokens. The site is light only: black text on a white page, by request.
  * Chart colours follow a validated palette: one blue series on white.
- * Brand (ATRE, 19 November 2026): indigo for actions and the hero, amber for highlights.
- * Contrast: white on --brand 6.3:1, --accent on --brand-deep 7.5:1, white on --brand-deep 16:1.
+ * Fresh design (owner's request, 1 December 2026): white page, near-black ink, one fresh green for
+ * actions and links, hairline borders instead of shadows, no photos. Replaces the indigo and amber
+ * brand of 19 November 2026.
+ * Contrast: white on --brand 5.3:1, --brand on white 5.3:1, --ink-3 on white 4.9:1 and on --tint 4.6:1.
  */
 :root {
   color-scheme: light;
-  --brand: #4f46e5;
-  --brand-strong: #4338ca;
-  --brand-ink: #312e81;
-  --brand-deep: #1e1b4b;
-  --brand-wash: #eef2ff;
-  --brand-soft: #c7d2fe;
-  --accent: #f59e0b;
-  --accent-wash: #fff7e6;
+  --brand: #0b7a5a;
+  --brand-strong: #08624a;
+  --brand-ink: #0a4d3a;
+  --brand-deep: #0d1f19;
+  --brand-wash: #eef6f2;
+  --brand-soft: #c4e3d4;
+  --accent: #34c38a;
+  --accent-wash: #f1f8ec;
   --page: #ffffff;
   --surface: #ffffff;
   /* A soft grey for alternate sections and quiet panels. */
-  --tint: #f5f6f8;
-  --ink: #0b0b0b;
-  --ink-2: #45443f;
-  --ink-3: #6b6a64;
-  --grid: #e4e3dd;
-  --baseline: #c3c2b7;
-  --line: rgba(11, 11, 11, 0.1);
-  --line-strong: rgba(11, 11, 11, 0.24);
+  --tint: #f6f7f5;
+  --ink: #111614;
+  --ink-2: #474f4b;
+  --ink-3: #6a726e;
+  --grid: #e4e6e3;
+  --baseline: #c3c7c2;
+  --line: rgba(17, 22, 20, 0.1);
+  --line-strong: rgba(17, 22, 20, 0.22);
   --series: #2a78d6;
   --series-soft: #86b6ef;
-  --link: #4338ca;
+  --link: #0b7a5a;
   --warning: #fab219;
   --warning-wash: #fdf3dc;
   --error: #b42318;
@@ -78,6 +80,8 @@
   --animate-race-grow: race-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-race-fade: race-fade 0.4s ease-out both;
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Headlines: an editorial serif, so the pages read like a person wrote them (1 December 2026). */
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono);
 }
 

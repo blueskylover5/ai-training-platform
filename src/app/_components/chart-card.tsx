@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Credit } from "./credit";
+import { panelTitle } from "./typography";
 
 /**
  * A chart with what it counts and its sample size (TRD-06), a data table (TRD-10)
@@ -31,9 +32,9 @@ export function ChartCard({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-8 rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(11,11,11,0.04)] sm:p-8 lg:p-10"
+      className="scroll-mt-8 rounded-xl border border-line bg-surface p-5 sm:p-8 lg:p-10"
     >
-      <Heading id={`${id}-title`} className="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem] sm:leading-tight">
+      <Heading id={`${id}-title`} className={panelTitle}>
         <a href={`#${id}`} className="text-ink hover:no-underline">
           {title}
         </a>
@@ -64,12 +65,12 @@ export function DataExtras({
   return (
     <div className={className}>
       <details className="group mt-8 text-base">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-brand-soft bg-brand-wash px-5 py-2.5 font-semibold text-brand-ink select-none hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line-strong bg-surface px-5 font-semibold text-ink select-none hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">{moreLabel}</span>
           <span className="hidden group-open:inline">Show less</span>
-          <span aria-hidden="true" className="text-sm transition-transform group-open:rotate-180">
-            ▼
-          </span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 text-ink-2 transition-transform group-open:rotate-180">
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </summary>
         <div className="mt-5 overflow-x-auto">{table}</div>
       </details>

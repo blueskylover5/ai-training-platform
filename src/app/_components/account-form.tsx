@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import type { AccountField, AccountFormState } from "@/accounts/credentials";
 import { logInAction, signUpAction } from "../_actions/account";
+import { primaryButton } from "./buttons";
 
 const initial: AccountFormState = { status: "idle" };
 
 export const inputClass =
-  "block w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-3 focus:border-series focus:outline-none focus:ring-4 focus:ring-series/15 aria-[invalid=true]:border-error";
+  "block w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-3 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-error";
 
 /** The settings the form needs, passed in so server-only configuration never reaches the browser. */
 export interface AccountFormSettings {
@@ -123,7 +124,7 @@ export function AccountForm({ mode, next, settings }: { mode: "signup" | "login"
       <button
         type="submit"
         disabled={pending || state.status === "done"}
-        className="mt-1 inline-flex h-13 items-center justify-center rounded-full bg-brand px-8 text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+        className={`${primaryButton} mt-1 h-12 px-7 text-base`}
       >
         {mode === "signup" ? (pending ? "Creating your account…" : "Create account") : pending ? "Logging in…" : "Log in"}
       </button>
@@ -144,7 +145,7 @@ export function AccountForm({ mode, next, settings }: { mode: "signup" | "login"
 }
 
 function Notice({ state, mode, otherHref }: { state: AccountFormState; mode: "signup" | "login"; otherHref: string }) {
-  const box = "rounded-xl border px-5 py-4 text-base leading-7 text-ink";
+  const box = "rounded-lg border px-5 py-4 text-base leading-7 text-ink";
   switch (state.status) {
     case "idle":
       return null;

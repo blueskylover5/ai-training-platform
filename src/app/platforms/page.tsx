@@ -33,6 +33,7 @@ import { Credit } from "../_components/credit";
 import { HeroCta } from "../_components/hero-cta";
 import { NoDataYet, StaleNotice } from "../_components/notices";
 import { pageWidth } from "../_components/page-width";
+import { lede, pageTitle, panelTitle, sectionTitle } from "../_components/typography";
 import { PayBySectorCard } from "../_components/pay-by-sector-card";
 import { RaceBoard } from "./race-board";
 import { ForwardOldContactLink, ScrollToHash } from "./scroll-to-hash";
@@ -83,15 +84,14 @@ export default function BestPlatformsPage() {
 
 function Hero() {
   return (
-    <section className="border-b border-line bg-linear-to-b from-brand-wash to-page">
+    <section className="border-b border-line">
       <div className={`${pageWidth} py-14 sm:py-20`}>
-        <p className="inline-flex items-center rounded-full bg-surface px-4 py-1.5 text-sm font-semibold text-brand-ink ring-1 ring-brand-soft">
+        <p className="inline-flex items-center gap-2 text-sm font-medium text-ink-2">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
           Updated {updateCadence()}
         </p>
-        <h1 className="mt-6 max-w-4xl text-4xl leading-[1.1] font-bold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl">
-          The best AI training platforms right now
-        </h1>
-        <p className="mt-6 max-w-3xl text-lg leading-8 text-ink-2 sm:text-xl sm:leading-9">
+        <h1 className={`${pageTitle} mt-5 max-w-4xl`}>The best AI training platforms right now</h1>
+        <p className={`${lede} mt-6 max-w-3xl`}>
           We compare the AI training platforms {updateCadence()}: how much work each one has, how fast it is hiring and
           what its roles advertise per hour. These are today&apos;s leaders.
         </p>
@@ -147,13 +147,13 @@ function PickCard({ pick, race }: { pick: TopPick; race: PlatformRaceData }) {
       : `of its roles advertise ${threshold}+ an hour`,
   };
   return (
-    <li className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(11,11,11,0.04)] sm:p-6">
-      <p className="text-sm font-semibold text-brand-ink">{label}</p>
-      <h3 className="mt-4 flex items-center gap-3 text-xl font-bold tracking-tight text-ink">
+    <li className="flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-6">
+      <p className="text-sm font-medium text-brand">{label}</p>
+      <h3 className="mt-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-ink">
         <PlatformIcon name={pick.name} />
         <span className="min-w-0 break-words">{pick.name}</span>
       </h3>
-      <p className="mt-auto pt-5 text-4xl font-bold tracking-tight text-ink tabular-nums">{figure}</p>
+      <p className="mt-auto pt-6 font-display text-5xl font-medium tracking-tight text-ink tabular-nums">{figure}</p>
       <p className="mt-1 text-sm leading-6 text-ink-2">{text[pick.kind]}</p>
     </li>
   );
@@ -164,10 +164,10 @@ function PlatformIcon({ name }: { name: string }) {
   const logo = platformLogo(name);
   if (logo) {
     // The name sits next to it, so the icon needs no description. Top of the page: load it right away.
-    return <Image src={logo} alt="" width={40} height={40} loading="eager" className="size-10 shrink-0 rounded-xl border border-line object-contain" />;
+    return <Image src={logo} alt="" width={40} height={40} loading="eager" className="size-9 shrink-0 rounded-lg object-contain ring-1 ring-line" />;
   }
   return (
-    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white">
+    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ink text-base font-semibold text-white">
       {name.charAt(0).toUpperCase()}
     </span>
   );
@@ -178,19 +178,19 @@ function SignUpSupport() {
   return (
     <aside
       aria-labelledby="signup-help-heading"
-      className="mt-8 flex flex-col gap-6 rounded-2xl bg-brand-deep p-6 text-white sm:mt-10 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+      className="mt-8 flex flex-col gap-6 rounded-xl border border-brand-soft bg-brand-wash p-6 sm:mt-10 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
     >
       <div>
-        <h2 id="signup-help-heading" className="text-xl font-bold tracking-tight sm:text-2xl">
+        <h2 id="signup-help-heading" className={panelTitle}>
           Having trouble creating an account?
         </h2>
-        <p className="mt-2 max-w-2xl text-base leading-7 text-brand-soft sm:text-lg sm:leading-8">
+        <p className="mt-2 max-w-2xl text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
           Sign-up forms, verification and onboarding tests can stop you before you start. We give{" "}
-          <strong className="font-semibold text-accent">full support</strong> to anyone who gets stuck, until your
+          <strong className="font-semibold text-ink">full support</strong> to anyone who gets stuck, until your
           account is up and running.
         </p>
       </div>
-      <HeroCta onDark className="shrink-0" />
+      <HeroCta className="shrink-0" />
     </aside>
   );
 }
@@ -203,16 +203,13 @@ function SectionNav() {
           <li key={s.id}>
             <a
               href={`#${s.id}`}
-              className="group flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-ink hover:no-underline sm:gap-4 sm:p-5"
+              className="group flex h-full items-center gap-4 rounded-xl border border-line bg-surface p-4 hover:border-ink hover:no-underline sm:p-5"
             >
-              <span
-                aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-base font-bold text-white sm:size-10"
-              >
-                {s.number}
+              <span aria-hidden="true" className="font-display text-2xl leading-none text-brand tabular-nums">
+                {String(s.number).padStart(2, "0")}
               </span>
               <span className="min-w-0">
-                <span className="block text-lg font-semibold text-ink">{s.label}</span>
+                <span className="block text-base font-semibold text-ink">{s.label}</span>
                 <span className="block text-sm text-ink-2">{s.hint}</span>
               </span>
             </a>
@@ -266,19 +263,17 @@ function PageSection({
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={`scroll-mt-4 py-16 sm:py-24 ${tinted ? "bg-tint" : ""}`}>
       <div className={pageWidth}>
-        <p className="flex items-center gap-3 text-sm font-semibold tracking-widest text-ink-2 uppercase">
-          <span
-            aria-hidden="true"
-            className="flex size-8 items-center justify-center rounded-full bg-brand text-sm tracking-normal text-white"
-          >
-            {number}
+        <p className="flex items-center gap-3 text-sm font-medium text-ink-2">
+          <span aria-hidden="true" className="font-display text-lg leading-none text-brand tabular-nums">
+            {String(number).padStart(2, "0")}
           </span>
+          <span aria-hidden="true" className="h-px w-6 bg-line-strong" />
           {eyebrow}
         </p>
-        <h2 id={`${id}-heading`} className="mt-5 max-w-4xl text-3xl leading-tight font-bold tracking-tight text-balance text-ink sm:text-4xl lg:text-5xl">
+        <h2 id={`${id}-heading`} className={`${sectionTitle} mt-4 max-w-4xl lg:text-5xl`}>
           {title}
         </h2>
-        <div className="mt-5 max-w-3xl text-lg leading-8 text-ink-2 sm:text-xl sm:leading-9">{intro}</div>
+        <div className={`${lede} mt-5 max-w-3xl`}>{intro}</div>
         <div className="mt-10 sm:mt-14">{children}</div>
       </div>
     </section>
@@ -314,9 +309,9 @@ function AtAGlance({ guide, stale }: { guide: PlatformGuideData; stale: boolean 
           {tiles.map((t) => {
             const change = t.before === undefined || !previous ? null : formatChange(t.value, t.before);
             return (
-              <div key={t.label} className="flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-7">
+              <div key={t.label} className="flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-7">
                 <dt className="order-2 mt-2 text-sm leading-5 text-ink-2 sm:text-base sm:leading-6">{t.label}</dt>
-                <dd className="order-1 text-3xl font-bold tracking-tight text-ink tabular-nums sm:text-5xl">{formatCount(t.value)}</dd>
+                <dd className="order-1 font-display text-4xl font-medium tracking-tight text-ink tabular-nums sm:text-5xl">{formatCount(t.value)}</dd>
                 {change && previous && (
                   <dd className="order-3 mt-1 text-sm text-ink-3">
                     <span aria-hidden="true">{change.direction === "up" ? "▲ " : change.direction === "down" ? "▼ " : ""}</span>
@@ -448,11 +443,11 @@ function SectorsSection({ guide }: { guide: PlatformGuideData }) {
 function SectorCard({ sector }: { sector: SectorShare }) {
   const share = sector.sharePercent < 1 ? "Under 1%" : `${sector.sharePercent}%`;
   return (
-    <li className="flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-7">
+    <li className="flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-7">
       <p className="text-sm font-semibold text-ink-3">#{sector.rank}</p>
       <h3 className="mt-1 text-xl leading-snug font-semibold tracking-tight text-ink">{sector.label}</h3>
       <p className="mt-3 flex items-baseline gap-2 sm:mt-5">
-        <span className="text-3xl font-bold tracking-tight text-ink tabular-nums sm:text-4xl">{formatCount(sector.openRoles)}</span>
+        <span className="font-display text-4xl font-medium tracking-tight text-ink tabular-nums">{formatCount(sector.openRoles)}</span>
         <span className="text-base text-ink-2">open roles</span>
       </p>
       <div className="mt-auto pt-4 sm:pt-5">
@@ -525,8 +520,8 @@ function PaySection({ guide }: { guide: PlatformGuideData }) {
         {tiles.length > 0 && (
           <ul role="list" className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
             {tiles.map((t) => (
-              <li key={t.key} className="rounded-2xl border border-line bg-tint p-6 sm:p-7">
-                <p className="text-4xl font-bold tracking-tight text-ink tabular-nums sm:text-5xl">{t.value}</p>
+              <li key={t.key} className="rounded-xl border border-line bg-surface p-6 sm:p-7">
+                <p className="font-display text-4xl font-medium tracking-tight text-ink tabular-nums sm:text-5xl">{t.value}</p>
                 <p className="mt-3 text-base leading-7 text-ink-2">{t.text}</p>
               </li>
             ))}
@@ -641,7 +636,7 @@ function PicksLoading() {
     <div aria-busy="true" className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
       <span className="sr-only">Loading today&apos;s top picks…</span>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-52 animate-pulse rounded-2xl bg-surface ring-1 ring-line" />
+        <div key={i} className="h-52 animate-pulse rounded-xl bg-tint" />
       ))}
     </div>
   );
@@ -653,10 +648,10 @@ function LiveLoading() {
       <span className="sr-only">Loading the latest figures…</span>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-36 animate-pulse rounded-2xl bg-tint" />
+          <div key={i} className="h-36 animate-pulse rounded-xl bg-tint" />
         ))}
       </div>
-      <div className="h-[40rem] animate-pulse rounded-2xl bg-tint" />
+      <div className="h-[40rem] animate-pulse rounded-xl bg-tint" />
     </div>
   );
 }
