@@ -1,7 +1,7 @@
 // This Next.js version still names the matcher helper after Middleware, the old name for Proxy.
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { describe, expect, it } from "vitest";
-import { config as proxyConfig } from "../../src/proxy";
+import { isOpenAdminPath, config as proxyConfig } from "../../src/proxy";
 import { adminAccess, adminGate, type AdminSettings } from "../../src/visits/admin-auth";
 
 const SETTINGS: AdminSettings = { user: "admin", password: "correct horse battery", passwordMinChars: 12 };
@@ -47,5 +47,22 @@ describe("admin pages: sign-in (VIS-03, ADR 0008)", () => {
     expect(matches("/contact")).toBe(false);
     expect(matches("/api/visits")).toBe(false);
     expect(matches("/administrator")).toBe(false);
+  });
+
+  it("lets only the three admin tab icons load without the password", () => {
+    expect(["/admin/visits/icon.svg", "/admin/chats/icon.svg", "/admin/accounts/icon.svg"].every(isOpenAdminPath)).toBe(true);
+    for (const guarded of [
+      "/admin",
+      "/admin/visits",
+      "/admin/icon.svg",
+      "/admin/chats/5",
+      "/admin/chats/5/icon.svg",
+      "/admin/api/chats/files/icon.svg",
+      "/admin/visits/icon.svg/export",
+      "/admin/visits/icon.svgx",
+      "/admin/visits/export?x=/admin/visits/icon.svg",
+    ]) {
+      expect(isOpenAdminPath(guarded), guarded).toBe(false);
+    }
   });
 });

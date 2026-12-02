@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Visitor log's tab icon (owner's request, 3 December 2026): bars on blue, so the admin tabs are easy to tell apart. -->
+  <rect width="32" height="32" rx="8" fill="#1d4ed8"/>
+  <rect x="7.5" y="16" width="4.5" height="9" rx="1.5" fill="#ffffff"/>
+  <rect x="13.75" y="8" width="4.5" height="17" rx="1.5" fill="#ffffff"/>
+  <rect x="20" y="12" width="4.5" height="13" rx="1.5" fill="#ffffff"/>
+</svg>
