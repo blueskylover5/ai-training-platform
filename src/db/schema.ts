@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   date,
   doublePrecision,
   index,
@@ -294,4 +295,37 @@ export const chatMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("chat_messages_conversation_idx").on(t.conversationId, t.id), index("chat_messages_sender_idx").on(t.senderUserId, t.createdAt)],
+);
+
+/** Raw bytes. postgres.js hands back a Buffer and PGlite a Uint8Array; both are Uint8Arrays. */
+const bytes = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (value) => value,
+});
+
+/**
+ * A file sent in a chat (CHT-10, ADR 0011): at most one per message, kept in the database so it is
+ * private to the conversation's two sides (and the admin) and needs no other storage service.
+ * Deleting the message deletes the file.
+ */
+export const chatAttachments = pgTable(
+  "chat_attachments",
+  {
+    id: serial("id").primaryKey(),
+    messageId: integer("message_id")
+      .notNull()
+      .references(() => chatMessages.id, { onDelete: "cascade" }),
+    /** Who sent it, for the daily limit; null once the account is gone or when the admin sent it. */
+    senderUserId: integer("sender_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** The file name as sent, cleaned of paths and control characters. */
+    name: text("name").notNull(),
+    /** "image" only when the bytes really are a PNG, JPEG, GIF or WebP picture; everything else is a "file". */
+    kind: text("kind", { enum: ["image", "file"] }).notNull(),
+    /** The picture's type for images; what the browser said for other files (they are always downloaded). */
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    data: bytes("data").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("chat_attachments_message_idx").on(t.messageId), index("chat_attachments_sender_idx").on(t.senderUserId, t.createdAt)],
 );

@@ -84,12 +84,13 @@ describe("live unread count and Messages list (CHT-07)", () => {
   it("counts conversations with something new, and clears once the chat is read", async () => {
     await handleSendRequest(send({ expertSlug: "outlier", body: "Hello" }), maya, handle.db);
 
-    expect(await (await handleUnreadRequest(expert, handle.db)).json()).toEqual({ unread: 1 });
-    expect(await (await handleUnreadRequest(maya, handle.db)).json()).toEqual({ unread: 0 });
+    // With the newest message from the other side, which the page chimes for (CHT-12).
+    expect(await (await handleUnreadRequest(expert, handle.db)).json()).toEqual({ unread: 1, latestIncoming: 1 });
+    expect(await (await handleUnreadRequest(maya, handle.db)).json()).toEqual({ unread: 0, latestIncoming: 0 });
 
     // The expert's open chat fetches the message, which marks it read.
     await handleMessagesRequest(poll(1), "1", expert, handle.db);
-    expect(await (await handleUnreadRequest(expert, handle.db)).json()).toEqual({ unread: 0 });
+    expect(await (await handleUnreadRequest(expert, handle.db)).json()).toEqual({ unread: 0, latestIncoming: 1 });
     expect((await handleUnreadRequest(null, handle.db)).status).toBe(401);
   });
 

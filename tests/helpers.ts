@@ -18,7 +18,7 @@ export async function resetTrendTables(handle: DbHandle): Promise<void> {
 
 /** Empties the account and chat tables (ACC-, CHT-) so each test starts clean. */
 export async function resetAccountTables(handle: DbHandle): Promise<void> {
-  await handle.db.execute(sql`TRUNCATE chat_messages, conversations, user_sessions, auth_attempts, users RESTART IDENTITY CASCADE`);
+  await handle.db.execute(sql`TRUNCATE chat_attachments, chat_messages, conversations, user_sessions, auth_attempts, users RESTART IDENTITY CASCADE`);
 }
 
 export function readFixture(name: string): string {

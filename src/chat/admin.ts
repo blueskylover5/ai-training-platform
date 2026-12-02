@@ -1,9 +1,11 @@
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, max, sql } from "drizzle-orm";
 import { chatConfig } from "../config";
 import type { Db } from "../db/client";
-import { chatMessages, conversations, users } from "../db/schema";
+import { chatAttachments, chatMessages, conversations, users } from "../db/schema";
 import { findExpert } from "../experts/demo";
+import { checkUpload, storeAttachment, type IncomingFile } from "./attachments";
 import { cleanBody, latestMessages, messagesAfter, type ChatMessage, type Side } from "./conversations";
+import { messagePreview } from "./files";
 
 /*
  * The admin Chats page (CHT-09, owner's request of 1 December 2026): every conversation with every
@@ -38,6 +40,8 @@ export interface AdminChatList {
   /** Across all experts, whatever the filter. */
   total: number;
   waiting: number;
+  /** The newest message any member sent, by number (0 for none): the page chimes when it goes up (CHT-12). */
+  latestMemberMessageId: number;
 }
 
 const titleOf = (slug: string) => findExpert(slug)?.title ?? slug;
@@ -65,16 +69,25 @@ export async function adminChatList(db: Db, filter: AdminChatFilter = {}, limit:
 
   const last = rows.length
     ? await db
-        .selectDistinctOn([chatMessages.conversationId], { conversationId: chatMessages.conversationId, body: chatMessages.body })
+        .selectDistinctOn([chatMessages.conversationId], {
+          conversationId: chatMessages.conversationId,
+          body: chatMessages.body,
+          fileName: chatAttachments.name,
+          fileKind: chatAttachments.kind,
+        })
         .from(chatMessages)
+        .leftJoin(chatAttachments, eq(chatAttachments.messageId, chatMessages.id))
         .where(inArray(chatMessages.conversationId, rows.map((r) => r.id)))
         .orderBy(chatMessages.conversationId, desc(chatMessages.id))
     : [];
-  const previews = new Map(last.map((m) => [m.conversationId, m.body.slice(0, 200)]));
+  const previews = new Map(
+    last.map((m) => [m.conversationId, messagePreview(m.body, m.fileName ? { name: m.fileName, image: m.fileKind === "image" } : null).slice(0, 200)]),
+  );
 
   const [totals] = await db
     .select({ total: count(), waiting: sql<number>`count(*) filter (where ${conversations.lastSender} = 'member')::int` })
     .from(conversations);
+  const [latest] = await db.select({ id: max(chatMessages.id) }).from(chatMessages).where(eq(chatMessages.sender, "member"));
 
   return {
     rows: rows.map((r) => ({
@@ -91,6 +104,7 @@ export async function adminChatList(db: Db, filter: AdminChatFilter = {}, limit:
     })),
     total: totals?.total ?? 0,
     waiting: Number(totals?.waiting ?? 0),
+    latestMemberMessageId: Number(latest?.id ?? 0),
   };
 }
 
@@ -121,28 +135,37 @@ export async function adminMessages(db: Db, id: number, afterId?: number): Promi
 export type AdminChatResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 /**
- * The owner answers a member as the conversation's expert. The member sees it as the expert's
- * reply; the expert's side counts as having read the conversation.
+ * The owner answers a member as the conversation's expert, with an optional file (CHT-10). The
+ * member sees it as the expert's reply; the expert's side counts as having read the conversation.
  */
 export async function replyAsExpert(
   db: Db,
   conversationId: number,
   rawBody: string,
   now: Date = new Date(),
+  file: IncomingFile | null = null,
 ): Promise<AdminChatResult<{ message: ChatMessage }>> {
   const conversation = await adminConversation(db, conversationId);
   if (!conversation) return { ok: false, error: "That conversation no longer exists." };
   const body = cleanBody(rawBody);
-  if (body === "") return { ok: false, error: "Please write a message first." };
+  if (body === "" && !file) return { ok: false, error: "Please write a message first." };
   if (body.length > chatConfig.messageMaxChars) return { ok: false, error: `Please keep each message under ${chatConfig.messageMaxChars} characters.` };
+  // The admin has no daily allowance, but the room left for files still counts.
+  const upload = file ? await checkUpload(db, null, file, now) : null;
+  if (upload && !upload.ok) return { ok: false, error: upload.error };
 
-  const [row] = await db
-    .insert(chatMessages)
-    .values({ conversationId, sender: "expert", senderUserId: null, body, createdAt: now })
-    .returning({ id: chatMessages.id, sender: chatMessages.sender, body: chatMessages.body, createdAt: chatMessages.createdAt });
-  await db.update(conversations).set({ lastMessageAt: now, lastSender: "expert", expertReadAt: now }).where(eq(conversations.id, conversationId));
-  console.info(`[chat] Admin replied as ${conversation.expertSlug} in conversation ${conversationId}.`);
-  return { ok: true, message: { id: row.id, sender: row.sender, body: row.body, createdAt: row.createdAt.toISOString() } };
+  const message = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(chatMessages)
+      .values({ conversationId, sender: "expert", senderUserId: null, body, createdAt: now })
+      .returning({ id: chatMessages.id, sender: chatMessages.sender, body: chatMessages.body, createdAt: chatMessages.createdAt });
+    const attachment = upload?.ok ? await storeAttachment(tx, row.id, null, upload.file, now) : undefined;
+    await tx.update(conversations).set({ lastMessageAt: now, lastSender: "expert", expertReadAt: now }).where(eq(conversations.id, conversationId));
+    const sent: ChatMessage = { id: row.id, sender: row.sender, body: row.body, createdAt: row.createdAt.toISOString(), ...(attachment ? { attachment } : {}) };
+    return sent;
+  });
+  console.info(`[chat] Admin replied as ${conversation.expertSlug} in conversation ${conversationId}${file ? " with a file" : ""}.`);
+  return { ok: true, message };
 }
 
 /** Deletes one message. A conversation left with no messages goes too. */

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { currentUser } from "@/accounts/current";
-import { unreadCount } from "@/chat/conversations";
+import { latestIncomingId, unreadCount } from "@/chat/conversations";
 import { chatConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { logOutAction } from "../_actions/account";
@@ -20,13 +20,19 @@ export async function AccountNav() {
       </Link>
     );
   }
-  const unread = await unreadCount(getDb(), user);
+  const db = getDb();
+  const [unread, latestIncoming] = await Promise.all([unreadCount(db, user), latestIncomingId(db, user)]);
   return (
     <div className="flex items-center gap-5 text-[0.9375rem]">
       <Link href="/messages" className="flex items-center gap-2 py-1 font-medium text-ink-2 hover:text-ink hover:no-underline">
         Messages
-        {/* Keeps itself current: new messages show and read ones clear without reloading. */}
-        <UnreadBadge initial={unread} pollMs={chatConfig.unreadPollMs} hiddenPollMs={chatConfig.hiddenPollMs} />
+        {/* Keeps itself current: new messages show (with a chime) and read ones clear without reloading. */}
+        <UnreadBadge
+          initial={unread}
+          initialLatestIncoming={latestIncoming}
+          pollMs={chatConfig.unreadPollMs}
+          hiddenPollMs={chatConfig.hiddenPollMs}
+        />
       </Link>
       <form action={logOutAction}>
         <button type="submit" className="py-1 font-medium text-ink-3 hover:text-ink">

@@ -1,6 +1,7 @@
 import type { ExpertPlatform } from "../experts/demo";
 import { findExpert } from "../experts/demo";
 import type { InboxEntry, Side } from "./conversations";
+import { messagePreview } from "./files";
 
 /*
  * One row of the Messages page (CHT-07), ready to show: the server renders the first list, and the
@@ -43,7 +44,9 @@ export function inboxRows(entries: InboxEntry[], side: Side): InboxRowView[] {
       tone: forMember && expert ? expert.tone : entry.conversationId,
       demo: forMember && expert !== null,
       // A line of preview is all the row shows; no need to send whole messages every few seconds.
-      preview: entry.lastMessage ? `${entry.lastMessage.sender === side ? "You: " : ""}${entry.lastMessage.body.slice(0, 200)}` : "",
+      preview: entry.lastMessage
+        ? `${entry.lastMessage.sender === side ? "You: " : ""}${messagePreview(entry.lastMessage.body, entry.lastMessage.attachment).slice(0, 200)}`
+        : "",
       lastAt: entry.lastMessage?.createdAt ?? null,
       unread: entry.unread,
     };

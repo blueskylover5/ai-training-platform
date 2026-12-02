@@ -276,6 +276,23 @@ export const chatConfig = {
   inboxSize: 100,
   /** CHT-09: how many conversations the admin Chats page lists (newest first). */
   adminListSize: 200,
+  /**
+   * CHT-10, ADR 0011: files sent in chat, kept in the database. One file per message, up to 4 MB:
+   * under Vercel's 4.5 MB limit on a request, with room for the message around it.
+   */
+  attachment: {
+    maxBytes: 4_000_000,
+    /** Per account and day, so one account can't fill the database. */
+    perDay: 30,
+    /** All chat files together. Past this, uploads stop and people are asked to send a link instead. */
+    storageMaxBytes: 300_000_000,
+    nameMaxChars: 120,
+    /** The browser shrinks photos and screenshots before sending when they are bigger than this... */
+    shrinkOverBytes: 1_000_000,
+    /** ...or wider or taller than this, to this size at most, as a JPEG of this quality. */
+    imageMaxSide: 2_400,
+    imageQuality: 0.85,
+  },
 } as const;
 
 
