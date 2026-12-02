@@ -81,6 +81,8 @@ People sign up at `/signup` and log in at `/login` with an email address and a p
 
 Messages can carry a file of any kind, up to 4 MB: choose it with **Attach file**, paste a screenshot, or drop a file on the message box (`CHT-10`). Files are kept in the database and open only for the conversation's two sides and the admin; pictures show in the chat, and other files download ([ADR 0011](docs/adr/0011-chat-files-in-database.md)). The **Emoji** button adds common emoji (`CHT-11`). A short sound plays when a message arrives, on any page while logged in and on the admin Chats pages; the **Sound** switch turns it off for that browser (`CHT-12`).
 
+Each admin page has its own tab icon, so the tabs are easy to tell apart: the Visitor log is blue with bars, Chats orange with a speech bubble, Accounts purple with a person (`src/app/admin/*/icon.svg`).
+
 `/admin/accounts` has two tabs, **Expert accounts** and **User accounts**. To give an expert a login: on the Expert accounts tab of `/admin/accounts` (same password as the visitor log), under **Create an expert login**, pick the expert, type their email, and type a password or leave it empty to have one made up (shown once). They log in at `/login` with that email and password, land on their Messages page, and reply there. Experts have no names on the site; each is "the <platform> expert". An existing account can also be linked to an expert with **Link** next to it. The same page sets a temporary password for anyone who forgets theirs, until reset emails exist. `/admin/chats` (same password) shows every conversation with every expert: filter by expert or "waiting for a reply", open one to read it, reply as that expert, or delete a message or the whole conversation (`CHT-09`).
 
 ## Scripts
