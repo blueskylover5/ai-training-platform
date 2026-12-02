@@ -1,6 +1,6 @@
 # ADR 0011: Chat files kept in the database; emoji and a new-message chime
 
-- **Status:** Accepted
+- **Status:** Accepted, amended 2026-12-03 (stickers); see the amendment at the end
 - **Date:** 2026-12-02
 - **Design reference:** system design v3.2, §6 (`CHT-10`, `CHT-11`, `CHT-12`); builds on [ADR 0010](0010-expert-chat-demo-profiles.md) and [ADR 0007](0007-host-on-vercel.md)
 
@@ -48,3 +48,12 @@ The site runs on Vercel's free plan with a free Neon database ([ADR 0007](0007-h
 - **No virus scanning:** files are kept and handed over as they are, and the site can't vouch for what someone sends. Since anyone can send any kind of file, members and experts should open files only from people they trust. A scanning service would be a later addition.
 - **Privacy policy:** it must also cover files sent in chat (§13).
 - **Phones:** a file taken straight from an iPhone's camera arrives as a JPEG in most browsers, and shows as a picture. HEIC files that arrive as they are show as a download.
+
+## Amendment, 3 December 2026: stickers
+
+The owner asked for stickers: big emoticons sent as a message of their own, like LINE or KakaoTalk stickers.
+
+- A **Stickers** button beside Emoji opens 24 of them. Clicking one sends it at once; the text and file being written stay in the box.
+- A sticker is a message whose text is that one emoji, so nothing new is stored and every page that shows messages shows stickers. Any message of only 1 to 3 emoji (counted as whole emoji, with skin tones, flags and joined families as one) shows large without a bubble.
+- They are the system's own emoji drawn large, so there are no images to host or license; all are from Emoji 11 or older, so Windows 10 draws them.
+- They count towards the limit of 20 messages per minute (`CHT-06`).
