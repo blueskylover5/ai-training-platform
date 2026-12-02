@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { AdminChatList } from "@/chat/admin";
 import { usePolling } from "../../_components/live-updates";
+import { useArrivalChime } from "../../_components/message-sound";
 
 export interface ChatListSettings {
   pollMs: number;
@@ -32,6 +33,8 @@ export function LiveChatList({
   settings: ChatListSettings;
 }) {
   const [list, setList] = useState(initial);
+  // A chime when any member writes (CHT-12), whatever the filters show.
+  const chime = useArrivalChime(initial.latestMemberMessageId);
   const query = new URLSearchParams();
   if (expert) query.set("expert", expert);
   if (waitingOnly) query.set("waiting", "1");
@@ -39,7 +42,11 @@ export function LiveChatList({
     async () => {
       const response = await fetch(`/admin/api/chats?${query}`, { cache: "no-store" });
       if (response.status === 401 || response.status === 404) return false;
-      if (response.ok) setList((await response.json()) as AdminChatList);
+      if (response.ok) {
+        const next = (await response.json()) as AdminChatList;
+        setList(next);
+        chime(next.latestMemberMessageId);
+      }
     },
     settings.pollMs,
     settings.hiddenPollMs,
@@ -124,6 +131,7 @@ export function LiveChatList({
                   </p>
                   <p className="mt-1 truncate text-base text-ink-2">
                     <span className="font-medium text-ink">{row.lastSender === "member" ? "Member: " : "Expert: "}</span>
+                    {/* A file sent without text shows as "Image: …" or "File: …" (CHT-10). */}
                     {row.preview}
                   </p>
                 </div>

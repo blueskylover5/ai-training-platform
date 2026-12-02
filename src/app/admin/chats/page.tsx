@@ -9,6 +9,7 @@ import { getDb } from "@/db/server";
 import { demoExperts, findExpert } from "@/experts/demo";
 import { adminAccess, adminSettings } from "@/visits/admin-auth";
 import { pageWidth } from "../../_components/page-width";
+import { SoundToggle } from "../../_components/sound-toggle";
 import { AdminNav } from "../admin-nav";
 import { LiveChatList } from "./live-chat-list";
 
@@ -26,7 +27,11 @@ export default function ChatsPage({ searchParams }: PageProps<"/admin/chats">) {
     <main className="flex-1">
       <div className={`${pageWidth} py-12 sm:py-16`}>
         <AdminNav current="/admin/chats" />
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Chats</h1>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Chats</h1>
+          {/* A chime when a member writes (CHT-12). */}
+          <SoundToggle />
+        </div>
         <p className="mt-3 max-w-3xl text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
           Every member&apos;s conversation with every expert. Open one to read it, reply as that expert, or delete
           messages. Reading here doesn&apos;t mark anything read for the member or the expert.

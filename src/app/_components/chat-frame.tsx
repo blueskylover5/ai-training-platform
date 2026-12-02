@@ -1,13 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { chatConfig } from "@/config";
+import type { ComposerSettings } from "./chat-composer";
 import type { ChatSettings } from "./chat-thread";
 import { pageWidth } from "./page-width";
+import { SoundToggle } from "./sound-toggle";
+
+/** The message box's settings (CHT-10), shared by the members' and experts' chat and the admin page. */
+export const composerSettings: ComposerSettings = {
+  messageMaxChars: chatConfig.messageMaxChars,
+  attachmentMaxBytes: chatConfig.attachment.maxBytes,
+  shrinkOverBytes: chatConfig.attachment.shrinkOverBytes,
+  imageMaxSide: chatConfig.attachment.imageMaxSide,
+  imageQuality: chatConfig.attachment.imageQuality,
+};
 
 export const chatSettings: ChatSettings = {
+  ...composerSettings,
   pollMs: chatConfig.pollMs,
   hiddenPollMs: chatConfig.hiddenPollMs,
-  messageMaxChars: chatConfig.messageMaxChars,
 };
 
 /** The page around a conversation: a back link, then a card with the other person and the chat. */
@@ -49,6 +60,8 @@ export function ChatFrame({
             </h1>
             <div className="mt-0.5 text-sm leading-6 text-ink-2">{subtitle}</div>
           </div>
+          {/* The chime for new messages (CHT-12). */}
+          <SoundToggle className="self-start sm:self-center" />
         </header>
         {children}
       </section>

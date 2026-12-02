@@ -1,6 +1,6 @@
 # ADR 0010: One-to-one chat with experts on the site, starting with demo profiles
 
-- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names; the owner's Chats page); see the amendments at the end
+- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names; the owner's Chats page); see the amendments at the end. Files, emoji and a chime were added on 2026-12-02 ([ADR 0011](0011-chat-files-in-database.md))
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`EXP-13`, `CHT-01` to `CHT-08`; replaces `EXP-11` for now)
 

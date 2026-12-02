@@ -7,6 +7,7 @@ import { adminConversation, adminMessages } from "@/chat/admin";
 import { chatConfig, siteConfig, visitConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { adminAccess, adminSettings } from "@/visits/admin-auth";
+import { composerSettings } from "../../../_components/chat-frame";
 import { pageWidth } from "../../../_components/page-width";
 import { AdminNav } from "../../admin-nav";
 import { AdminThread } from "./admin-thread";
@@ -45,9 +46,9 @@ async function Conversation({ params }: { params: PageProps<"/admin/chats/[id]">
       conversation={conversation}
       initial={messages}
       settings={{
+        ...composerSettings,
         pollMs: chatConfig.pollMs,
         hiddenPollMs: chatConfig.hiddenPollMs,
-        messageMaxChars: chatConfig.messageMaxChars,
         timeZone: timeZone.id,
         timeZoneLabel: `${timeZone.name} (${timeZone.label})`,
       }}

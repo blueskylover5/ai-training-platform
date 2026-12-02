@@ -2,23 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { AdminConversation } from "@/chat/admin";
 import type { ChatMessage } from "@/chat/conversations";
+import { ChatComposer, type ComposerSettings } from "../../../_components/chat-composer";
+import { MessageContent } from "../../../_components/chat-message";
 import { usePolling } from "../../../_components/live-updates";
-import { deleteConversationAction, deleteMessageAction, replyAsExpertAction } from "../actions";
+import { useArrivalChime } from "../../../_components/message-sound";
+import { SoundToggle } from "../../../_components/sound-toggle";
+import { deleteConversationAction, deleteMessageAction } from "../actions";
 
-export interface AdminThreadSettings {
+export interface AdminThreadSettings extends ComposerSettings {
   pollMs: number;
   hiddenPollMs: number;
-  messageMaxChars: number;
   timeZone: string;
   timeZoneLabel: string;
 }
 
+/** The newest message the member sent, by number (0 for none). */
+const newestFromMember = (messages: ChatMessage[]) => Math.max(0, ...messages.filter((m) => m.sender === "member").map((m) => m.id));
+
 /**
- * One conversation on the admin Chats page (CHT-09): every message, updating by itself; a box to
- * reply as the conversation's expert; and delete buttons for a message or the whole conversation.
+ * One conversation on the admin Chats page (CHT-09): every message with its files (CHT-10), updating
+ * by itself and chiming when the member writes (CHT-12); a box to reply as the conversation's expert,
+ * with a file or emoji (CHT-11); and delete buttons for a message or the whole conversation.
  */
 export function AdminThread({
   conversation,
@@ -31,13 +38,12 @@ export function AdminThread({
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
   const lastId = useRef(initial.at(-1)?.id ?? 0);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const chime = useArrivalChime(newestFromMember(initial));
 
   const merge = useCallback((incoming: ChatMessage[]) => {
     if (incoming.length === 0) return;
@@ -57,16 +63,21 @@ export function AdminThread({
         return false;
       }
       if (response.status === 401) return false;
-      if (response.ok) merge(((await response.json()) as { messages: ChatMessage[] }).messages);
+      if (response.ok) {
+        const incoming = ((await response.json()) as { messages: ChatMessage[] }).messages;
+        merge(incoming);
+        chime(newestFromMember(incoming));
+      }
     },
     settings.pollMs,
     settings.hiddenPollMs,
   );
 
-  useLayoutEffect(() => {
+  const keepNewestInView = useCallback(() => {
     const list = listRef.current;
     if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
-  }, [messages]);
+  }, []);
+  useLayoutEffect(keepNewestInView, [messages, keepNewestInView]);
 
   const time = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -77,24 +88,23 @@ export function AdminThread({
     timeZone: settings.timeZone,
   });
 
-  async function reply() {
-    const body = draft.trim();
-    if (body === "" || busy) return;
-    setBusy(true);
+  async function reply(body: string, file: File | null): Promise<string | null> {
     setError(null);
+    const form = new FormData();
+    form.set("body", body);
+    if (file) form.set("file", file, file.name);
     try {
-      const result = await replyAsExpertAction(conversation.id, body);
-      if (result.ok) {
+      const response = await fetch(`/admin/api/chats/${conversation.id}`, { method: "POST", body: form });
+      const data = (await response.json().catch(() => ({}))) as { message?: ChatMessage; error?: string };
+      if (response.status === 201 && data.message) {
         stickToBottom.current = true;
-        merge([result.message]);
-        setDraft("");
-      } else {
-        setError(result.error);
+        merge([data.message]);
+        return null;
       }
+      if (response.status === 401) return "Please sign in to the admin pages again.";
+      return data.error ?? "The reply wasn't sent. Please try again.";
     } catch {
-      setError("The reply wasn't sent. Please check your connection and try again.");
-    } finally {
-      setBusy(false);
+      return "The reply wasn't sent. Please check your connection and try again.";
     }
   }
 
@@ -121,13 +131,6 @@ export function AdminThread({
     router.push("/admin/chats");
   }
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      void reply();
-    }
-  };
-
   return (
     <>
       <Link href="/admin/chats" className="mt-6 inline-flex items-center gap-1 text-base font-medium">
@@ -144,13 +147,16 @@ export function AdminThread({
               {settings.timeZoneLabel}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void removeConversation()}
-            className="inline-flex h-10 items-center rounded-lg border border-error/50 px-4 text-sm font-semibold text-error hover:bg-error-wash"
-          >
-            Delete conversation
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <SoundToggle />
+            <button
+              type="button"
+              onClick={() => void removeConversation()}
+              className="inline-flex h-9 items-center rounded-lg border border-error/50 px-4 text-sm font-semibold text-error hover:bg-error-wash"
+            >
+              Delete conversation
+            </button>
+          </div>
         </header>
 
         <div
@@ -176,13 +182,7 @@ export function AdminThread({
                 return (
                   <li key={message.id} className={`flex max-w-[85%] flex-col sm:max-w-[70%] ${expert ? "items-end self-end" : "items-start self-start"}`}>
                     <p className="mb-1 px-1 text-xs font-semibold text-ink-2">{expert ? conversation.expertTitle : conversation.memberName}</p>
-                    <p
-                      className={`rounded-2xl px-4 py-2.5 text-base leading-7 break-words whitespace-pre-wrap ${
-                        expert ? "rounded-br-md bg-brand text-white" : "rounded-bl-md bg-surface text-ink ring-1 ring-line"
-                      }`}
-                    >
-                      {message.body}
-                    </p>
+                    <MessageContent message={message} mine={expert} filesBase="/admin/api/chats/files" onMediaLoad={keepNewestInView} />
                     <p className="mt-1 flex items-center gap-3 px-1 text-xs text-ink-3">
                       <time dateTime={message.createdAt}>{time.format(new Date(message.createdAt))}</time>
                       <button type="button" onClick={() => void removeMessage(message)} className="font-medium text-error hover:underline">
@@ -197,42 +197,16 @@ export function AdminThread({
         </div>
 
         {!gone && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void reply();
-            }}
-            className="border-t border-line bg-surface p-4 sm:p-5"
-          >
-            {error && (
-              <p role="alert" className="mb-3 rounded-xl border border-error/40 bg-error-wash px-4 py-3 text-base leading-6 text-ink">
-                {error}
-              </p>
-            )}
-            <label htmlFor="admin-reply" className="mb-2 block text-sm font-medium text-ink">
-              Reply as the {conversation.expertTitle}
-            </label>
-            <div className="flex items-end gap-3">
-              <textarea
-                id="admin-reply"
-                rows={2}
-                value={draft}
-                maxLength={settings.messageMaxChars}
-                onChange={(event) => setDraft(event.currentTarget.value)}
-                onKeyDown={onKeyDown}
-                placeholder={`Write to ${conversation.memberName}…`}
-                className="block max-h-48 min-h-14 w-full resize-y rounded-2xl border border-line-strong bg-surface px-4 py-3 text-base leading-6 text-ink placeholder:text-ink-3 focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={busy || draft.trim() === ""}
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {busy ? "Sending…" : "Send"}
-              </button>
-            </div>
-            <p className="mt-2 text-sm text-ink-3">The member sees this as the expert&apos;s reply. Enter to send · Shift+Enter for a new line.</p>
-          </form>
+          <ChatComposer
+            inputId="admin-reply"
+            label={`Reply as the ${conversation.expertTitle}`}
+            labelVisible
+            placeholder={`Write to ${conversation.memberName}…`}
+            settings={settings}
+            onSend={reply}
+            error={error}
+            help="The member sees this as the expert's reply."
+          />
         )}
       </section>
     </>

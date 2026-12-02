@@ -7,6 +7,7 @@ import { chatConfig, siteConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
 import { pageWidth } from "../_components/page-width";
+import { SoundToggle } from "../_components/sound-toggle";
 import { LiveInbox } from "./live-inbox";
 
 export const metadata: Metadata = {
@@ -19,7 +20,11 @@ export default function MessagesPage() {
   return (
     <main className="flex-1">
       <div className={`${pageWidth} max-w-4xl py-10 sm:py-14`}>
-        <h1 className="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">Messages</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">Messages</h1>
+          {/* The chime for new messages (CHT-12). */}
+          <SoundToggle />
+        </div>
         <Suspense fallback={<p className="mt-8 text-base text-ink-2">Loading your conversations…</p>}>
           <Inbox />
         </Suspense>
