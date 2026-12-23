@@ -44,7 +44,7 @@ async function Conversation({ params }: { params: PageProps<"/messages/[id]">["p
   return (
     <ChatFrame
       back={{ href: "/messages", label: "Messages" }}
-      avatar={<MemberAvatar initials={initialsOf(conversation.memberName)} tone={conversation.id} />}
+      avatar={<MemberAvatar initials={initialsOf(conversation.memberName)} tone={conversation.id} size="sm" />}
       title={conversation.memberName}
       subtitle={`Member · writing to the ${expert?.title ?? "expert"}`}
     >
@@ -54,6 +54,7 @@ async function Conversation({ params }: { params: PageProps<"/messages/[id]">["p
         side="expert"
         initial={initial}
         otherName={conversation.memberName}
+        otherAvatar={<MemberAvatar initials={initialsOf(conversation.memberName)} tone={conversation.id} size="xs" />}
         settings={chatSettings}
       />
     </ChatFrame>

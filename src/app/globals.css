@@ -43,6 +43,8 @@
   --silver: #d3d6db;
   --bronze: #e0a872;
   --medal-ink: #0b0b0b;
+  /* The chat's background behind the bubbles: a soft green-grey, so white bubbles stand out. */
+  --chat: #e9efec;
 }
 
 @theme inline {
@@ -79,6 +81,16 @@
   --color-medal-ink: var(--medal-ink);
   --animate-race-grow: race-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-race-fade: race-fade 0.4s ease-out both;
+  /* Motion (owner's request, 24 December 2026): entrances, chat bubbles, panels and the logo strip. */
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+  --animate-bubble-in: bubble-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-sheet-up: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-menu-down: menu-down 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-marquee: marquee 55s linear infinite;
+  --animate-marquee-reverse: marquee 62s linear infinite reverse;
+  --animate-wave: wave 1.6s ease-in-out 0.5s 2;
+  --color-chat: var(--chat);
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Headlines: an editorial serif, so the pages read like a person wrote them (1 December 2026). */
   --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
@@ -89,6 +101,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Links to a spot on a page land below the header that stays at the top. */
+    scroll-padding-top: 4rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -113,6 +127,228 @@
 
   a:hover {
     text-decoration: underline;
+  }
+}
+
+/*
+ * Motion (owner's request, 24 December 2026: "add animations", "background animations").
+ * Entrances move a little and fade; with "less motion" asked for (Windows' "Show animations" off,
+ * for example) they only fade, and the slow background and the logo strip keep going more slowly.
+ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes menu-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes wave {
+  15%,
+  45% {
+    transform: rotate(16deg);
+  }
+  30% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(16rem, 7rem) scale(1.18);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate(-14rem, 9rem) scale(0.9);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate(-9rem, -8rem) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-bubble-in,
+  .animate-sheet-up,
+  .animate-menu-down,
+  .enter {
+    animation-name: fade-in;
+  }
+
+  .animate-wave {
+    animation: none;
+  }
+}
+
+@layer components {
+  /*
+   * Scroll reveal: an element rises into place as it comes into view. Browsers that can tie an
+   * animation to scrolling (Chrome, Edge, Safari 26) do; the rest show it straight away.
+   */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 220px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        animation-name: fade-in;
+      }
+    }
+  }
+
+  /* Hero text arrives in turn when the page opens: give each line --delay (0ms, 120ms, ...). */
+  .enter {
+    animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /*
+   * The animated background: three soft colour clouds drifting slowly behind a faint dot grid.
+   * Decoration only; put <Ambient /> first inside a `relative isolate overflow-hidden` box.
+   */
+  .ambient-blob {
+    position: absolute;
+    width: 46rem;
+    height: 46rem;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, var(--blob), transparent);
+    will-change: transform;
+    animation: drift-a 24s ease-in-out infinite alternate;
+  }
+
+  .ambient-blob:nth-child(1) {
+    --blob: rgba(52, 195, 138, 0.3);
+    top: -20rem;
+    left: -14rem;
+  }
+
+  .ambient-blob:nth-child(2) {
+    --blob: rgba(42, 120, 214, 0.16);
+    top: -6rem;
+    right: -18rem;
+    animation-name: drift-b;
+    animation-duration: 30s;
+  }
+
+  .ambient-blob:nth-child(3) {
+    --blob: rgba(11, 122, 90, 0.18);
+    bottom: -26rem;
+    left: 28%;
+    animation-name: drift-c;
+    animation-duration: 36s;
+  }
+
+  .ambient-dark .ambient-blob:nth-child(1) {
+    --blob: rgba(52, 195, 138, 0.35);
+  }
+
+  .ambient-dark .ambient-blob:nth-child(2) {
+    --blob: rgba(96, 165, 250, 0.22);
+  }
+
+  .ambient-dark .ambient-blob:nth-child(3) {
+    --blob: rgba(16, 185, 129, 0.28);
+  }
+
+  .ambient-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(17, 22, 20, 0.09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent);
+  }
+
+  .ambient-dark .ambient-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1.2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-blob {
+      animation-duration: 60s;
+    }
+
+    .animate-marquee,
+    .animate-marquee-reverse {
+      animation-duration: 120s;
+    }
+  }
+
+  /* The logo strip stops while pointed at or tabbed into, so its names can be read. */
+  .marquee:hover .animate-marquee,
+  .marquee:hover .animate-marquee-reverse,
+  .marquee:focus-within .animate-marquee,
+  .marquee:focus-within .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
+
+  /* The chat's backdrop: the soft green-grey with a faint pattern of dots. */
+  .chat-backdrop {
+    background-color: var(--chat);
+    background-image: radial-gradient(rgba(11, 122, 90, 0.07) 1.2px, transparent 1.4px);
+    background-size: 18px 18px;
+  }
+}
+
+/* While a chat fills a phone's screen, the page behind it doesn't scroll. */
+@media (max-width: 639.98px) {
+  html.chat-open,
+  html.chat-open body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+/* Nor while the phone menu is open. */
+@media (max-width: 767.98px) {
+  html.menu-open,
+  html.menu-open body {
+    overflow: hidden;
   }
 }
 

@@ -14,6 +14,9 @@ export const heroTitle = `${headline} ${bigTitle} text-white`;
 /** A section's title (an h2). */
 export const sectionTitle = `${headline} text-[2rem] leading-[1.1] text-ink sm:text-[2.625rem]`;
 
+/** The same, in white, on a dark panel. */
+export const sectionTitleOnDark = `${headline} text-[2rem] leading-[1.1] text-white sm:text-[2.625rem]`;
+
 /** A smaller title, for panels and cards that need one (an h2 or h3). */
 export const panelTitle = `${headline} text-2xl leading-tight text-ink sm:text-[1.75rem]`;
 

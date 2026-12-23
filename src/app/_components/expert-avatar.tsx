@@ -14,10 +14,19 @@ const firstCharacter = (name: string) => (name.match(/[\p{L}\p{N}]/u)?.[0] ?? "?
  * first letter on a coloured tile (owner's request, 30 November 2026). The platform's name always
  * sits next to it, so it is hidden from screen readers.
  */
-export function PlatformIcon({ platform, tone, size = "md" }: { platform: ExpertPlatform; tone: number; size?: "sm" | "md" | "lg" }) {
-  const box = { sm: "size-10 rounded-lg", md: "size-12 rounded-xl", lg: "size-14 rounded-xl" }[size];
+export function PlatformIcon({
+  platform,
+  tone,
+  size = "md",
+}: {
+  platform: ExpertPlatform;
+  tone: number;
+  /** xs, sm and list are round, like pictures in a messenger app (24 December 2026); md and lg are tiles. */
+  size?: "xs" | "sm" | "list" | "md" | "lg";
+}) {
+  const box = { xs: "size-8 rounded-full", sm: "size-10 rounded-full", list: "size-12 rounded-full", md: "size-12 rounded-xl", lg: "size-14 rounded-xl" }[size];
   if (platform.logo) {
-    const pixels = { sm: 40, md: 48, lg: 56 }[size];
+    const pixels = { xs: 32, sm: 40, list: 48, md: 48, lg: 56 }[size];
     return (
       <Image
         src={platform.logo}
@@ -58,8 +67,8 @@ export function PlatformIcon({ platform, tone, size = "md" }: { platform: Expert
 }
 
 /** A member's initials in a circle: what experts see next to a member's name. */
-export function MemberAvatar({ initials, tone, size = "md" }: { initials: string; tone: number; size?: "sm" | "md" }) {
-  const dimensions = { sm: "size-9 text-sm", md: "size-12 text-base" }[size];
+export function MemberAvatar({ initials, tone, size = "md" }: { initials: string; tone: number; size?: "xs" | "sm" | "md" }) {
+  const dimensions = { xs: "size-8 text-xs", sm: "size-10 text-sm", md: "size-12 text-base" }[size];
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-bold ${dimensions} ${toneClass(tone)}`}>
       {initials}

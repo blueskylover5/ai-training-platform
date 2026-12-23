@@ -264,6 +264,11 @@ export const chatConfig = {
   historyShown: 200,
   pollMs: 4_000,
   /**
+   * Messages from the same side this close together form one group in the chat: one picture and
+   * one time for the group, like a messenger app (owner's request, 24 December 2026).
+   */
+  groupWithinMs: 5 * 60_000,
+  /**
    * CHT-07: how often the header's unread count, the Messages page and the admin Chats list ask for
    * changes while someone is using the page, so new messages show and read ones clear without reloading.
    */

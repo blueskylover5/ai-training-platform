@@ -16,11 +16,14 @@ export function UnreadBadge({
   initial,
   initialLatestIncoming,
   polling,
+  className = "",
 }: {
   initial: number;
   /** The newest message number from the other side when the page was made; nothing up to it chimes. */
   initialLatestIncoming: number;
   polling: PollTiming;
+  /** Where it sits: over the chat icon on a phone, beside the word "Messages" on wider screens. */
+  className?: string;
 }) {
   const [unread, setUnread] = useState(initial);
   const chime = useArrivalChime(initialLatestIncoming);
@@ -38,7 +41,10 @@ export function UnreadBadge({
   );
   if (unread <= 0) return null;
   return (
-    <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">
+    <span
+      key={unread}
+      className={`min-w-5 animate-bubble-in rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums ${className}`}
+    >
       {unread}
       <span className="sr-only"> with new messages</span>
     </span>

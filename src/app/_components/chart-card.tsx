@@ -32,7 +32,7 @@ export function ChartCard({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-8 rounded-xl border border-line bg-surface p-5 sm:p-8 lg:p-10"
+      className="scroll-mt-8 rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_-48px_rgba(17,22,20,0.35)] sm:p-8 lg:p-10"
     >
       <Heading id={`${id}-title`} className={panelTitle}>
         <a href={`#${id}`} className="text-ink hover:no-underline">

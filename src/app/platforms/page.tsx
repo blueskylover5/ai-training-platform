@@ -32,6 +32,7 @@ import { ContactTeaser } from "../_components/contact-teaser";
 import { Credit } from "../_components/credit";
 import { HeroCta } from "../_components/hero-cta";
 import { HeroVideo } from "../_components/hero-video";
+import { delay, liftCard } from "../_components/motion";
 import { NoDataYet, StaleNotice } from "../_components/notices";
 import { pageWidth } from "../_components/page-width";
 import { heroLede, heroTitle, lede, panelTitle, sectionTitle } from "../_components/typography";
@@ -90,12 +91,17 @@ function Hero() {
       <section className="relative isolate overflow-hidden text-white">
         <HeroVideo video={heroVideos.platforms} />
         <div className={`${pageWidth} py-20 sm:py-28 lg:py-32`}>
-          <p className="inline-flex items-center gap-2 text-sm font-medium text-white/80">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+          <p className="enter inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white/85 ring-1 ring-white/20 backdrop-blur-sm">
+            <span aria-hidden="true" className="relative flex size-1.5">
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-70 motion-reduce:hidden" />
+              <span className="relative size-1.5 rounded-full bg-accent" />
+            </span>
             Updated {updateCadence()}
           </p>
-          <h1 className={`${heroTitle} mt-5 max-w-4xl`}>The best AI training platforms right now</h1>
-          <p className={`${heroLede} mt-6 max-w-3xl`}>
+          <h1 className={`${heroTitle} enter mt-5 max-w-4xl`} style={delay(1)}>
+            The best AI training platforms right now
+          </h1>
+          <p className={`${heroLede} enter mt-6 max-w-3xl`} style={delay(2)}>
             We compare the AI training platforms {updateCadence()}: how much work each one has, how fast it is hiring
             and what its roles advertise per hour. These are today&apos;s leaders.
           </p>
@@ -156,7 +162,7 @@ function PickCard({ pick, race }: { pick: TopPick; race: PlatformRaceData }) {
       : `of its roles advertise ${threshold}+ an hour`,
   };
   return (
-    <li className="flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-6">
+    <li className={`reveal flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6 ${liftCard}`}>
       <p className="text-sm font-medium text-brand">{label}</p>
       <h3 className="mt-4 flex items-center gap-3 text-lg font-semibold tracking-tight text-ink">
         <PlatformIcon name={pick.name} />
@@ -187,7 +193,7 @@ function SignUpSupport() {
   return (
     <aside
       aria-labelledby="signup-help-heading"
-      className="mt-8 flex flex-col gap-6 rounded-xl border border-brand-soft bg-brand-wash p-6 sm:mt-10 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+      className="reveal mt-8 flex flex-col gap-6 rounded-3xl border border-brand-soft bg-brand-wash p-6 sm:mt-10 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
     >
       <div>
         <h2 id="signup-help-heading" className={panelTitle}>
@@ -212,7 +218,7 @@ function SectionNav() {
           <li key={s.id}>
             <a
               href={`#${s.id}`}
-              className="group flex h-full items-center gap-4 rounded-xl border border-line bg-surface p-4 hover:border-ink hover:no-underline sm:p-5"
+              className={`group flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 hover:no-underline sm:p-5 ${liftCard}`}
             >
               <span aria-hidden="true" className="font-display text-2xl leading-none text-brand tabular-nums">
                 {String(s.number).padStart(2, "0")}
@@ -272,17 +278,17 @@ function PageSection({
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={`scroll-mt-4 py-16 sm:py-24 ${tinted ? "bg-tint" : ""}`}>
       <div className={pageWidth}>
-        <p className="flex items-center gap-3 text-sm font-medium text-ink-2">
+        <p className="reveal flex items-center gap-3 text-sm font-medium text-ink-2">
           <span aria-hidden="true" className="font-display text-lg leading-none text-brand tabular-nums">
             {String(number).padStart(2, "0")}
           </span>
           <span aria-hidden="true" className="h-px w-6 bg-line-strong" />
           {eyebrow}
         </p>
-        <h2 id={`${id}-heading`} className={`${sectionTitle} mt-4 max-w-4xl lg:text-5xl`}>
+        <h2 id={`${id}-heading`} className={`${sectionTitle} reveal mt-4 max-w-4xl lg:text-5xl`}>
           {title}
         </h2>
-        <div className={`${lede} mt-5 max-w-3xl`}>{intro}</div>
+        <div className={`${lede} reveal mt-5 max-w-3xl`}>{intro}</div>
         <div className="mt-10 sm:mt-14">{children}</div>
       </div>
     </section>
@@ -318,7 +324,7 @@ function AtAGlance({ guide, stale }: { guide: PlatformGuideData; stale: boolean 
           {tiles.map((t) => {
             const change = t.before === undefined || !previous ? null : formatChange(t.value, t.before);
             return (
-              <div key={t.label} className="flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-7">
+              <div key={t.label} className="reveal flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-7">
                 <dt className="order-2 mt-2 text-sm leading-5 text-ink-2 sm:text-base sm:leading-6">{t.label}</dt>
                 <dd className="order-1 font-display text-4xl font-medium tracking-tight text-ink tabular-nums sm:text-5xl">{formatCount(t.value)}</dd>
                 {change && previous && (
@@ -452,7 +458,7 @@ function SectorsSection({ guide }: { guide: PlatformGuideData }) {
 function SectorCard({ sector }: { sector: SectorShare }) {
   const share = sector.sharePercent < 1 ? "Under 1%" : `${sector.sharePercent}%`;
   return (
-    <li className="flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-7">
+    <li className={`reveal flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-7 ${liftCard}`}>
       <p className="text-sm font-semibold text-ink-3">#{sector.rank}</p>
       <h3 className="mt-1 text-xl leading-snug font-semibold tracking-tight text-ink">{sector.label}</h3>
       <p className="mt-3 flex items-baseline gap-2 sm:mt-5">
@@ -529,7 +535,7 @@ function PaySection({ guide }: { guide: PlatformGuideData }) {
         {tiles.length > 0 && (
           <ul role="list" className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
             {tiles.map((t) => (
-              <li key={t.key} className="rounded-xl border border-line bg-surface p-6 sm:p-7">
+              <li key={t.key} className="reveal rounded-2xl border border-line bg-surface p-6 sm:p-7">
                 <p className="font-display text-4xl font-medium tracking-tight text-ink tabular-nums sm:text-5xl">{t.value}</p>
                 <p className="mt-3 text-base leading-7 text-ink-2">{t.text}</p>
               </li>
