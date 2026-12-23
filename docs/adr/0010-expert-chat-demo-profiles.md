@@ -1,6 +1,6 @@
 # ADR 0010: One-to-one chat with experts on the site, starting with demo profiles
 
-- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names; the owner's Chats page); see the amendments at the end. Files, emoji and a chime were added on 2026-12-02 ([ADR 0011](0011-chat-files-in-database.md))
+- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names; the owner's Chats page); see the amendments at the end. Files, emoji and a chime were added on 2026-12-02 ([ADR 0011](0011-chat-files-in-database.md)). Since 2026-12-23, pages check for new messages often only while someone is using them ([ADR 0012](0012-check-for-messages-only-while-in-use.md))
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`EXP-13`, `CHT-01` to `CHT-08`; replaces `EXP-11` for now)
 
@@ -25,7 +25,7 @@ Asked the same day, the owner chose: members start conversations and experts rep
   - Only one-to-one conversations exist, between a member and an expert profile, at most one per pair. There are no group chats, channels or rooms; the database has no way to express one.
   - The member's first message creates the conversation. Expert accounts can only reply.
 - **Expert accounts (`CHT-04`):** the owner links an existing account to a demo profile on `/admin/accounts`. That account then sees the profile's conversations on its Messages page, earlier ones included, and replies as the profile. Unlinking turns it back into a member account.
-- **Delivery (`CHT-02`):** the open chat asks `/api/chat/<id>?after=<last id>` for new messages every 4 seconds (every 30 seconds in a background tab), and sends with `POST /api/chat/send`.
+- **Delivery (`CHT-02`):** the open chat asks `/api/chat/<id>?after=<last id>` for new messages every 4 seconds (every 30 seconds in a background tab; rarely while nobody is using the page since [ADR 0012](0012-check-for-messages-only-while-in-use.md)), and sends with `POST /api/chat/send`.
   - Vercel functions can't hold WebSocket connections, so asking regularly is the simplest thing that works on our hosting with no new service.
   - Sends must come from our own pages (Sec-Fetch-Site or Origin), on top of the SameSite cookie.
 - **Privacy (`CHT-05`):** a conversation is visible only to its member and to the account linked to its expert profile. The admin pages don't show messages.

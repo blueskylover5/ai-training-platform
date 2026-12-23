@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { adminConversation, adminMessages } from "@/chat/admin";
+import { pollTiming } from "@/chat/poll-timing";
 import { chatConfig, siteConfig, visitConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { adminAccess, adminSettings } from "@/visits/admin-auth";
@@ -47,8 +48,7 @@ async function Conversation({ params }: { params: PageProps<"/admin/chats/[id]">
       initial={messages}
       settings={{
         ...composerSettings,
-        pollMs: chatConfig.pollMs,
-        hiddenPollMs: chatConfig.hiddenPollMs,
+        polling: pollTiming(chatConfig.pollMs),
         timeZone: timeZone.id,
         timeZoneLabel: `${timeZone.name} (${timeZone.label})`,
       }}

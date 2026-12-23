@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ChatMessage, Side } from "@/chat/conversations";
+import type { PollTiming } from "@/chat/polling";
 import { ChatComposer, type ComposerSettings } from "./chat-composer";
 import { MessageContent } from "./chat-message";
-import { announceUnreadChange } from "./live-updates";
+import { announceUnreadChange, usePolling } from "./live-updates";
 
 /** The settings the chat needs, passed in so server-only configuration never reaches the browser. */
 export interface ChatSettings extends ComposerSettings {
-  pollMs: number;
-  hiddenPollMs: number;
+  polling: PollTiming;
 }
 
 export interface ChatThreadProps {
@@ -32,8 +32,9 @@ const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "nu
 
 /**
  * One conversation (CHT-02): the messages, newest at the bottom, and a box to write in, with files
- * (CHT-10) and emoji (CHT-11). While it is open the browser asks for new messages every few seconds,
- * less often in a background tab. The header chimes when one arrives (CHT-12).
+ * (CHT-10) and emoji (CHT-11). While someone is using it the browser asks for new messages every few
+ * seconds; in a background tab, or once nobody has touched the page for a while, it checks rarely
+ * and catches up when they come back (ADR 0012). The header chimes when one arrives (CHT-12).
  */
 export function ChatThread({ conversationId: initialId, expertSlug, side, initial, otherName, settings }: ChatThreadProps) {
   const [messages, setMessages] = useState(initial);
@@ -60,52 +61,25 @@ export function ChatThread({ conversationId: initialId, expertSlug, side, initia
     announceUnreadChange();
   }, []);
 
-  // Ask for new messages every few seconds while the conversation exists and the page is open.
-  useEffect(() => {
-    if (conversationId === null) return;
-    let stopped = false;
-    let inFlight = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const schedule = () => {
-      if (!stopped) timer = setTimeout(poll, document.visibilityState === "visible" ? settings.pollMs : settings.hiddenPollMs);
-    };
-    async function poll() {
-      if (inFlight) return;
-      inFlight = true;
-      try {
-        const response = await fetch(`/api/chat/${conversationId}?after=${lastId.current}`, { cache: "no-store" });
-        if (response.status === 401) {
-          stopped = true;
-          setError("You've been logged out. Please log in again to keep chatting.");
-          return;
-        }
-        if (response.ok) {
-          const incoming = ((await response.json()) as { messages: ChatMessage[] }).messages;
-          merge(incoming);
-          // The server marks the other side's new messages read as it hands them over.
-          if (incoming.some((m) => m.sender !== side)) announceUnreadChange();
-        }
-      } catch {
-        // Offline for a moment: the next check tries again.
-      } finally {
-        inFlight = false;
-        schedule();
+  // Ask for new messages while the conversation exists. The chat announces what it read itself, so
+  // it doesn't also check again when that announcement goes out.
+  usePolling(
+    async () => {
+      const response = await fetch(`/api/chat/${conversationId}?after=${lastId.current}`, { cache: "no-store" });
+      if (response.status === 401) {
+        setError("You've been logged out. Please log in again to keep chatting.");
+        return false;
       }
-    }
-    const onVisibility = () => {
-      if (document.visibilityState === "visible" && !inFlight) {
-        clearTimeout(timer);
-        void poll();
+      if (response.ok) {
+        const incoming = ((await response.json()) as { messages: ChatMessage[] }).messages;
+        merge(incoming);
+        // The server marks the other side's new messages read as it hands them over.
+        if (incoming.some((m) => m.sender !== side)) announceUnreadChange();
       }
-    };
-    schedule();
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [conversationId, merge, side, settings.pollMs, settings.hiddenPollMs]);
+    },
+    settings.polling,
+    { enabled: conversationId !== null, onUnreadChange: false },
+  );
 
   // Keep the newest message in view, unless the reader has scrolled up to read older ones.
   const keepNewestInView = useCallback(() => {

@@ -3,25 +3,24 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { InboxRowView } from "@/chat/inbox-view";
+import type { PollTiming } from "@/chat/polling";
 import { DemoTag, MemberAvatar, PlatformIcon } from "../_components/expert-avatar";
 import { usePolling } from "../_components/live-updates";
 import { RelativeTime } from "../_components/relative-time";
 
 /**
  * The Messages page's list (CHT-07). The server renders the first rows; after that the list asks
- * every few seconds, so new conversations, latest messages and "New" marks appear and clear
- * without reloading.
+ * every few seconds while someone is using the page (rarely in a background tab, ADR 0012), so new
+ * conversations, latest messages and "New" marks appear and clear without reloading.
  */
 export function LiveInbox({
   initial,
   side,
-  pollMs,
-  hiddenPollMs,
+  polling,
 }: {
   initial: InboxRowView[];
   side: "member" | "expert";
-  pollMs: number;
-  hiddenPollMs: number;
+  polling: PollTiming;
 }) {
   const [rows, setRows] = useState(initial);
   usePolling(
@@ -30,8 +29,7 @@ export function LiveInbox({
       if (response.status === 401) return false;
       if (response.ok) setRows(((await response.json()) as { rows: InboxRowView[] }).rows);
     },
-    pollMs,
-    hiddenPollMs,
+    polling,
   );
 
   if (rows.length === 0) {

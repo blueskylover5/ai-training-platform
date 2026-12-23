@@ -255,20 +255,33 @@ export const accountConfig = {
 
 /**
  * One-to-one chat between members and experts (CHT-01 to CHT-08, ADR 0010). There are no group
- * chats or channels. The browser asks for new messages every `pollMs` while the chat is open.
+ * chats or channels. The browser asks for new messages every `pollMs` while someone is using the
+ * open chat (see `away` for the rest of the time).
  */
 export const chatConfig = {
   messageMaxChars: 2_000,
   /** How many of the newest messages a chat opens with. */
   historyShown: 200,
   pollMs: 4_000,
-  /** Slower checking while the tab is in the background. */
-  hiddenPollMs: 30_000,
   /**
-   * CHT-07: how often the header's unread count and the Messages page ask for changes while a
-   * logged-in page is open, so new messages show and read ones clear without reloading.
+   * CHT-07: how often the header's unread count, the Messages page and the admin Chats list ask for
+   * changes while someone is using the page, so new messages show and read ones clear without reloading.
    */
   unreadPollMs: 5_000,
+  /**
+   * ADR 0012: pages check that often only while someone is using them. A page is away when its tab
+   * is in the background, or nobody has clicked, typed, scrolled or moved the mouse on it for
+   * `idleAfterMs`. An away page waits `firstCheckMs` before it checks, then twice as long each time,
+   * up to `maxCheckMs`, and checks at once when the person comes back. The database (Neon's free
+   * plan) counts the time it is awake and sleeps 5 minutes after its last query, so these waits are
+   * kept well over 5 minutes; checking every 30 seconds in background tabs used up the month's
+   * allowance by 23 December 2026.
+   */
+  away: {
+    idleAfterMs: 10 * 60_000,
+    firstCheckMs: 15 * 60_000,
+    maxCheckMs: 60 * 60_000,
+  },
   /** CHT-06: limits per account. */
   messagesPerMinute: 20,
   newChatsPerDay: 10,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { currentUser } from "@/accounts/current";
 import { latestIncomingId, unreadCount } from "@/chat/conversations";
+import { pollTiming } from "@/chat/poll-timing";
 import { chatConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { logOutAction } from "../_actions/account";
@@ -30,8 +31,7 @@ export async function AccountNav() {
         <UnreadBadge
           initial={unread}
           initialLatestIncoming={latestIncoming}
-          pollMs={chatConfig.unreadPollMs}
-          hiddenPollMs={chatConfig.hiddenPollMs}
+          polling={pollTiming(chatConfig.unreadPollMs)}
         />
       </Link>
       <form action={logOutAction}>
