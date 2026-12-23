@@ -111,16 +111,16 @@ export const contactConfig = {
   /**
    * CON-05: the "Prefer to chat?" channels. Each appears only once it is set here. They should be
    * team or community channels (SEC-03). Exception approved by the owner on 14 November 2026 (#3):
-   * until the team has its own channels, these are personal accounts. Swap them here then.
+   * until the team has its own Telegram channel, Telegram is a personal account. Swap it here then.
    * Telegram changed to @yetotensei at the owner's request on 30 November 2026.
    */
   telegramUrl: "https://t.me/yetotensei" as string | null,
-  discord: {
-    /** Discord has no link that opens a chat from a username, so the section shows it with a copy button. */
-    username: "sina2949" as string | null,
-    /** Numeric Discord user ID. Once set, the username also links to the profile (discord.com/users/<id>). */
-    userId: null as string | null,
-  },
+  /**
+   * The platform's own Discord server, "AI - Solvers" (owner's request, 24 December 2026), in place
+   * of the personal account sina2949. An invite link stops working when it expires: use one set to
+   * never expire.
+   */
+  discordInviteUrl: "https://discord.gg/ggNPMe9kF" as string | null,
   nameMaxChars: 80,
   emailMaxChars: 254,
   messageMinChars: 20,
