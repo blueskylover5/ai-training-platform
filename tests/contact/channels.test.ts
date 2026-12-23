@@ -2,20 +2,14 @@ import { describe, expect, it } from "vitest";
 import { contactChannels, type ChannelSettings } from "../../src/contact/channels";
 import { contactConfig } from "../../src/config";
 
-const none: ChannelSettings = { telegramUrl: null, discord: { username: null, userId: null } };
+const none: ChannelSettings = { telegramUrl: null, discordInviteUrl: null };
 const withTelegram = (telegramUrl: string | null): ChannelSettings => ({ ...none, telegramUrl });
-const withDiscord = (username: string | null, userId: string | null = null): ChannelSettings => ({
-  ...none,
-  discord: { username, userId },
-});
+const withDiscord = (discordInviteUrl: string | null): ChannelSettings => ({ ...none, discordInviteUrl });
 
 describe("contactChannels (CON-05)", () => {
   it("hides every channel that is not set", () => {
     expect(contactChannels(none)).toEqual({ telegram: null, discord: null });
-    expect(contactChannels({ telegramUrl: "  ", discord: { username: "", userId: "" } })).toEqual({
-      telegram: null,
-      discord: null,
-    });
+    expect(contactChannels({ telegramUrl: "  ", discordInviteUrl: "" })).toEqual({ telegram: null, discord: null });
   });
 
   it("shows Telegram for a public username or an invite link", () => {
@@ -41,24 +35,31 @@ describe("contactChannels (CON-05)", () => {
     }
   });
 
-  it("shows the Discord username, with a profile link only for a numeric user ID", () => {
-    expect(contactChannels(withDiscord("sina2949")).discord).toEqual({ username: "sina2949", profileUrl: null });
-    expect(contactChannels(withDiscord("sina2949", "123456789012345678")).discord).toEqual({
-      username: "sina2949",
-      profileUrl: "https://discord.com/users/123456789012345678",
-    });
-    expect(contactChannels(withDiscord("sina2949", "sina2949")).discord?.profileUrl).toBeNull();
+  it("shows Discord for a server invite link", () => {
+    for (const href of ["https://discord.gg/ggNPMe9kF", "https://discord.com/invite/ggNPMe9kF", "https://discord.gg/ai-solvers"]) {
+      expect(contactChannels(withDiscord(href)).discord).toEqual({ href });
+    }
+    expect(contactChannels(withDiscord("  https://discord.gg/ggNPMe9kF ")).discord).toEqual({ href: "https://discord.gg/ggNPMe9kF" });
   });
 
-  it("hides Discord names that are not valid usernames", () => {
-    for (const username of ["Sina2949", "sina 2949", "s", "a".repeat(33), "<b>sina</b>"]) {
-      expect(contactChannels(withDiscord(username)).discord).toBeNull();
+  it("hides Discord links that are not server invites over https", () => {
+    for (const href of [
+      "http://discord.gg/ggNPMe9kF",
+      "https://discord.gg.example.com/ggNPMe9kF",
+      "https://example.com/?u=https://discord.gg/x",
+      "https://discord.com/users/123456789012345678",
+      "https://discord.gg/",
+      "https://discord.gg/abc?x=<b>",
+      "javascript:alert(1)",
+      "sina2949",
+    ]) {
+      expect(contactChannels(withDiscord(href)).discord).toBeNull();
     }
   });
 
-  it("shows both configured channels (exception to SEC-03 approved in #3)", () => {
+  it("shows both configured channels: the Telegram account (exception to SEC-03, #3) and the team's Discord server", () => {
     const channels = contactChannels(contactConfig);
     expect(channels.telegram).toEqual({ href: "https://t.me/yetotensei" });
-    expect(channels.discord?.username).toBe("sina2949");
+    expect(channels.discord).toEqual({ href: "https://discord.gg/ggNPMe9kF" });
   });
 });

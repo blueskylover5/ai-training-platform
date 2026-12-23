@@ -76,3 +76,11 @@ Consequences:
 ## Amendment (2026-11-30): a different Telegram account
 
 At the owner's request, the Telegram button now opens the personal account `@yetotensei` (`https://t.me/yetotensei`) instead of `@happyman01110`. Only `contactConfig.telegramUrl` in `src/config.ts` changed; the exception to `SEC-03` from 14 November still applies, and Discord is unchanged.
+
+## Amendment (2026-12-24): the platform's own Discord server
+
+At the owner's request, the Discord button now opens an invite to the platform's own Discord server, "AI - Solvers" (`https://discord.gg/ggNPMe9kF`), instead of showing the personal username `sina2949` with a copy button. A server invite is a link, so the button reads "Join our Discord server" and opens it in a new tab, like the Telegram button.
+
+- `contactConfig.discordInviteUrl` in `src/config.ts` replaces `contactConfig.discord.username` and `userId`. Only `https://discord.gg/<code>` and `https://discord.com/invite/<code>` links are shown; anything else hides the button.
+- Discord now meets `SEC-03` (a community channel). The exception from 14 November still applies to Telegram only.
+- A Discord invite can expire or have a use limit. The invite given on 24 December 2026 expires on 22 January 2027, so it should be replaced in `src/config.ts` with one set never to expire.

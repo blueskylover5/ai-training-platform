@@ -1,7 +1,6 @@
 import { contactConfig } from "@/config";
 import { contactChannels } from "@/contact/channels";
 import { DiscordIcon, TelegramIcon } from "./brand-icons";
-import { DiscordHandle } from "./discord-handle";
 
 /** True when at least one chat channel is set up (CON-05). */
 export function hasChatChannels(): boolean {
@@ -33,7 +32,15 @@ export function ChatChannels({ className = "" }: { className?: string }) {
       )}
       {discord && (
         <li>
-          <DiscordHandle username={discord.username} profileUrl={discord.profileUrl} icon={<DiscordIcon className="size-6" />} />
+          <a
+            href={discord.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-line-strong bg-surface px-5 text-base font-semibold text-ink hover:border-ink hover:no-underline sm:w-auto"
+          >
+            <DiscordIcon className="size-6" />
+            Join our Discord server
+          </a>
         </li>
       )}
     </ul>
