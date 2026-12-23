@@ -9,9 +9,8 @@ import { useArrivalChime } from "../../_components/message-sound";
 
 export interface ChatListSettings {
   polling: PollTiming;
-  /** IANA time zone the admin pages show times in (Japan time). */
+  /** IANA time zone the admin pages show times in (Japan time, unlabelled since 23 December 2026). */
   timeZone: string;
-  timeZoneLabel: string;
 }
 
 /**
@@ -153,10 +152,6 @@ export function LiveChatList({
           ))}
         </ul>
       )}
-      <p className="mt-3 text-sm text-ink-3">
-        Times in {settings.timeZoneLabel}. Updates by itself every few seconds while you use this page; in a background tab it
-        checks only now and then, and catches up as soon as you come back.
-      </p>
     </>
   );
 }

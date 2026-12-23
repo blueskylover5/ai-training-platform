@@ -9,7 +9,7 @@ import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
 import { ChatFrame, ChatLoading, ChatPageShell, chatSettings } from "../../_components/chat-frame";
 import { ChatThread } from "../../_components/chat-thread";
-import { DemoTag, PlatformIcon } from "../../_components/expert-avatar";
+import { PlatformIcon } from "../../_components/expert-avatar";
 
 export const metadata: Metadata = {
   title: `Chat · ${siteConfig.shortName}`,
@@ -62,8 +62,6 @@ async function MemberChat({ params }: { params: PageProps<"/chat/[slug]">["param
       back={back}
       avatar={<PlatformIcon platform={expert.platform} tone={expert.tone} />}
       title={expert.title}
-      tag={<DemoTag />}
-      subtitle={expert.specialty}
     >
       <ChatThread
         conversationId={conversation?.id ?? null}

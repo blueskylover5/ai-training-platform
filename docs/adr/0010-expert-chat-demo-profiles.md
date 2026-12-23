@@ -1,6 +1,6 @@
 # ADR 0010: One-to-one chat with experts on the site, starting with demo profiles
 
-- **Status:** Accepted, amended 2026-11-30 (one expert per platform) and 2026-12-01 (no expert names; the owner's Chats page); see the amendments at the end. Files, emoji and a chime were added on 2026-12-02 ([ADR 0011](0011-chat-files-in-database.md)). Since 2026-12-23, pages check for new messages often only while someone is using them ([ADR 0012](0012-check-for-messages-only-while-in-use.md))
+- **Status:** Accepted, amended 2026-11-30 (one expert per platform), 2026-12-01 (no expert names; the owner's Chats page) and 2026-12-23 (simpler cards, no Demo tag); see the amendments at the end. Files, emoji and a chime were added on 2026-12-02 ([ADR 0011](0011-chat-files-in-database.md)). Since 2026-12-23, pages check for new messages often only while someone is using them ([ADR 0012](0012-check-for-messages-only-while-in-use.md))
 - **Date:** 2026-11-30
 - **Design reference:** system design v3.2, §6 (`EXP-13`, `CHT-01` to `CHT-08`; replaces `EXP-11` for now)
 
@@ -71,3 +71,7 @@ This reverses the earlier rule that the admin pages never show messages (`CHT-05
 ## Amendment (2026-12-01): platform logos, no time zone
 
 At the owner's request, an expert's picture is now the platform's own logo: its site icon, as the home page's platforms already had, saved as a 128 × 128 PNG in `public/images/platforms` (sources in [image and video credits](../image-credits.md)). Where we have none, the placeholder icon stays: Sigma AI's site has no icon, and we could not confirm the sites of Lifted (Upwork), Pasiflora AI and Fleet AI, so we show no logo rather than a wrong one. The cards no longer show a time zone; the generator still makes the same draw, so every expert's other details stay as they were.
+
+## Amendment (2026-12-23): simpler cards, no Demo tag
+
+At the owner's request, to make the pages simpler, the expert cards show only the platform's logo and name, "Platform expert", the languages and the Chat button. The **Demo** tag, the specialty and the "Can help with" topics are gone from the cards, the chat page and the Messages list. This drops the earlier rule that every card and chat says "Demo". The Experts page hero still says the profiles are examples while our team gets set up, and the list heading still says "demo profiles". The generator still makes the same draw, specialty and topics included, so every expert's languages stay as they were.

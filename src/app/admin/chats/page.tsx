@@ -64,7 +64,7 @@ async function ChatList({ searchParams }: { searchParams: PageProps<"/admin/chat
       expert={expert}
       waitingOnly={waitingOnly}
       experts={demoExperts().map((e) => ({ slug: e.slug, title: e.title }))}
-      settings={{ polling: pollTiming(chatConfig.unreadPollMs), timeZone: timeZone.id, timeZoneLabel: `${timeZone.name} (${timeZone.label})` }}
+      settings={{ polling: pollTiming(chatConfig.unreadPollMs), timeZone: timeZone.id }}
     />
   );
 }

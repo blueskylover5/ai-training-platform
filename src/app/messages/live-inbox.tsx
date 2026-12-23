@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { InboxRowView } from "@/chat/inbox-view";
 import type { PollTiming } from "@/chat/polling";
-import { DemoTag, MemberAvatar, PlatformIcon } from "../_components/expert-avatar";
+import { MemberAvatar, PlatformIcon } from "../_components/expert-avatar";
 import { usePolling } from "../_components/live-updates";
 import { RelativeTime } from "../_components/relative-time";
 
@@ -64,10 +64,7 @@ export function LiveInbox({
               <MemberAvatar initials={row.initials ?? "?"} tone={row.tone} />
             )}
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2">
-                <span className={`text-lg text-ink ${row.unread ? "font-bold" : "font-semibold"}`}>{row.name}</span>
-                {row.demo && <DemoTag />}
-              </p>
+              <p className={`text-lg text-ink ${row.unread ? "font-bold" : "font-semibold"}`}>{row.name}</p>
               <p className={`mt-0.5 truncate text-base ${row.unread ? "font-medium text-ink" : "text-ink-2"}`}>{row.preview}</p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1.5">

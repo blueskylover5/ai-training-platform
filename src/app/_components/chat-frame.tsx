@@ -35,14 +35,12 @@ export function ChatFrame({
   avatar,
   title,
   subtitle,
-  tag,
   children,
 }: {
   back: { href: string; label: string };
   avatar: ReactNode;
   title: string;
-  subtitle: ReactNode;
-  tag?: ReactNode;
+  subtitle?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -54,11 +52,10 @@ export function ChatFrame({
         <header className="flex items-center gap-4 border-b border-line px-4 py-4 sm:px-6">
           {avatar}
           <div className="min-w-0 flex-1">
-            <h1 id="chat-title" className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-ink">
+            <h1 id="chat-title" className="text-xl font-semibold tracking-tight text-ink">
               {title}
-              {tag}
             </h1>
-            <div className="mt-0.5 text-sm leading-6 text-ink-2">{subtitle}</div>
+            {subtitle && <div className="mt-0.5 text-sm leading-6 text-ink-2">{subtitle}</div>}
           </div>
           {/* The chime for new messages (CHT-12). */}
           <SoundToggle className="self-start sm:self-center" />

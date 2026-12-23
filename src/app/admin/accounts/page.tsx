@@ -115,7 +115,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
       ) : (
         <>
           <p className="mt-2 text-base text-ink-2">
-            {total} {tab.noun[total === 1 ? 0 : 1]} · times in {timeZone.name} ({timeZone.label})
+            {total} {tab.noun[total === 1 ? 0 : 1]}
           </p>
           {accounts.length === 0 ? (
             <p className="mt-4 text-base text-ink-2">Nothing on this page.</p>

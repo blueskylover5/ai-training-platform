@@ -66,14 +66,3 @@ export function MemberAvatar({ initials, tone, size = "md" }: { initials: string
     </span>
   );
 }
-
-/** Says plainly that a profile is a made-up example (EXP-13). */
-export function DemoTag({ className = "" }: { className?: string }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-md bg-tint px-1.5 py-0.5 text-xs font-medium text-ink-2 ring-1 ring-line ${className}`}
-    >
-      Demo
-    </span>
-  );
-}

@@ -50,7 +50,6 @@ async function Conversation({ params }: { params: PageProps<"/admin/chats/[id]">
         ...composerSettings,
         polling: pollTiming(chatConfig.pollMs),
         timeZone: timeZone.id,
-        timeZoneLabel: `${timeZone.name} (${timeZone.label})`,
       }}
     />
   );
