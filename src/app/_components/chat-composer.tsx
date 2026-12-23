@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { formatSize, tooBigMessage } from "@/chat/files";
-import { composerToolButton, EmojiPicker } from "./emoji-picker";
+import { composerToolButton, EmojiPicker, StickerPicker } from "./emoji-picker";
 
 /** What the message box needs to know, passed in so server-only configuration never reaches the browser. */
 export interface ComposerSettings {
@@ -62,7 +62,7 @@ export interface ChatComposerProps {
 
 /**
  * The box to write in (CHT-02), with a file (CHT-10: the button, pasting a screenshot, or dropping a
- * file on the box) and emoji (CHT-11). Enter sends; Shift+Enter starts a new line.
+ * file on the box), emoji and stickers (CHT-11). Enter sends; Shift+Enter starts a new line.
  */
 export function ChatComposer({ inputId, label, labelVisible = false, placeholder, settings, onSend, error, help }: ChatComposerProps) {
   const [draft, setDraft] = useState("");
@@ -104,6 +104,20 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
         setDraft("");
         setFile(null);
       }
+    } finally {
+      setSending(false);
+      boxRef.current?.focus();
+    }
+  }
+
+  /** A sticker goes at once as a message of its own; the text and file being written stay. */
+  async function sendSticker(sticker: string) {
+    if (sending) return;
+    setSending(true);
+    setProblem(null);
+    try {
+      const failed = await onSend(sticker, null);
+      if (failed) setProblem(failed);
     } finally {
       setSending(false);
       boxRef.current?.focus();
@@ -249,6 +263,7 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
             }}
           />
           <EmojiPicker onPick={insertEmoji} disabled={sending} />
+          <StickerPicker onSend={(sticker) => void sendSticker(sticker)} disabled={sending} />
         </div>
         <p className={`text-sm leading-6 text-ink-3 ${nearLimit ? "text-ink-2 tabular-nums" : "hidden sm:block"}`}>
           {nearLimit ? `${draft.length} / ${settings.messageMaxChars}` : "Enter to send · Shift+Enter for a new line"}
