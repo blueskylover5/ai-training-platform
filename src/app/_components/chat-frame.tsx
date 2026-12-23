@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { pollTiming } from "@/chat/poll-timing";
 import { chatConfig } from "@/config";
 import type { ComposerSettings } from "./chat-composer";
 import type { ChatSettings } from "./chat-thread";
@@ -17,8 +18,7 @@ export const composerSettings: ComposerSettings = {
 
 export const chatSettings: ChatSettings = {
   ...composerSettings,
-  pollMs: chatConfig.pollMs,
-  hiddenPollMs: chatConfig.hiddenPollMs,
+  polling: pollTiming(chatConfig.pollMs),
 };
 
 /** The page around a conversation: a back link, then a card with the other person and the chat. */

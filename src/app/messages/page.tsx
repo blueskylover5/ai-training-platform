@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/accounts/current";
 import { inbox, sideOf } from "@/chat/conversations";
 import { inboxRows } from "@/chat/inbox-view";
+import { pollTiming } from "@/chat/poll-timing";
 import { chatConfig, siteConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
@@ -46,7 +47,7 @@ async function Inbox() {
           ? `You're answering as the ${expert?.title ?? "expert"}. Members write first; reply to them here.`
           : "Your one-to-one chats with experts."}
       </p>
-      <LiveInbox initial={rows} side={side} pollMs={chatConfig.unreadPollMs} hiddenPollMs={chatConfig.hiddenPollMs} />
+      <LiveInbox initial={rows} side={side} polling={pollTiming(chatConfig.unreadPollMs)} />
     </>
   );
 }

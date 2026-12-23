@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { AdminChatList } from "@/chat/admin";
+import type { PollTiming } from "@/chat/polling";
 import { usePolling } from "../../_components/live-updates";
 import { useArrivalChime } from "../../_components/message-sound";
 
 export interface ChatListSettings {
-  pollMs: number;
-  hiddenPollMs: number;
+  polling: PollTiming;
   /** IANA time zone the admin pages show times in (Japan time). */
   timeZone: string;
   timeZoneLabel: string;
@@ -16,8 +16,9 @@ export interface ChatListSettings {
 
 /**
  * Every conversation with every expert (CHT-09), newest first, with filters by expert and "waiting
- * for a reply". The server renders the first list; after that it asks every few seconds, so new
- * conversations and messages appear without reloading.
+ * for a reply". The server renders the first list; after that it asks every few seconds while the
+ * owner is using the page (rarely in a background tab, ADR 0012), so new conversations and messages
+ * appear without reloading.
  */
 export function LiveChatList({
   initial,
@@ -48,8 +49,7 @@ export function LiveChatList({
         chime(next.latestMemberMessageId);
       }
     },
-    settings.pollMs,
-    settings.hiddenPollMs,
+    settings.polling,
   );
 
   const time = new Intl.DateTimeFormat("en-GB", {
@@ -154,7 +154,8 @@ export function LiveChatList({
         </ul>
       )}
       <p className="mt-3 text-sm text-ink-3">
-        Times in {settings.timeZoneLabel}. Updates by itself every few seconds.
+        Times in {settings.timeZoneLabel}. Updates by itself every few seconds while you use this page; in a background tab it
+        checks only now and then, and catches up as soon as you come back.
       </p>
     </>
   );

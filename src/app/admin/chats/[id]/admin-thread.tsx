@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { AdminConversation } from "@/chat/admin";
 import type { ChatMessage } from "@/chat/conversations";
+import type { PollTiming } from "@/chat/polling";
 import { ChatComposer, type ComposerSettings } from "../../../_components/chat-composer";
 import { MessageContent } from "../../../_components/chat-message";
 import { usePolling } from "../../../_components/live-updates";
@@ -13,8 +14,7 @@ import { SoundToggle } from "../../../_components/sound-toggle";
 import { deleteConversationAction, deleteMessageAction } from "../actions";
 
 export interface AdminThreadSettings extends ComposerSettings {
-  pollMs: number;
-  hiddenPollMs: number;
+  polling: PollTiming;
   timeZone: string;
   timeZoneLabel: string;
 }
@@ -69,8 +69,7 @@ export function AdminThread({
         chime(newestFromMember(incoming));
       }
     },
-    settings.pollMs,
-    settings.hiddenPollMs,
+    settings.polling,
   );
 
   const keepNewestInView = useCallback(() => {

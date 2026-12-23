@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The admin Chats tab icon (owner's request, 3 December 2026): a speech bubble on orange, so the admin tabs are easy to tell apart. Conversation pages share it. -->
+  <rect width="32" height="32" rx="8" fill="#c2410c"/>
+  <path d="M10 7.5h12a3.5 3.5 0 0 1 3.5 3.5v7.5a3.5 3.5 0 0 1-3.5 3.5h-7l-5 4v-4h0a3.5 3.5 0 0 1-3.5-3.5V11A3.5 3.5 0 0 1 10 7.5z" fill="#ffffff"/>
+  <circle cx="11.75" cy="14.75" r="1.6" fill="#c2410c"/>
+  <circle cx="16" cy="14.75" r="1.6" fill="#c2410c"/>
+  <circle cx="20.25" cy="14.75" r="1.6" fill="#c2410c"/>
+</svg>
