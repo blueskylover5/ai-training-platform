@@ -1,6 +1,6 @@
 # ADR 0011: Chat files kept in the database; emoji and a new-message chime
 
-- **Status:** Accepted
+- **Status:** Accepted. Since 2026-12-23 the checks the chime relies on run every few seconds only while someone is using the page ([ADR 0012](0012-check-for-messages-only-while-in-use.md))
 - **Date:** 2026-12-02
 - **Design reference:** system design v3.2, §6 (`CHT-10`, `CHT-11`, `CHT-12`); builds on [ADR 0010](0010-expert-chat-demo-profiles.md) and [ADR 0007](0007-host-on-vercel.md)
 

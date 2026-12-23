@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { adminChatList } from "@/chat/admin";
+import { pollTiming } from "@/chat/poll-timing";
 import { chatConfig, siteConfig, visitConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { demoExperts, findExpert } from "@/experts/demo";
@@ -63,7 +64,7 @@ async function ChatList({ searchParams }: { searchParams: PageProps<"/admin/chat
       expert={expert}
       waitingOnly={waitingOnly}
       experts={demoExperts().map((e) => ({ slug: e.slug, title: e.title }))}
-      settings={{ pollMs: chatConfig.unreadPollMs, hiddenPollMs: chatConfig.hiddenPollMs, timeZone: timeZone.id, timeZoneLabel: `${timeZone.name} (${timeZone.label})` }}
+      settings={{ polling: pollTiming(chatConfig.unreadPollMs), timeZone: timeZone.id, timeZoneLabel: `${timeZone.name} (${timeZone.label})` }}
     />
   );
 }

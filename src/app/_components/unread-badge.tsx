@@ -1,26 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import type { PollTiming } from "@/chat/polling";
 import { usePolling } from "./live-updates";
 import { useArrivalChime } from "./message-sound";
 
 /**
  * The header's count of conversations with something new (CHT-07). The server renders the first
- * number; after that the badge asks every few seconds and whenever a chat has read something, so it
- * appears and clears without reloading, on every page. Each time the other side sends something new,
- * it chimes (CHT-12): this is the one place that does, so an open chat doesn't chime twice.
+ * number; after that the badge asks every few seconds while someone is using the page (rarely in a
+ * background tab, ADR 0012) and whenever a chat has read something, so it appears and clears without
+ * reloading, on every page. Each time the other side sends something new, it chimes (CHT-12): this
+ * is the one place that does, so an open chat doesn't chime twice.
  */
 export function UnreadBadge({
   initial,
   initialLatestIncoming,
-  pollMs,
-  hiddenPollMs,
+  polling,
 }: {
   initial: number;
   /** The newest message number from the other side when the page was made; nothing up to it chimes. */
   initialLatestIncoming: number;
-  pollMs: number;
-  hiddenPollMs: number;
+  polling: PollTiming;
 }) {
   const [unread, setUnread] = useState(initial);
   const chime = useArrivalChime(initialLatestIncoming);
@@ -34,8 +34,7 @@ export function UnreadBadge({
         if (typeof data.latestIncoming === "number") chime(data.latestIncoming);
       }
     },
-    pollMs,
-    hiddenPollMs,
+    polling,
   );
   if (unread <= 0) return null;
   return (
