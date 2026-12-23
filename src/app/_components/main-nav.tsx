@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { buttonSize, primaryButton } from "./buttons";
+import { primaryButton } from "./buttons";
 
 /**
  * The Best platforms page replaced "Job market" and "Platform guide" on 23 November 2026 (/market redirects there).
@@ -19,12 +19,13 @@ export function MainNav() {
 }
 
 /**
- * The links themselves. With no path (`null`) nothing is marked: the layout shows this while the
- * address of a page that isn't built ahead (such as a chat) is still unknown.
+ * The links themselves: big rows in the phone menu, a line of links with a sliding underline on wider
+ * screens (owner's request, 24 December 2026). With no path (`null`) nothing is marked: the layout
+ * shows this while the address of a page that isn't built ahead (such as a chat) is still unknown.
  */
 export function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] sm:gap-x-6">
+    <nav aria-label="Main" className="flex flex-col gap-1 md:flex-row md:items-center md:gap-7">
       {links.map((link) => {
         const current = pathname !== null && (pathname === link.href || pathname.startsWith(`${link.href}/`));
         return (
@@ -32,18 +33,29 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
             key={link.href}
             href={link.href}
             aria-current={current ? "page" : undefined}
-            className={`py-1 font-medium hover:no-underline ${
-              current ? "text-ink underline decoration-brand decoration-2 underline-offset-[10px]" : "text-ink-2 hover:text-ink"
+            className={`group relative flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl font-medium tracking-tight hover:bg-tint hover:no-underline md:rounded-none md:px-0 md:py-1.5 md:font-sans md:text-[0.9375rem] md:tracking-normal md:hover:bg-transparent ${
+              current ? "bg-brand-wash text-ink md:bg-transparent" : "text-ink md:text-ink-2 md:hover:text-ink"
             }`}
           >
             {link.label}
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 text-ink-3 md:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7.5 4.5L13 10l-5.5 5.5" />
+            </svg>
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-0 bottom-0 hidden h-0.5 origin-left rounded-full bg-brand transition-transform duration-300 ease-out md:block ${
+                current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+              }`}
+            />
           </Link>
         );
       })}
       <Link
         href="/contact"
         aria-current={pathname === "/contact" ? "page" : undefined}
-        className={`${primaryButton} ${buttonSize.sm} ${pathname === "/contact" ? "underline decoration-2 underline-offset-4" : ""}`}
+        className={`${primaryButton} mt-4 h-12 px-6 text-base shadow-[0_8px_20px_-10px_rgba(11,122,90,0.7)] md:mt-0 md:h-9 md:px-4 md:text-sm ${
+          pathname === "/contact" ? "ring-2 ring-brand/30 ring-offset-2 ring-offset-page" : ""
+        }`}
       >
         Contact us
       </Link>

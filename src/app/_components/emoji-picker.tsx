@@ -3,14 +3,14 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { emojiGroups, stickers } from "./emoji";
 
-export const composerToolButton =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-ink-2 transition-colors hover:bg-tint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand disabled:opacity-50";
+/** A round, icon-only button in the message box, like a messenger app's (owner's request, 24 December 2026). */
+export const composerIconButton =
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink-2 transition-[color,background-color,transform] duration-150 hover:bg-tint hover:text-ink active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand disabled:opacity-40 motion-reduce:active:scale-100 aria-expanded:bg-brand-wash aria-expanded:text-brand";
 
 /**
  * A message-box button that opens a panel above the box. The panel stays open until Escape, the
  * button again, or a click elsewhere (`close` lets its contents close it too). It lines up with the
- * nearest positioned box around it (the message box's toolbar), so on a phone it starts at the left
- * edge and fits the screen.
+ * nearest positioned box around it (the whole message box), so on a phone it spans the screen.
  */
 function PanelButton({
   label,
@@ -48,10 +48,11 @@ function PanelButton({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={composerToolButton}
+        title={label}
+        className={composerIconButton}
       >
         {icon}
-        {label}
+        <span className="sr-only">{label}</span>
       </button>
       {open && (
         <div
@@ -66,7 +67,7 @@ function PanelButton({
               buttonRef.current?.focus();
             }
           }}
-          className="absolute bottom-full left-0 z-20 mb-2 max-h-72 w-[19.5rem] max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-xl border border-line-strong bg-surface p-2.5 shadow-lg shadow-black/5"
+          className="absolute inset-x-2 bottom-full z-20 mb-2 max-h-[min(18rem,45dvh)] origin-bottom animate-sheet-up overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface/95 p-2.5 shadow-[0_18px_50px_-12px_rgba(17,22,20,0.3)] backdrop-blur-xl sm:left-auto sm:w-[21rem]"
         >
           {children(() => setOpen(false))}
         </div>
@@ -75,7 +76,7 @@ function PanelButton({
   );
 }
 
-const iconClass = "size-[1.125rem]";
+const iconClass = "size-[1.375rem]";
 
 /** The Emoji button (CHT-11): common emoji in groups; each click adds one where the cursor is. */
 export function EmojiPicker({ onPick, disabled = false }: { onPick: (emoji: string) => void; disabled?: boolean }) {
@@ -106,7 +107,7 @@ export function EmojiPicker({ onPick, disabled = false }: { onPick: (emoji: stri
                   aria-label={name}
                   title={name}
                   onClick={() => onPick(emoji)}
-                  className="flex aspect-square items-center justify-center rounded-lg text-xl leading-none hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand"
+                  className="flex aspect-square items-center justify-center rounded-xl text-[1.375rem] leading-none transition-transform hover:scale-115 hover:bg-tint active:scale-95 focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:scale-100"
                 >
                   {emoji}
                 </button>
@@ -140,7 +141,7 @@ export function StickerPicker({ onSend, disabled = false }: { onSend: (sticker: 
     >
       {(close) => (
         <>
-          <p className="px-1 pb-1.5 text-xs font-medium text-ink-3">Click a sticker to send it</p>
+          <p className="px-1 pb-1.5 text-xs font-medium text-ink-3">Tap a sticker to send it</p>
           <div className="grid grid-cols-6 gap-1">
             {stickers.map(([sticker, name]) => (
               <button
@@ -152,7 +153,7 @@ export function StickerPicker({ onSend, disabled = false }: { onSend: (sticker: 
                   close();
                   onSend(sticker);
                 }}
-                className="flex aspect-square items-center justify-center rounded-lg text-[2rem] leading-none transition-transform hover:scale-110 hover:bg-tint focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:scale-100"
+                className="flex aspect-square items-center justify-center rounded-xl text-[2rem] leading-none transition-transform hover:scale-110 hover:bg-tint active:scale-95 focus-visible:outline-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:scale-100"
               >
                 {sticker}
               </button>

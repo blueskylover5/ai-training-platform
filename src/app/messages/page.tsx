@@ -7,6 +7,7 @@ import { pollTiming } from "@/chat/poll-timing";
 import { chatConfig, siteConfig } from "@/config";
 import { getDb } from "@/db/server";
 import { findExpert } from "@/experts/demo";
+import { Ambient } from "../_components/ambient";
 import { pageWidth } from "../_components/page-width";
 import { SoundToggle } from "../_components/sound-toggle";
 import { LiveInbox } from "./live-inbox";
@@ -19,9 +20,10 @@ export const metadata: Metadata = {
 /** Your conversations, newest first (CHT-07). Members see their experts; expert accounts see their members. */
 export default function MessagesPage() {
   return (
-    <main className="flex-1">
+    <main className="relative isolate flex-1 overflow-hidden bg-tint">
+      <Ambient />
       <div className={`${pageWidth} max-w-4xl py-10 sm:py-14`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="enter flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">Messages</h1>
           {/* The chime for new messages (CHT-12). */}
           <SoundToggle />
@@ -42,7 +44,7 @@ async function Inbox() {
 
   return (
     <>
-      <p className="mt-3 text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
+      <p className="enter mt-3 text-base leading-7 text-ink-2 sm:text-lg sm:leading-8">
         {side === "expert"
           ? `You're answering as the ${expert?.title ?? "expert"}. Members write first; reply to them here.`
           : "Your one-to-one chats with experts."}

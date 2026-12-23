@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { formatSize, tooBigMessage } from "@/chat/files";
-import { composerToolButton, EmojiPicker, StickerPicker } from "./emoji-picker";
+import { composerIconButton, EmojiPicker, StickerPicker } from "./emoji-picker";
 
 /** What the message box needs to know, passed in so server-only configuration never reaches the browser. */
 export interface ComposerSettings {
@@ -12,6 +23,11 @@ export interface ComposerSettings {
   shrinkOverBytes: number;
   imageMaxSide: number;
   imageQuality: number;
+}
+
+/** Lets the chat put a suggested first message in the box. */
+export interface ComposerHandle {
+  fill: (text: string) => void;
 }
 
 /**
@@ -56,15 +72,19 @@ export interface ChatComposerProps {
   onSend: (body: string, file: File | null) => Promise<string | null>;
   /** A problem from elsewhere, such as being logged out. */
   error?: string | null;
-  /** A line under the box. */
+  /** A short line under the box. */
   help?: ReactNode;
+  handle?: Ref<ComposerHandle>;
 }
 
 /**
- * The box to write in (CHT-02), with a file (CHT-10: the button, pasting a screenshot, or dropping a
- * file on the box), emoji and stickers (CHT-11). Enter sends; Shift+Enter starts a new line.
+ * The box to write in (CHT-02), laid out like a messenger app's (owner's request, 24 December 2026):
+ * a button for a file (CHT-10; pasting a screenshot or dropping a file on the box works too), a
+ * rounded box that grows as you write, with emoji and stickers in it (CHT-11), and a round Send
+ * button. With a keyboard, Enter sends and Shift+Enter starts a new line; on a touch screen Enter
+ * starts a new line and the Send button sends, as people expect on a phone.
  */
-export function ChatComposer({ inputId, label, labelVisible = false, placeholder, settings, onSend, error, help }: ChatComposerProps) {
+export function ChatComposer({ inputId, label, labelVisible = false, placeholder, settings, onSend, error, help, handle }: ChatComposerProps) {
   const [draft, setDraft] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -73,6 +93,31 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
   const [dragging, setDragging] = useState(false);
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
+  const touchScreen = useRef(false);
+
+  useEffect(() => {
+    touchScreen.current = window.matchMedia("(pointer: coarse)").matches;
+  }, []);
+
+  useImperativeHandle(handle, () => ({
+    fill: (text: string) => {
+      setDraft(text.slice(0, settings.messageMaxChars));
+      requestAnimationFrame(() => {
+        const box = boxRef.current;
+        if (!box) return;
+        box.focus();
+        box.selectionStart = box.selectionEnd = box.value.length;
+      });
+    },
+  }), [settings.messageMaxChars]);
+
+  // The box grows with what is written, up to about six lines, then scrolls.
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight}px`;
+  }, [draft]);
 
   // A small preview of a picture before it is sent.
   const preview = useMemo(() => (file && file.type.startsWith("image/") ? URL.createObjectURL(file) : null), [file]);
@@ -138,8 +183,8 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Not while an input method is composing text.
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    // Not while an input method is composing text, and not on a touch screen.
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && !touchScreen.current) {
       event.preventDefault();
       void send();
     }
@@ -148,6 +193,7 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
   const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer.types).includes("Files");
   const nearLimit = draft.length > settings.messageMaxChars * 0.8;
   const shown = error ?? problem;
+  const canSend = !sending && !preparing && (draft.trim() !== "" || file !== null);
 
   return (
     <form
@@ -170,24 +216,26 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
         const dropped = event.dataTransfer.files[0];
         if (dropped) void attach(dropped);
       }}
-      className={`border-t border-line bg-surface p-4 sm:p-5 ${dragging ? "outline-2 -outline-offset-4 outline-brand outline-dashed" : ""}`}
+      className={`relative z-10 shrink-0 border-t border-line/80 bg-surface/90 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-3 sm:pt-3 sm:pb-3 ${
+        dragging ? "outline-2 -outline-offset-4 outline-brand outline-dashed" : ""
+      }`}
     >
       {shown && (
-        <p role="alert" className="mb-3 rounded-lg border border-error/40 bg-error-wash px-4 py-3 text-base leading-6 text-ink">
+        <p role="alert" className="mx-1 mb-2 animate-fade-up rounded-xl border border-error/40 bg-error-wash px-3.5 py-2.5 text-sm leading-6 text-ink">
           {shown}
         </p>
       )}
-      <label htmlFor={inputId} className={labelVisible ? "mb-2 block text-sm font-medium text-ink" : "sr-only"}>
+      <label htmlFor={inputId} className={labelVisible ? "mx-1 mb-2 block text-sm font-medium text-ink" : "sr-only"}>
         {label}
       </label>
 
       {file && (
-        <div className="mb-3 flex items-center gap-3 rounded-lg border border-line bg-tint p-2 pr-2.5">
+        <div className="mx-1 mb-2 flex animate-fade-up items-center gap-3 rounded-2xl bg-tint p-2 pr-2.5 ring-1 ring-line">
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- a picture from the visitor's own device
-            <img src={preview} alt="" className="size-12 shrink-0 rounded-md bg-white object-cover ring-1 ring-line" />
+            <img src={preview} alt="" className="size-12 shrink-0 rounded-xl bg-white object-cover ring-1 ring-line" />
           ) : (
-            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-md bg-surface text-ink-2 ring-1 ring-line">
+            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface text-ink-2 ring-1 ring-line">
               <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
                 <path d="M5 2.75h6.5L15.25 6.5v10.75H5z" />
                 <path d="M11.5 2.75V6.5h3.75" />
@@ -202,7 +250,7 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
             type="button"
             onClick={() => setFile(null)}
             disabled={sending}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
           >
             <span className="sr-only">Remove {file.name}</span>
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -212,66 +260,93 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
         </div>
       )}
 
-      <div className="flex items-end gap-3">
-        <textarea
-          id={inputId}
-          ref={boxRef}
-          rows={2}
-          value={draft}
-          maxLength={settings.messageMaxChars}
-          onChange={(event) => setDraft(event.currentTarget.value)}
-          onKeyDown={onKeyDown}
-          onPaste={(event) => {
-            // A pasted screenshot becomes the file; pasted text (even from Word, which also offers a picture of it) stays text.
-            const pasted = event.clipboardData.files[0];
-            if (pasted && !Array.from(event.clipboardData.types).includes("text/plain")) {
-              event.preventDefault();
-              void attach(pasted);
-            }
+      <div className="flex items-end gap-1 sm:gap-1.5">
+        <button
+          type="button"
+          onClick={() => pickerRef.current?.click()}
+          disabled={sending || preparing}
+          title="Attach a file"
+          className={`${composerIconButton} mb-[3px]`}
+        >
+          {preparing ? (
+            <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-brand/25 border-t-brand" />
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          )}
+          <span className="sr-only">{preparing ? "Preparing the file…" : "Attach a file"}</span>
+        </button>
+        <input
+          ref={pickerRef}
+          type="file"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="hidden"
+          onChange={(event) => {
+            const picked = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (picked) void attach(picked);
           }}
-          placeholder={placeholder}
-          aria-describedby={`${inputId}-help`}
-          className="block max-h-48 min-h-12 w-full resize-y rounded-lg border border-line-strong bg-surface px-4 py-3 text-base leading-6 text-ink placeholder:text-ink-3 focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none"
         />
+
+        <div className="flex min-w-0 flex-1 items-end rounded-[1.375rem] border border-line-strong bg-surface transition-[border-color,box-shadow] focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
+          <textarea
+            id={inputId}
+            ref={boxRef}
+            rows={1}
+            value={draft}
+            maxLength={settings.messageMaxChars}
+            onChange={(event) => setDraft(event.currentTarget.value)}
+            onKeyDown={onKeyDown}
+            onPaste={(event) => {
+              // A pasted screenshot becomes the file; pasted text (even from Word, which also offers a picture of it) stays text.
+              const pasted = event.clipboardData.files[0];
+              if (pasted && !Array.from(event.clipboardData.types).includes("text/plain")) {
+                event.preventDefault();
+                void attach(pasted);
+              }
+            }}
+            placeholder={placeholder}
+            aria-describedby={`${inputId}-help`}
+            enterKeyHint="enter"
+            className="block max-h-36 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 pr-1 pl-4 text-base leading-6 text-ink placeholder:text-ink-3 focus:outline-none"
+          />
+          {/* Not positioned, so their panels line up with the whole message box. */}
+          <div className="flex shrink-0 items-center self-end pr-0.5 pb-0.5">
+            <EmojiPicker onPick={insertEmoji} disabled={sending} />
+            <StickerPicker onSend={(sticker) => void sendSticker(sticker)} disabled={sending} />
+          </div>
+        </div>
+
         <button
           type="submit"
-          disabled={sending || preparing || (draft.trim() === "" && !file)}
-          className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-white transition-colors hover:bg-brand-strong disabled:opacity-50"
+          disabled={!canSend}
+          className="mb-[3px] inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_4px_12px_-4px_rgba(11,122,90,0.6)] transition-[background-color,transform,box-shadow,opacity] duration-200 hover:bg-brand-strong active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:bg-line-strong disabled:shadow-none motion-reduce:active:scale-100"
         >
-          {sending ? "Sending…" : "Send"}
+          {sending ? (
+            <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 translate-x-px" fill="currentColor">
+              <path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z" />
+            </svg>
+          )}
+          <span className="sr-only">{sending ? "Sending…" : "Send"}</span>
         </button>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="relative -ml-2.5 flex items-center gap-0.5">
-          <button type="button" onClick={() => pickerRef.current?.click()} disabled={sending || preparing} className={composerToolButton}>
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15.5 9.25l-5.9 5.9a3.6 3.6 0 0 1-5.1-5.1l6.4-6.4a2.4 2.4 0 0 1 3.4 3.4l-6.3 6.3a1.2 1.2 0 0 1-1.7-1.7l5.6-5.6" />
-            </svg>
-            {preparing ? "Preparing…" : "Attach file"}
-          </button>
-          <input
-            ref={pickerRef}
-            type="file"
-            tabIndex={-1}
-            aria-hidden="true"
-            className="hidden"
-            onChange={(event) => {
-              const picked = event.currentTarget.files?.[0];
-              event.currentTarget.value = "";
-              if (picked) void attach(picked);
-            }}
-          />
-          <EmojiPicker onPick={insertEmoji} disabled={sending} />
-          <StickerPicker onSend={(sticker) => void sendSticker(sticker)} disabled={sending} />
-        </div>
-        <p className={`text-sm leading-6 text-ink-3 ${nearLimit ? "text-ink-2 tabular-nums" : "hidden sm:block"}`}>
-          {nearLimit ? `${draft.length} / ${settings.messageMaxChars}` : "Enter to send · Shift+Enter for a new line"}
-        </p>
-      </div>
-      <div id={`${inputId}-help`} className="mt-1 text-sm leading-6 text-ink-3">
-        {help}
-        <span className="sr-only"> Files up to {formatSize(settings.attachmentMaxBytes)}; you can also paste a screenshot or drop a file here.</span>
+      <div id={`${inputId}-help`} className={help || nearLimit ? "mx-1 mt-1.5 flex items-start justify-between gap-3 text-xs leading-5 text-ink-3" : "sr-only"}>
+        {help && <span>{help}</span>}
+        {nearLimit && (
+          <span className="ml-auto shrink-0 text-ink-2 tabular-nums">
+            {draft.length} / {settings.messageMaxChars}
+          </span>
+        )}
+        <span className="sr-only">
+          {" "}
+          Files up to {formatSize(settings.attachmentMaxBytes)}; you can also paste a screenshot or drop a file here. With a keyboard, Enter
+          sends and Shift+Enter starts a new line.
+        </span>
       </div>
     </form>
   );

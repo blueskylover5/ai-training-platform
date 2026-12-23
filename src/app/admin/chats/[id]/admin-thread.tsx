@@ -166,7 +166,7 @@ export function AdminThread({
           aria-live="polite"
           aria-label="Messages in this conversation"
           tabIndex={0}
-          className="h-[56vh] min-h-80 overflow-y-auto bg-tint px-4 py-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-series/15 sm:px-6"
+          className="chat-backdrop h-[56vh] min-h-80 overflow-y-auto px-4 py-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-series/15 sm:px-6"
         >
           {gone ? (
             <p className="py-16 text-center text-lg text-ink-2">This conversation has been deleted.</p>
