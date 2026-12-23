@@ -74,7 +74,7 @@ export function DataExtras({
         </summary>
         <div className="mt-5 overflow-x-auto">{table}</div>
       </details>
-      <Credit dataDate={dataDate} className="mt-6 border-t border-line pt-4" />
+      <Credit dataDate={dataDate} className="mt-5" />
     </div>
   );
 }
