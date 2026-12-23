@@ -106,7 +106,6 @@ describe("live unread count and Messages list (CHT-07)", () => {
         // The platform's logo shows next to the expert (owner's request, 1 December 2026).
         platform: { slug: "outlier", name: "Outlier", logo: "/images/platforms/outlier.png" },
         initials: null,
-        demo: true,
         preview: "You: Hello from Maya",
         unread: false,
       }),
@@ -114,8 +113,10 @@ describe("live unread count and Messages list (CHT-07)", () => {
 
     const forExpert = (await (await handleInboxRequest(expert, handle.db)).json()).rows;
     expect(forExpert).toEqual([
-      expect.objectContaining({ href: "/messages/1", name: "Maya", platform: null, initials: "M", demo: false, preview: "Hello from Maya", unread: true }),
+      expect.objectContaining({ href: "/messages/1", name: "Maya", platform: null, initials: "M", preview: "Hello from Maya", unread: true }),
     ]);
+    // No Demo tag in the list any more (owner's request, 23 December 2026).
+    expect(forMaya[0]).not.toHaveProperty("demo");
     expect((await (await handleInboxRequest(leo, handle.db)).json()).rows).toEqual([]);
     expect((await handleInboxRequest(null, handle.db)).status).toBe(401);
   });

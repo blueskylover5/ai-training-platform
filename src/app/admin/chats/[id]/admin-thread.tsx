@@ -16,7 +16,6 @@ import { deleteConversationAction, deleteMessageAction } from "../actions";
 export interface AdminThreadSettings extends ComposerSettings {
   polling: PollTiming;
   timeZone: string;
-  timeZoneLabel: string;
 }
 
 /** The newest message the member sent, by number (0 for none). */
@@ -142,8 +141,7 @@ export function AdminThread({
               {conversation.expertTitle} <span className="font-normal text-ink-3">·</span> {conversation.memberName}
             </h1>
             <p className="mt-0.5 text-sm break-all text-ink-2">
-              Member: {conversation.memberEmail} · {messages.length} {messages.length === 1 ? "message" : "messages"} · times in{" "}
-              {settings.timeZoneLabel}
+              Member: {conversation.memberEmail} · {messages.length} {messages.length === 1 ? "message" : "messages"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

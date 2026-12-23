@@ -6,7 +6,7 @@ import { siteConfig } from "@/config";
 import { heroVideos } from "@/content/landing";
 import { demoExperts, type DemoExpert } from "@/experts/demo";
 import { buttonSize, ghostButton, lightButton, quietButton } from "../_components/buttons";
-import { DemoTag, PlatformIcon } from "../_components/expert-avatar";
+import { PlatformIcon } from "../_components/expert-avatar";
 import { HeroVideo } from "../_components/hero-video";
 import { pageWidth } from "../_components/page-width";
 import { heroLede, heroTitle, sectionTitle } from "../_components/typography";
@@ -114,22 +114,10 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
         <PlatformIcon platform={expert.platform} tone={expert.tone} />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-6 font-semibold text-balance text-ink [overflow-wrap:anywhere]">{expert.platform.name}</h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5 text-ink-2">
-            <span>Platform expert</span>
-            <DemoTag />
-          </p>
+          <p className="mt-1 text-sm leading-5 text-ink-2">Platform expert</p>
         </div>
       </div>
-      <p className="mt-3 text-sm leading-5 text-ink-2">{expert.specialty}</p>
-      <p className="mt-4 text-xs font-medium text-ink-3">Can help with</p>
-      <ul role="list" className="mt-2 flex flex-wrap gap-1.5">
-        {expert.helpsWith.map((tag) => (
-          <li key={tag} className="rounded-md bg-tint px-2 py-1 text-xs font-medium text-ink-2">
-            {tag}
-          </li>
-        ))}
-      </ul>
-      {/* No time zone (owner's request, 1 December 2026). */}
+      {/* No time zone (owner's request, 1 December 2026), and no Demo tag, specialty or "Can help with" list (23 December 2026). */}
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-ink-3">Speaks</dt>
         <dd className="text-ink-2">{expert.languages.join(", ")}</dd>

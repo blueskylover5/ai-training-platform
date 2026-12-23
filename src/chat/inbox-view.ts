@@ -18,7 +18,6 @@ export interface InboxRowView {
   /** Experts see the member's initials. */
   initials: string | null;
   tone: number;
-  demo: boolean;
   preview: string;
   lastAt: string | null;
   unread: boolean;
@@ -42,7 +41,6 @@ export function inboxRows(entries: InboxEntry[], side: Side): InboxRowView[] {
       platform: forMember && expert ? expert.platform : null,
       initials: forMember ? null : initialsOf(entry.memberName),
       tone: forMember && expert ? expert.tone : entry.conversationId,
-      demo: forMember && expert !== null,
       // A line of preview is all the row shows; no need to send whole messages every few seconds.
       preview: entry.lastMessage
         ? `${entry.lastMessage.sender === side ? "You: " : ""}${messagePreview(entry.lastMessage.body, entry.lastMessage.attachment).slice(0, 200)}`
