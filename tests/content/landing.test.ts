@@ -1,7 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { heroVideoConfig } from "../../src/config";
-import { challenges, heroPlatformNames, heroVideos, platformLogo, platforms } from "../../src/content/landing";
+import { challenges, heroPlatformNames, heroVideos, platformLogo, platforms, whoForPhotos } from "../../src/content/landing";
 
 /** An image path must be under /images (or /videos, for a video's still) and the file must be in /public, so a typo never ships a broken picture. */
 function expectImage(src: string | null) {
@@ -20,6 +20,17 @@ describe("home page content (19 November 2026)", () => {
     }
     expect(new Set(challenges.map((c) => c.src)).size).toBe(challenges.length);
     expect(new Set(challenges.map((c) => c.key)).size).toBe(challenges.length);
+  });
+
+  it("gives each \"Who is this for?\" situation its own photo and a platform with a logo (24 December 2026)", () => {
+    expect(whoForPhotos).toHaveLength(3);
+    for (const photo of whoForPhotos) {
+      expect(photo.alt.trim().length).toBeGreaterThan(10);
+      expectImage(photo.src);
+      expect(platforms.find((p) => p.name === photo.platform)?.logo, `${photo.platform} has no logo`).toBeTruthy();
+    }
+    expect(whoForPhotos.map((p) => p.platform)).toEqual(["AfterQuery", "Handshake", "Alignedhq"]);
+    expect(new Set([...whoForPhotos, ...challenges].map((p) => p.src)).size).toBe(whoForPhotos.length + challenges.length);
   });
 
   it("has a background video for each hero, with a phone copy and a still, all in /public", () => {
