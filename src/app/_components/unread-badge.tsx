@@ -43,7 +43,7 @@ export function UnreadBadge({
   return (
     <span
       key={unread}
-      className={`min-w-5 animate-bubble-in rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums ${className}`}
+      className={`min-w-5 animate-bubble-in rounded-full bg-accent px-1.5 text-center text-xs leading-5 font-bold text-ink tabular-nums ${className}`}
     >
       {unread}
       <span className="sr-only"> with new messages</span>

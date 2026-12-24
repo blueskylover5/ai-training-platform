@@ -1,37 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Colour tokens. The site is light only: black text on a white page, by request.
+ * Colour tokens. Template style (owner's request, 24 December 2026: "create the UI of
+ * ai-solver.support in this template format", after webpropresents.com): a charcoal header, heroes
+ * and footer, white and soft-grey sections, one bright orange for buttons and highlights, and a deep
+ * orange for links and accents on white. Replaces the green design of 1 December 2026.
  * Chart colours follow a validated palette: one blue series on white.
- * Fresh design (owner's request, 1 December 2026): white page, near-black ink, one fresh green for
- * actions and links, hairline borders instead of shadows, no photos. Replaces the indigo and amber
- * brand of 19 November 2026.
- * Contrast: white on --brand 5.3:1, --brand on white 5.3:1, --ink-3 on white 4.9:1 and on --tint 4.6:1.
+ * Contrast: --ink on --accent 9.2:1, --brand on white 5.0:1 and on --tint 4.6:1, --ink-3 on white
+ * 5.3:1 and on --tint 4.8:1, --accent on --brand-deep 9.2:1 and on --navy 9.0:1.
  */
 :root {
   color-scheme: light;
-  --brand: #0b7a5a;
-  --brand-strong: #08624a;
-  --brand-ink: #0a4d3a;
-  --brand-deep: #0d1f19;
-  --brand-wash: #eef6f2;
-  --brand-soft: #c4e3d4;
-  --accent: #34c38a;
-  --accent-wash: #f1f8ec;
+  /* Deep orange: links, icons and accents on white. */
+  --brand: #b45309;
+  --brand-strong: #92400e;
+  --brand-ink: #7c2d12;
+  /* Charcoal: the header, heroes, dark panels and the footer. */
+  --brand-deep: #17171d;
+  --brand-wash: #fff6e8;
+  --brand-soft: #fcdba6;
+  /* Bright orange: button fills (with dark text) and highlights on charcoal. */
+  --accent: #fba91e;
+  --accent-strong: #f29a0c;
+  --accent-wash: #fff3dc;
+  /* Deep navy: the band of figures and steps on the home page. */
+  --navy: #16153a;
   --page: #ffffff;
   --surface: #ffffff;
   /* A soft grey for alternate sections and quiet panels. */
-  --tint: #f6f7f5;
-  --ink: #111614;
-  --ink-2: #474f4b;
-  --ink-3: #6a726e;
-  --grid: #e4e6e3;
-  --baseline: #c3c7c2;
-  --line: rgba(17, 22, 20, 0.1);
-  --line-strong: rgba(17, 22, 20, 0.22);
+  --tint: #f5f5f3;
+  --ink: #16161d;
+  --ink-2: #4a4a55;
+  --ink-3: #6b6b76;
+  --grid: #e5e5e2;
+  --baseline: #c4c4c0;
+  --line: rgba(22, 22, 29, 0.1);
+  --line-strong: rgba(22, 22, 29, 0.22);
   --series: #2a78d6;
   --series-soft: #86b6ef;
-  --link: #0b7a5a;
+  --link: #b45309;
   --warning: #fab219;
   --warning-wash: #fdf3dc;
   --error: #b42318;
@@ -43,9 +50,10 @@
   --silver: #d3d6db;
   --bronze: #e0a872;
   --medal-ink: #0b0b0b;
-  /* The chat's background behind the bubbles: a soft green-grey, so white bubbles stand out. */
-  --chat: #e9efec;
+  /* The chat's background behind the bubbles: a soft warm grey, so white bubbles stand out. */
+  --chat: #f1ede7;
 }
+
 
 @theme inline {
   --color-brand: var(--brand);
@@ -55,7 +63,9 @@
   --color-brand-wash: var(--brand-wash);
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-wash: var(--accent-wash);
+  --color-navy: var(--navy);
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-tint: var(--tint);
@@ -91,9 +101,9 @@
   --animate-marquee-reverse: marquee 62s linear infinite reverse;
   --animate-wave: wave 1.6s ease-in-out 0.5s 2;
   --color-chat: var(--chat);
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Headlines: an editorial serif, so the pages read like a person wrote them (1 December 2026). */
-  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Headlines: the same geometric sans, heavy, as in the template (24 December 2026). */
+  --font-display: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -102,7 +112,7 @@
   html {
     scroll-behavior: smooth;
     /* Links to a spot on a page land below the header that stays at the top. */
-    scroll-padding-top: 4rem;
+    scroll-padding-top: 6.5rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -263,13 +273,13 @@
   }
 
   .ambient-blob:nth-child(1) {
-    --blob: rgba(52, 195, 138, 0.3);
+    --blob: rgba(251, 169, 30, 0.22);
     top: -20rem;
     left: -14rem;
   }
 
   .ambient-blob:nth-child(2) {
-    --blob: rgba(42, 120, 214, 0.16);
+    --blob: rgba(253, 186, 116, 0.2);
     top: -6rem;
     right: -18rem;
     animation-name: drift-b;
@@ -277,7 +287,7 @@
   }
 
   .ambient-blob:nth-child(3) {
-    --blob: rgba(11, 122, 90, 0.18);
+    --blob: rgba(180, 83, 9, 0.1);
     bottom: -26rem;
     left: 28%;
     animation-name: drift-c;
@@ -285,21 +295,21 @@
   }
 
   .ambient-dark .ambient-blob:nth-child(1) {
-    --blob: rgba(52, 195, 138, 0.35);
+    --blob: rgba(251, 169, 30, 0.3);
   }
 
   .ambient-dark .ambient-blob:nth-child(2) {
-    --blob: rgba(96, 165, 250, 0.22);
+    --blob: rgba(99, 102, 241, 0.18);
   }
 
   .ambient-dark .ambient-blob:nth-child(3) {
-    --blob: rgba(16, 185, 129, 0.28);
+    --blob: rgba(249, 115, 22, 0.22);
   }
 
   .ambient-grid {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(17, 22, 20, 0.09) 1px, transparent 1.2px);
+    background-image: radial-gradient(rgba(22, 22, 29, 0.08) 1px, transparent 1.2px);
     background-size: 22px 22px;
     mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent);
   }
@@ -327,10 +337,88 @@
     animation-play-state: paused;
   }
 
-  /* The chat's backdrop: the soft green-grey with a faint pattern of dots. */
+  /*
+   * Template style (24 December 2026). `.backdrop-dark`: charcoal with faint contour lines and a
+   * warm orange glow, for the header's heroes, dark panels and the footer. Put it on a box with
+   * `relative isolate overflow-hidden`; `.glow-left` moves the glow to the other side.
+   */
+  .backdrop-dark {
+    background-color: var(--brand-deep);
+    background-image:
+      radial-gradient(ellipse 55% 75% at 88% 70%, rgba(251, 169, 30, 0.38), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 8% 0%, rgba(99, 102, 241, 0.14), transparent 70%),
+      url("/images/decor/contour.svg");
+    background-size: auto, auto, cover;
+    background-position: center;
+  }
+
+  .backdrop-dark.glow-left {
+    background-image:
+      radial-gradient(ellipse 55% 75% at 10% 80%, rgba(251, 169, 30, 0.3), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 95% 0%, rgba(99, 102, 241, 0.14), transparent 70%),
+      url("/images/decor/contour.svg");
+  }
+
+  /* The navy band of figures and steps, with a faint diagonal weave like the template's. */
+  .backdrop-navy {
+    background-color: var(--navy);
+    background-image:
+      radial-gradient(ellipse 50% 60% at 100% 100%, rgba(251, 169, 30, 0.16), transparent 70%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px);
+  }
+
+  /* The soft grey sections, with the template's faint diagonal light streaks. */
+  .backdrop-streaks {
+    background-color: var(--tint);
+    background-image:
+      linear-gradient(115deg, transparent 0 38%, rgba(255, 255, 255, 0.9) 38% 44%, transparent 44% 100%),
+      linear-gradient(115deg, transparent 0 58%, rgba(255, 255, 255, 0.7) 58% 61%, transparent 61% 100%);
+  }
+
+  /* Giant outlined letters behind a hero (decoration only). */
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.12);
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    user-select: none;
+  }
+
+  /* A slowly turning round badge (the "ATRE · AI TRAINING RESOLUTION EXPERT" seal). */
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .spin-slow {
+    animation: spin-slow 22s linear infinite;
+  }
+
+  /* A gentle float for the hero's small cards. */
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .float {
+    animation: float 6s ease-in-out infinite;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spin-slow,
+    .float {
+      animation: none;
+    }
+  }
+
+  /* The chat's backdrop: the soft warm grey with a faint pattern of dots. */
   .chat-backdrop {
     background-color: var(--chat);
-    background-image: radial-gradient(rgba(11, 122, 90, 0.07) 1.2px, transparent 1.4px);
+    background-image: radial-gradient(rgba(180, 83, 9, 0.07) 1.2px, transparent 1.4px);
     background-size: 18px 18px;
   }
 }

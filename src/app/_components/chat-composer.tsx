@@ -322,7 +322,7 @@ export function ChatComposer({ inputId, label, labelVisible = false, placeholder
         <button
           type="submit"
           disabled={!canSend}
-          className="mb-[3px] inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_4px_12px_-4px_rgba(11,122,90,0.6)] transition-[background-color,transform,box-shadow,opacity] duration-200 hover:bg-brand-strong active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:bg-line-strong disabled:shadow-none motion-reduce:active:scale-100"
+          className="mb-[3px] inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-ink shadow-[0_4px_12px_-4px_rgba(251,169,30,0.7)] transition-[background-color,transform,box-shadow,opacity] duration-200 hover:bg-accent-strong active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:bg-line-strong disabled:shadow-none motion-reduce:active:scale-100"
         >
           {sending ? (
             <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />

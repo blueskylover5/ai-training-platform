@@ -97,7 +97,7 @@ export function CreateExpertLogin({ experts, passwordMinChars }: { experts: Expe
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-5 text-base font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-base font-bold text-ink hover:bg-accent-strong disabled:opacity-60"
         >
           {pending ? "Creating…" : "Create login"}
         </button>

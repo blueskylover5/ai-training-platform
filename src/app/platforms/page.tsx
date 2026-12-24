@@ -35,7 +35,8 @@ import { HeroVideo } from "../_components/hero-video";
 import { delay, liftCard } from "../_components/motion";
 import { NoDataYet, StaleNotice } from "../_components/notices";
 import { pageWidth } from "../_components/page-width";
-import { heroLede, heroTitle, lede, panelTitle, sectionTitle } from "../_components/typography";
+import { heroLede, heroTitle, lede, panelTitle, sectionTitle, thinWords } from "../_components/typography";
+import { Eyebrow } from "../_components/eyebrow";
 import { PayBySectorCard } from "../_components/pay-by-sector-card";
 import { RaceBoard } from "./race-board";
 import { ForwardOldContactLink, ScrollToHash } from "./scroll-to-hash";
@@ -84,22 +85,21 @@ export default function BestPlatformsPage() {
   );
 }
 
-/** The title over a background video (owner's request, 1 December 2026), then today's top picks on white. */
+/**
+ * The title over a background video (owner's request, 1 December 2026), in the template style
+ * (24 December 2026), then today's top picks on white.
+ */
 function Hero() {
   return (
     <>
       <section className="relative isolate overflow-hidden text-white">
         <HeroVideo video={heroVideos.platforms} />
         <div className={`${pageWidth} py-20 sm:py-28 lg:py-32`}>
-          <p className="enter inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white/85 ring-1 ring-white/20 backdrop-blur-sm">
-            <span aria-hidden="true" className="relative flex size-1.5">
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-70 motion-reduce:hidden" />
-              <span className="relative size-1.5 rounded-full bg-accent" />
-            </span>
+          <Eyebrow onDark className="enter">
             Updated {updateCadence()}
-          </p>
-          <h1 className={`${heroTitle} enter mt-5 max-w-4xl`} style={delay(1)}>
-            The best AI training platforms right now
+          </Eyebrow>
+          <h1 className={`${heroTitle} enter mt-6 max-w-4xl`} style={delay(1)}>
+            The best AI training platforms <span className={thinWords}>right now</span>
           </h1>
           <p className={`${heroLede} enter mt-6 max-w-3xl`} style={delay(2)}>
             We compare the AI training platforms {updateCadence()}: how much work each one has, how fast it is hiring

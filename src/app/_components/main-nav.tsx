@@ -20,7 +20,7 @@ export function MainNav() {
 
 /**
  * The links themselves: big rows in the phone menu, a line of links with a sliding underline on wider
- * screens (owner's request, 24 December 2026). With no path (`null`) nothing is marked: the layout
+ * screens (owner's request, 24 December 2026), white on the charcoal bar (template style, same day). With no path (`null`) nothing is marked: the layout
  * shows this while the address of a page that isn't built ahead (such as a chat) is still unknown.
  */
 export function NavLinks({ pathname }: { pathname: string | null }) {
@@ -33,17 +33,17 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
             key={link.href}
             href={link.href}
             aria-current={current ? "page" : undefined}
-            className={`group relative flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl font-medium tracking-tight hover:bg-tint hover:no-underline md:rounded-none md:px-0 md:py-1.5 md:font-sans md:text-[0.9375rem] md:tracking-normal md:hover:bg-transparent ${
-              current ? "bg-brand-wash text-ink md:bg-transparent" : "text-ink md:text-ink-2 md:hover:text-ink"
+            className={`group relative flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl font-bold tracking-tight hover:bg-white/5 hover:no-underline md:rounded-none md:px-0 md:py-1.5 md:text-[0.9375rem] md:font-semibold md:tracking-normal md:hover:bg-transparent ${
+              current ? "bg-white/10 text-white md:bg-transparent" : "text-white md:text-white/75 md:hover:text-white"
             }`}
           >
             {link.label}
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 text-ink-3 md:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 text-white/50 md:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7.5 4.5L13 10l-5.5 5.5" />
             </svg>
             <span
               aria-hidden="true"
-              className={`absolute inset-x-0 bottom-0 hidden h-0.5 origin-left rounded-full bg-brand transition-transform duration-300 ease-out md:block ${
+              className={`absolute inset-x-0 bottom-0 hidden h-0.5 origin-left rounded-full bg-accent transition-transform duration-300 ease-out md:block ${
                 current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
               }`}
             />
@@ -53,8 +53,8 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
       <Link
         href="/contact"
         aria-current={pathname === "/contact" ? "page" : undefined}
-        className={`${primaryButton} mt-4 h-12 px-6 text-base shadow-[0_8px_20px_-10px_rgba(11,122,90,0.7)] md:mt-0 md:h-9 md:px-4 md:text-sm ${
-          pathname === "/contact" ? "ring-2 ring-brand/30 ring-offset-2 ring-offset-page" : ""
+        className={`${primaryButton} mt-4 h-12 px-6 text-base shadow-[0_10px_24px_-12px_rgba(251,169,30,0.8)] md:mt-0 md:h-11 md:px-5 md:text-sm ${
+          pathname === "/contact" ? "ring-2 ring-accent/40 ring-offset-2 ring-offset-brand-deep" : ""
         }`}
       >
         Contact us

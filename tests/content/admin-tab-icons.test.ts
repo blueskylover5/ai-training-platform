@@ -7,7 +7,7 @@ const background = (path: string) => readFileSync(new URL(`../../src/app/${path}
 describe("admin tab icons (owner's request, 3 December 2026)", () => {
   it("gives the Visitor log, Chats and Accounts each their own colour, unlike the site's icon", () => {
     const colours = ["icon.svg", "admin/visits/icon.svg", "admin/chats/icon.svg", "admin/accounts/icon.svg"].map(background);
-    expect(colours).toEqual(["#0b7a5a", "#1d4ed8", "#c2410c", "#6d28d9"]);
+    expect(colours).toEqual(["#fba91e", "#1d4ed8", "#c2410c", "#6d28d9"]);
     expect(new Set(colours).size).toBe(4);
   });
 });

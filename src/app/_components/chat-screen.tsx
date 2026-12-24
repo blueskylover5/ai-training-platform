@@ -50,7 +50,7 @@ export function ChatScreen({ children }: { children: ReactNode }) {
     <section
       ref={ref}
       aria-labelledby="chat-title"
-      className="fixed inset-x-0 top-[var(--chat-top,0px)] z-50 flex h-[var(--chat-h,100dvh)] flex-col overflow-hidden bg-surface sm:static sm:z-auto sm:h-[min(calc(100dvh-8.5rem),54rem)] sm:min-h-[34rem] sm:animate-fade-up sm:rounded-[1.75rem] sm:border sm:border-line sm:shadow-[0_30px_80px_-30px_rgba(17,22,20,0.35)]"
+      className="fixed inset-x-0 top-[var(--chat-top,0px)] z-50 flex h-[var(--chat-h,100dvh)] flex-col overflow-hidden bg-surface sm:static sm:z-auto sm:h-[min(calc(100dvh-10rem),54rem)] sm:min-h-[34rem] sm:animate-fade-up sm:rounded-[1.75rem] sm:border sm:border-line sm:shadow-[0_30px_80px_-30px_rgba(17,22,20,0.35)]"
     >
       {children}
     </section>

@@ -6,12 +6,14 @@ import { siteConfig } from "@/config";
 import { heroVideos } from "@/content/landing";
 import { demoExperts, type DemoExpert } from "@/experts/demo";
 import { Ambient } from "../_components/ambient";
-import { buttonSize, ghostButton, lightButton, quietButton } from "../_components/buttons";
+import { ArrowCircle } from "../_components/arrow-circle";
+import { buttonSize, ghostButton, primaryButton, quietButton } from "../_components/buttons";
+import { Eyebrow } from "../_components/eyebrow";
 import { PlatformIcon } from "../_components/expert-avatar";
 import { HeroVideo } from "../_components/hero-video";
 import { delay, liftCard } from "../_components/motion";
 import { pageWidth } from "../_components/page-width";
-import { heroLede, heroTitle, sectionTitle } from "../_components/typography";
+import { heroLede, heroTitle, sectionTitle, thinWords } from "../_components/typography";
 
 export const metadata: Metadata = {
   title: `Chat with AI training experts · ${siteConfig.shortName}`,
@@ -55,14 +57,12 @@ function Hero({ platformCount }: { platformCount: number }) {
     <section className="relative isolate overflow-hidden text-white">
       <HeroVideo video={heroVideos.experts} />
       <div className={`${pageWidth} py-20 sm:py-24`}>
-        <p className="enter inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white/85 ring-1 ring-white/20 backdrop-blur-sm">
-          <span aria-hidden="true" className="relative flex size-1.5">
-            <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-70 motion-reduce:hidden" />
-            <span className="relative size-1.5 rounded-full bg-accent" />
-          </span>
+        <Eyebrow onDark className="enter">
           One-to-one chat · Free
-        </p>
-        <h1 className={`${heroTitle} enter mt-5 max-w-4xl`} style={delay(1)}>Chat with an expert on your AI training platform</h1>
+        </Eyebrow>
+        <h1 className={`${heroTitle} enter mt-6 max-w-4xl`} style={delay(1)}>
+          Chat with an expert <span className={thinWords}>on your AI training platform</span>
+        </h1>
         <p className={`${heroLede} enter mt-6 max-w-3xl`} style={delay(2)}>
           Every platform works differently. Each of these {platformCount} platforms has its own expert: find yours and
           message them directly about getting accepted, preparing for assessments, finding work or getting paid.
@@ -70,7 +70,7 @@ function Hero({ platformCount }: { platformCount: number }) {
         <ol className="mt-10 grid max-w-4xl grid-cols-1 border-t border-white/20 sm:grid-cols-3 sm:border-t-0">
           {["Find your platform", "Meet its expert", "Log in and start chatting"].map((step, i) => (
             <li key={step} style={delay(i + 3)} className="enter flex items-baseline gap-3 border-b border-white/20 py-3 sm:border-t sm:border-b-0 sm:pt-4 sm:pr-6">
-              <span className="font-display text-lg leading-none text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-lg leading-none font-extrabold text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               <span className="text-base font-medium text-white">{step}</span>
             </li>
           ))}
@@ -80,7 +80,7 @@ function Hero({ platformCount }: { platformCount: number }) {
             <HeroAccount />
           </Suspense>
         </div>
-        <p style={delay(7)} className="enter mt-10 max-w-3xl border-l-2 border-white/40 pl-4 text-base leading-7 text-white/80">
+        <p style={delay(7)} className="enter mt-10 max-w-3xl border-l-2 border-accent pl-4 text-base leading-7 text-white/80">
           <span className="font-semibold text-white">These are demo profiles.</span> The experts below are examples while
           our team of experts gets set up, so replies may be slow for now.
         </p>
@@ -95,9 +95,10 @@ async function HeroAccount() {
   const user = await currentUser();
   if (user) {
     return (
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Link href="/messages" className={`${lightButton} ${buttonSize.lg}`}>
-          Your messages&nbsp;→
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <Link href="/messages" className={`group ${primaryButton} ${buttonSize.arrow}`}>
+          Your messages
+          <ArrowCircle />
         </Link>
         <p className="text-base text-white/80">Logged in as {user.name}.</p>
       </div>
@@ -105,10 +106,11 @@ async function HeroAccount() {
   }
   return (
     <div className="mt-8 flex flex-wrap items-center gap-3">
-      <Link href="/signup" className={`${lightButton} ${buttonSize.lg}`}>
+      <Link href="/signup" className={`group ${primaryButton} ${buttonSize.arrow}`}>
         Create a free account
+        <ArrowCircle />
       </Link>
-      <Link href="/login" className={`${ghostButton} ${buttonSize.lg}`}>
+      <Link href="/login" className={`${ghostButton} h-14 px-7 text-base`}>
         Log in
       </Link>
     </div>
@@ -118,7 +120,7 @@ async function HeroAccount() {
 function ExpertCard({ expert }: { expert: DemoExpert }) {
   return (
     <li id={expert.slug} className="reveal flex scroll-mt-6">
-      <div className={`group flex w-full flex-col rounded-2xl border border-line bg-surface/90 p-5 backdrop-blur-sm ${liftCard}`}>
+      <div className={`group flex w-full flex-col rounded-[1.5rem] border border-line bg-surface/90 p-5 backdrop-blur-sm ${liftCard}`}>
       <div className="flex items-start gap-3">
         <PlatformIcon platform={expert.platform} tone={expert.tone} />
         <div className="min-w-0 flex-1">
@@ -152,7 +154,7 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
 /** The community rules, shortened (Appendix A, EXP-12). */
 function Rules() {
   return (
-    <aside aria-labelledby="rules-heading" className="reveal mt-12 rounded-3xl border border-line bg-tint p-6 sm:p-8">
+    <aside aria-labelledby="rules-heading" className="reveal mt-12 rounded-[2rem] bg-tint p-6 sm:p-8">
       <h2 id="rules-heading" className="text-lg font-semibold text-ink">
         How our experts help
       </h2>

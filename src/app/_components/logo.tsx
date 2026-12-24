@@ -1,8 +1,8 @@
 import { siteConfig } from "@/config";
 
 /**
- * The ATRE logo (fresh design, 1 December 2026): a green mark with a tick, for a problem resolved,
- * and the ATRE wordmark. When the owner's logo file arrives, swap the mark for an <Image> here and
+ * The ATRE logo: a mark with a tick, for a problem resolved, and the ATRE wordmark. Orange with a
+ * dark tick since the template style (24 December 2026); it was green from 1 December 2026. When the owner's logo file arrives, swap the mark for an <Image> here and
  * everywhere picks it up. `withName` adds "AI Training Resolution Expert" beside it on wider screens.
  */
 export function Logo({ withName = false, onDark = false }: { withName?: boolean; onDark?: boolean }) {
@@ -31,8 +31,8 @@ export function Logo({ withName = false, onDark = false }: { withName?: boolean;
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
-      <rect width="32" height="32" rx="8" className="fill-brand" />
-      <path d="M9.5 16.5l4.5 4.5 8.5-10" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="32" height="32" rx="9" className="fill-accent" />
+      <path d="M9.5 16.5l4.5 4.5 8.5-10" fill="none" className="stroke-ink" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
