@@ -142,8 +142,8 @@ function ExpertCard({ expert }: { expert: DemoExpert }) {
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
             <path d="M10 3.25c3.9 0 7 2.55 7 5.75s-3.1 5.75-7 5.75c-.75 0-1.5-.1-2.2-.27L4.25 15.9l1-2.8C4 12 3 10.6 3 9c0-3.2 3.1-5.75 7-5.75z" />
           </svg>
-          Chat with the expert
-          <span className="sr-only"> for {expert.platform.name}</span>
+          Chat
+          <span className="sr-only"> with the {expert.platform.name} expert</span>
         </Link>
       </div>
       </div>
