@@ -83,7 +83,7 @@ export function ChatFrame({
 
 export function ChatLoading() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface sm:static sm:h-[min(calc(100dvh-8.5rem),54rem)] sm:rounded-[1.75rem] sm:border sm:border-line">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface sm:static sm:h-[min(calc(100dvh-10rem),54rem)] sm:rounded-[1.75rem] sm:border sm:border-line">
       <p className="flex items-center gap-3 text-base text-ink-2">
         <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-brand/25 border-t-brand" />
         Opening the chat…

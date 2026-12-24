@@ -35,7 +35,7 @@ export function AccountPage({ mode, searchParams }: { mode: "signup" | "login"; 
     <main className="relative isolate flex-1 overflow-hidden bg-tint">
       <Ambient />
       <div className={`${pageWidth} flex justify-center py-12 sm:py-20`}>
-        <div className="w-full max-w-md animate-fade-up rounded-3xl border border-line bg-surface/90 p-6 shadow-[0_40px_90px_-50px_rgba(11,122,90,0.55)] backdrop-blur-md sm:p-10">
+        <div className="w-full max-w-md animate-fade-up rounded-3xl border border-line bg-surface/90 p-6 shadow-[0_40px_90px_-50px_rgba(180,83,9,0.45)] backdrop-blur-md sm:p-10">
           <h1 className={panelTitle}>{copy[mode].title}</h1>
           <p className="mt-3 text-base leading-7 text-ink-2">{copy[mode].intro}</p>
           <div className="mt-8">

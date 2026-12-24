@@ -48,7 +48,7 @@ export function LiveInbox({
             <p className="mt-2 text-base leading-7 text-ink-2">Find an expert who knows your platform and say hello.</p>
             <Link
               href="/experts"
-              className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-strong hover:no-underline"
+              className="mt-6 inline-flex h-12 items-center rounded-full bg-accent px-6 font-bold text-ink transition-colors hover:bg-accent-strong hover:no-underline"
             >
               Find an expert →
             </Link>
@@ -86,7 +86,7 @@ export function LiveInbox({
               <div className="mt-0.5 flex items-center justify-between gap-3">
                 <p className={`truncate text-sm leading-6 sm:text-[0.9375rem] ${row.unread ? "font-medium text-ink" : "text-ink-2"}`}>{row.preview}</p>
                 {row.unread && (
-                  <span className="shrink-0 animate-bubble-in rounded-full bg-brand px-2 text-xs leading-5 font-semibold text-white">
+                  <span className="shrink-0 animate-bubble-in rounded-full bg-accent px-2 text-xs leading-5 font-bold text-ink">
                     New<span className="sr-only"> messages</span>
                   </span>
                 )}

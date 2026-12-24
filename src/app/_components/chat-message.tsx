@@ -34,7 +34,7 @@ export function MessageContent({
         <p
           className={`max-w-full rounded-[1.25rem] px-3.5 py-2 text-[0.9375rem] leading-6 break-words whitespace-pre-wrap sm:px-4 sm:text-base ${tail} ${
             mine
-              ? "bg-gradient-to-br from-[#0d8a65] to-brand text-white shadow-[0_2px_6px_-2px_rgba(11,122,90,0.45)]"
+              ? "bg-gradient-to-br from-[#fdb94a] to-accent text-ink shadow-[0_2px_6px_-2px_rgba(180,83,9,0.35)]"
               : "bg-surface text-ink shadow-[0_1px_3px_rgba(17,22,20,0.08)] ring-1 ring-ink/5"
           }`}
         >
