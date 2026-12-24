@@ -249,15 +249,7 @@ function WhatWeDo() {
             Tell us where you&apos;re stuck. Someone who knows these projects works through it with you, step by step,
             until you have a complete solution.
           </p>
-          <div className="mt-8 flex items-center gap-4 rounded-full bg-surface py-3 pr-6 pl-3 shadow-[0_20px_50px_-24px_rgba(22,22,29,0.35)] ring-1 ring-line sm:max-w-md">
-            <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-wash text-brand">
-              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0012 3z" />
-              </svg>
-            </span>
-            <p className="text-lg leading-6 font-bold text-ink">Until you have a complete solution</p>
-          </div>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link href="/contact" className={`group ${primaryButton} ${buttonSize.arrow} w-full justify-between sm:w-auto`}>
               Tell us where you&apos;re stuck
               <ArrowCircle />
