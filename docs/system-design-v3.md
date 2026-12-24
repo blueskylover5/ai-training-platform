@@ -70,6 +70,7 @@ Everything is free. Data comes from AITraining.jobs open data (CC BY 4.0) and, f
   - **Home**: the hero has the platform names as pills, the video in a rounded frame with two small floating cards, and a large outlined "ATRE" at the side on wide screens. "Who we help" is three numbered cards; "What we do" has two photos and a slowly turning round seal; a navy band shows true figures only (the platforms we help with, how often the figures update, one-to-one, free) and the three steps of how it works; the challenges are cards with orange marks.
   - **Footer** (new, the owner's choice): on every page, a charcoal footer with the logo and a short description, the Telegram and Discord buttons, the pages, the ways to get help and the platform disclaimer.
   - The site's icon is now an orange square with a dark tick; the admin tab icons keep their own colours.
+- 24 December 2026, later: at the owner's request, the "Until you have a complete solution" box is gone from "What we do". The **"Who is this for?" cards** each have a photo, with the platform's logo and name on it and the card's number on its edge; the photo grows slightly when pointed at. The section's **background moves**: its white diagonal streaks drift slowly to and fro, two layers at different speeds, over drifting colour clouds. With "reduce motion" turned on, the streaks stay still and the clouds move more slowly. The photos are CC0; sources in [image credits](image-credits.md).
 
 ### What changed in v3.1 (12 November 2026)
 

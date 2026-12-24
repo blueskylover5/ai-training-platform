@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { trendsConfig } from "@/config";
-import { challenges, heroPlatformNames, heroVideos, platforms, type Challenge, type PlatformMark } from "@/content/landing";
+import { challenges, heroPlatformNames, heroVideos, platforms, whoForPhotos, type Challenge, type PlatformMark } from "@/content/landing";
 import { updateCadence } from "@/trends/present";
 import { ArrowCircle } from "./_components/arrow-circle";
 import { brandOutlineButton, buttonSize, primaryButton } from "./_components/buttons";
+import { Ambient } from "./_components/ambient";
 import { Eyebrow } from "./_components/eyebrow";
 import { HeroCta } from "./_components/hero-cta";
 import { HeroVideo } from "./_components/hero-video";
@@ -24,7 +25,7 @@ import { heroLede, heroTitle, lede, sectionTitle, sectionTitleOnDark, thinWords 
  * src/content/landing.ts.
  */
 
-/** Real situations people bring to us, in the owner's words; the list ends with "…" on purpose. */
+/** Real situations people bring to us, in the owner's words; the list ends with "…" on purpose. Their photos are `whoForPhotos`. */
 const whoFor = [
   <>
     You&apos;ve been invited to the &ldquo;Chiper&rdquo; project on AfterQuery, but your &ldquo;questions&rdquo; keep
@@ -175,6 +176,7 @@ function FloatingCard({ children, className, style }: { children: ReactNode; cla
 function WhoWeHelp() {
   return (
     <section aria-labelledby="who-title" className="backdrop-streaks py-20 sm:py-28">
+      <Ambient />
       <div className={pageWidth}>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-end lg:gap-12">
           <div>
@@ -188,34 +190,59 @@ function WhoWeHelp() {
           </p>
         </div>
         <ol role="list" className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {whoFor.map((item, i) => (
-            <li key={i} className="reveal flex">
-              <div className={`group relative flex w-full flex-col rounded-[1.75rem] bg-surface p-7 shadow-[0_20px_50px_-30px_rgba(22,22,29,0.3)] ${liftCard}`}>
-                <span
-                  aria-hidden="true"
-                  className="flex size-14 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-ink tabular-nums shadow-[0_10px_24px_-10px_rgba(251,169,30,0.9)]"
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="mt-6 flex-1 text-base leading-7 text-ink-2 sm:text-[1.0625rem]">{item}</p>
-                <Link
-                  href="/contact"
-                  className="mt-7 flex items-center gap-4 border-t border-line pt-5 text-sm font-bold tracking-[0.14em] text-ink uppercase hover:no-underline"
-                >
-                  <span className="flex-1">That&apos;s me</span>
-                  <span className="sr-only">: tell us where you&apos;re stuck</span>
+          {whoFor.map((item, i) => {
+            const photo = whoForPhotos[i];
+            const platform = platforms.find((p) => p.name === photo?.platform);
+            return (
+              <li key={i} className="reveal flex">
+                <div className={`group relative flex w-full flex-col rounded-[1.75rem] bg-surface p-3 shadow-[0_20px_50px_-30px_rgba(22,22,29,0.3)] ${liftCard}`}>
+                  {photo && (
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-tint">
+                      <Image
+                        src={photo.src}
+                        alt={photo.alt}
+                        fill
+                        sizes="(min-width: 1280px) 400px, (min-width: 768px) 31vw, 92vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        style={{ objectPosition: photo.position }}
+                      />
+                      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
+                      {platform && (
+                        <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-surface/95 py-1 pr-3.5 pl-1 text-sm font-bold text-ink shadow-[0_8px_20px_-10px_rgba(22,22,29,0.5)]">
+                          <PlatformLogo platform={platform} size={28} />
+                          {platform.name}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <span
                     aria-hidden="true"
-                    className="flex size-11 items-center justify-center rounded-xl bg-accent text-ink transition-transform duration-300 group-hover:rotate-90 motion-reduce:group-hover:rotate-0"
+                    className={`relative z-10 ml-4 flex size-14 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-ink tabular-nums shadow-[0_10px_24px_-10px_rgba(251,169,30,0.9)] ring-4 ring-surface ${photo ? "-mt-7" : ""}`}
                   >
-                    <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                      <path d="M10 4v12M4 10h12" />
-                    </svg>
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                </Link>
-              </div>
-            </li>
-          ))}
+                  <div className="flex flex-1 flex-col px-4 pb-4">
+                    <p className="mt-4 flex-1 text-base leading-7 text-ink-2 sm:text-[1.0625rem]">{item}</p>
+                    <Link
+                      href="/contact"
+                      className="mt-6 flex items-center gap-4 border-t border-line pt-5 text-sm font-bold tracking-[0.14em] text-ink uppercase hover:no-underline"
+                    >
+                      <span className="flex-1">That&apos;s me</span>
+                      <span className="sr-only">: tell us where you&apos;re stuck</span>
+                      <span
+                        aria-hidden="true"
+                        className="flex size-11 items-center justify-center rounded-xl bg-accent text-ink transition-transform duration-300 group-hover:rotate-90 motion-reduce:group-hover:rotate-0"
+                      >
+                        <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                          <path d="M10 4v12M4 10h12" />
+                        </svg>
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ol>
         <p className="mt-6 text-2xl leading-none text-ink-3" aria-label="and many more situations like these">
           …

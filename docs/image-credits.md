@@ -23,6 +23,16 @@ Photos of the challenges on the home page (19 November 2026; removed in the fres
 | `public/images/challenges/quality.jpg` | A stressed woman with both hands on her head | Kristin Hardwick | [StockSnap](https://stocksnap.io/photo/woman-working-EIEHYTPCFT) | CC0 1.0 (public domain dedication) |
 | `public/images/challenges/field.jpg` | A man at a laptop, hand over his mouth, thinking | Matt Moloney | [StockSnap](https://stocksnap.io/photo/man-thinking-HX73V27KEX) | CC0 1.0 (public domain dedication) |
 
+## "Who is this for?" photos
+
+One photo per situation on the home page's "Who is this for?" cards (owner's request, 24 December 2026). All are CC0: free to use on this site, including commercially, with no attribution required. Found through [Openverse](https://openverse.org) and saved 880 pixels wide.
+
+| File | Shows | Creator | Source | Licence |
+|---|---|---|---|---|
+| `public/images/who/questions.jpg` | A man writing in a notebook beside his laptop | Burst | [StockSnap](https://stocksnap.io/photo/man-working-UN5XQREKKP) | CC0 1.0 (public domain dedication) |
+| `public/images/who/assessment.jpg` | A young man concentrating as he writes answers to a test | Dennis S. Hurd | [Flickr](https://www.flickr.com/photos/43296902@N00/158898445) | CC0 1.0 (public domain dedication) |
+| `public/images/who/complex-problems.jpg` | A man working out a problem on a whiteboard | Startup Stock Photos | [StockSnap](https://stocksnap.io/photo/whiteboard-planning-NQQ2PJW1JM) | CC0 1.0 (public domain dedication) |
+
 The hero photo slideshow of 19 November 2026 (three StockSnap CC0 photos) was replaced by the videos above and its files were removed.
 
 ## Marks and logos
