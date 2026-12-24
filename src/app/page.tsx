@@ -192,7 +192,6 @@ function WhoWeHelp() {
         <ol role="list" className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {whoFor.map((item, i) => {
             const photo = whoForPhotos[i];
-            const platform = platforms.find((p) => p.name === photo?.platform);
             return (
               <li key={i} className="reveal flex">
                 <div className={`group relative flex w-full flex-col rounded-[1.75rem] bg-surface p-3 shadow-[0_20px_50px_-30px_rgba(22,22,29,0.3)] ${liftCard}`}>
@@ -207,12 +206,6 @@ function WhoWeHelp() {
                         style={{ objectPosition: photo.position }}
                       />
                       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
-                      {platform && (
-                        <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-surface/95 py-1 pr-3.5 pl-1 text-sm font-bold text-ink shadow-[0_8px_20px_-10px_rgba(22,22,29,0.5)]">
-                          <PlatformLogo platform={platform} size={28} />
-                          {platform.name}
-                        </span>
-                      )}
                     </div>
                   )}
                   <span
@@ -221,23 +214,8 @@ function WhoWeHelp() {
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <div className="flex flex-1 flex-col px-4 pb-4">
-                    <p className="mt-4 flex-1 text-base leading-7 text-ink-2 sm:text-[1.0625rem]">{item}</p>
-                    <Link
-                      href="/contact"
-                      className="mt-6 flex items-center gap-4 border-t border-line pt-5 text-sm font-bold tracking-[0.14em] text-ink uppercase hover:no-underline"
-                    >
-                      <span className="flex-1">That&apos;s me</span>
-                      <span className="sr-only">: tell us where you&apos;re stuck</span>
-                      <span
-                        aria-hidden="true"
-                        className="flex size-11 items-center justify-center rounded-xl bg-accent text-ink transition-transform duration-300 group-hover:rotate-90 motion-reduce:group-hover:rotate-0"
-                      >
-                        <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                          <path d="M10 4v12M4 10h12" />
-                        </svg>
-                      </span>
-                    </Link>
+                  <div className="flex flex-1 flex-col px-4 pb-5">
+                    <p className="mt-4 text-base leading-7 text-ink-2 sm:text-[1.0625rem]">{item}</p>
                   </div>
                 </div>
               </li>
