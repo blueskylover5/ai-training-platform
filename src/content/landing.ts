@@ -86,8 +86,6 @@ export const challenges: Challenge[] = [
 ];
 
 export interface WhoForPhoto {
-  /** The platform the situation is on, as named in `platforms` (so it has its logo). */
-  platform: string;
   /** For example "/images/who/questions.jpg". */
   src: string;
   alt: string;
@@ -100,9 +98,9 @@ export interface WhoForPhoto {
  * (owner's request, 24 December 2026: the cards looked too plain). CC0; sources in docs/image-credits.md.
  */
 export const whoForPhotos: WhoForPhoto[] = [
-  { platform: "AfterQuery", src: "/images/who/questions.jpg", alt: "A man writing in a notebook beside his laptop.", position: "70% center" },
-  { platform: "Handshake", src: "/images/who/assessment.jpg", alt: "A young man concentrating hard as he writes his answers to a test.", position: "center 15%" },
-  { platform: "Alignedhq", src: "/images/who/complex-problems.jpg", alt: "A man working out a problem on a whiteboard.", position: "75% center" },
+  { src: "/images/who/questions.jpg", alt: "A man writing in a notebook beside his laptop.", position: "70% center" },
+  { src: "/images/who/assessment.jpg", alt: "A young man concentrating hard as he writes his answers to a test.", position: "center 15%" },
+  { src: "/images/who/complex-problems.jpg", alt: "A man working out a problem on a whiteboard.", position: "75% center" },
 ];
 
 export interface PlatformMark {

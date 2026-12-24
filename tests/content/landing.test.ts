@@ -22,14 +22,12 @@ describe("home page content (19 November 2026)", () => {
     expect(new Set(challenges.map((c) => c.key)).size).toBe(challenges.length);
   });
 
-  it("gives each \"Who is this for?\" situation its own photo and a platform with a logo (24 December 2026)", () => {
+  it("gives each \"Who is this for?\" situation its own photo (24 December 2026)", () => {
     expect(whoForPhotos).toHaveLength(3);
     for (const photo of whoForPhotos) {
       expect(photo.alt.trim().length).toBeGreaterThan(10);
       expectImage(photo.src);
-      expect(platforms.find((p) => p.name === photo.platform)?.logo, `${photo.platform} has no logo`).toBeTruthy();
     }
-    expect(whoForPhotos.map((p) => p.platform)).toEqual(["AfterQuery", "Handshake", "Alignedhq"]);
     expect(new Set([...whoForPhotos, ...challenges].map((p) => p.src)).size).toBe(whoForPhotos.length + challenges.length);
   });
 
