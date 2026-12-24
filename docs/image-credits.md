@@ -33,6 +33,17 @@ One photo per situation on the home page's "Who is this for?" cards (owner's req
 | `public/images/who/assessment.jpg` | A young man concentrating as he writes answers to a test | Dennis S. Hurd | [Flickr](https://www.flickr.com/photos/43296902@N00/158898445) | CC0 1.0 (public domain dedication) |
 | `public/images/who/complex-problems.jpg` | A man working out a problem on a whiteboard | Startup Stock Photos | [StockSnap](https://stocksnap.io/photo/whiteboard-planning-NQQ2PJW1JM) | CC0 1.0 (public domain dedication) |
 
+## "What we do" collage
+
+The five-photo collage beside "What we do" on the home page (owner's request, 24 December 2026). Four are CC0 photos found through [Openverse](https://openverse.org) and saved 880 pixels wide: free to use on this site, including commercially, with no attribution required. The fifth is the still of the Experts hero video (see Hero videos above).
+
+| File | Shows | Creator | Source | Licence |
+|---|---|---|---|---|
+| `public/images/what/together.jpg` | People working together on papers around a table | Brodie Vissers | [StockSnap](https://stocksnap.io/photo/people-girls-Y2AHVPYB51) | CC0 1.0 (public domain dedication) |
+| `public/images/what/laptop-notes.jpg` | A woman at her laptop on a round table, pen in hand | Tran Mau Tri Tam | [StockSnap](https://stocksnap.io/photo/laptop-apple-DT4AR42MPF) | CC0 1.0 (public domain dedication) |
+| `public/images/what/writing.jpg` | Hands writing on a pad beside a laptop | Direct Media | [StockSnap](https://stocksnap.io/photo/business-working-RRJH1KMRMW) | CC0 1.0 (public domain dedication) |
+| `public/images/what/team.jpg` | A small team talking around a table with laptops and notebooks | Startup Stock Photos | [StockSnap](https://stocksnap.io/photo/team-meeting-VQXYE2ZEHC) | CC0 1.0 (public domain dedication) |
+
 The hero photo slideshow of 19 November 2026 (three StockSnap CC0 photos) was replaced by the videos above and its files were removed.
 
 ## Marks and logos

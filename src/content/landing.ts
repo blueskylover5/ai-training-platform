@@ -103,6 +103,26 @@ export const whoForPhotos: WhoForPhoto[] = [
   { src: "/images/who/complex-problems.jpg", alt: "A man working out a problem on a whiteboard.", position: "75% center" },
 ];
 
+export interface CollagePhoto {
+  /** For example "/images/what/team.jpg". */
+  src: string;
+  /** Which part of the photo to keep when the tile crops it (CSS object-position); centre by default. */
+  position?: string;
+}
+
+/**
+ * "What we do": the photo collage beside it, in tile order (tall left, two wide on the right, small
+ * and wide along the bottom). Owner's request, 24 December 2026: "about 5 images in an attractive
+ * way". Decoration only, so no descriptions. CC0 or Mixkit; sources in docs/image-credits.md.
+ */
+export const whatWeDoPhotos: CollagePhoto[] = [
+  { src: "/images/what/together.jpg", position: "32% center" },
+  { src: heroVideos.experts.poster, position: "62% 30%" },
+  { src: "/images/what/laptop-notes.jpg", position: "center 40%" },
+  { src: "/images/what/writing.jpg", position: "68% center" },
+  { src: "/images/what/team.jpg", position: "center 45%" },
+];
+
 export interface PlatformMark {
   name: string;
   /**

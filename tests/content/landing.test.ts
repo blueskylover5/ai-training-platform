@@ -1,7 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { heroVideoConfig } from "../../src/config";
-import { challenges, heroPlatformNames, heroVideos, platformLogo, platforms, whoForPhotos } from "../../src/content/landing";
+import { challenges, heroPlatformNames, heroVideos, platformLogo, platforms, whatWeDoPhotos, whoForPhotos } from "../../src/content/landing";
 
 /** An image path must be under /images (or /videos, for a video's still) and the file must be in /public, so a typo never ships a broken picture. */
 function expectImage(src: string | null) {
@@ -29,6 +29,12 @@ describe("home page content (19 November 2026)", () => {
       expectImage(photo.src);
     }
     expect(new Set([...whoForPhotos, ...challenges].map((p) => p.src)).size).toBe(whoForPhotos.length + challenges.length);
+  });
+
+  it("fills the \"What we do\" collage with five different photos, all in /public (24 December 2026)", () => {
+    expect(whatWeDoPhotos).toHaveLength(5);
+    for (const photo of whatWeDoPhotos) expectImage(photo.src);
+    expect(new Set(whatWeDoPhotos.map((p) => p.src)).size).toBe(5);
   });
 
   it("has a background video for each hero, with a phone copy and a still, all in /public", () => {

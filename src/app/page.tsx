@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { trendsConfig } from "@/config";
-import { challenges, heroPlatformNames, heroVideos, platforms, whoForPhotos, type Challenge, type PlatformMark } from "@/content/landing";
+import { challenges, heroPlatformNames, heroVideos, platforms, whatWeDoPhotos, whoForPhotos, type Challenge, type PlatformMark } from "@/content/landing";
 import { updateCadence } from "@/trends/present";
 import { ArrowCircle } from "./_components/arrow-circle";
 import { brandOutlineButton, buttonSize, primaryButton } from "./_components/buttons";
@@ -230,19 +230,32 @@ function WhoWeHelp() {
   );
 }
 
+/** Where each collage photo sits on the 6 × 6 grid: tall left, two wide on the right, small and wide along the bottom. */
+const collageTiles = ["col-span-3 row-span-4", "col-span-3 row-span-2", "col-span-3 row-span-2", "col-span-2 row-span-2", "col-span-4 row-span-2"];
+
 /** "What we do" beside a photo collage with the turning ATRE seal (template's "About" section). */
 function WhatWeDo() {
   return (
     <section aria-labelledby="what-title" className="py-20 sm:py-28">
       <div className={`${pageWidth} grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-16`}>
-        <div aria-hidden="true" className="reveal relative mx-auto grid w-full max-w-lg grid-cols-2 gap-4 lg:max-w-none">
-          <div className="relative mt-12 aspect-[3/4] overflow-hidden rounded-[1.75rem]">
-            <Image src={heroVideos.experts.poster} alt="" fill sizes="(min-width: 1024px) 25vw, 45vw" className="object-cover object-[62%_center]" />
+        <div aria-hidden="true" className="reveal relative mx-auto w-full max-w-lg lg:max-w-none">
+          <div className="absolute -top-5 -left-5 -z-10 size-28 bg-[radial-gradient(var(--accent)_1.6px,transparent_1.8px)] bg-[length:14px_14px] opacity-60" />
+          <div className="absolute -right-4 -bottom-4 -z-10 size-40 rounded-[2rem] bg-accent-wash" />
+          <div className="grid aspect-square grid-cols-6 grid-rows-6 gap-3 sm:gap-4">
+            {whatWeDoPhotos.map((photo, i) => (
+              <div key={photo.src} className={`group relative overflow-hidden rounded-[1.5rem] bg-tint ${collageTiles[i] ?? "hidden"}`}>
+                <Image
+                  src={photo.src}
+                  alt=""
+                  fill
+                  sizes={i === 0 ? "(min-width: 1024px) 26vw, 50vw" : "(min-width: 1024px) 22vw, 50vw"}
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  style={{ objectPosition: photo.position }}
+                />
+              </div>
+            ))}
           </div>
-          <div className="relative aspect-[3/4] overflow-hidden rounded-[1.75rem]">
-            <Image src={heroVideos.home.poster} alt="" fill sizes="(min-width: 1024px) 25vw, 45vw" className="object-cover object-[70%_center]" />
-          </div>
-          <Seal />
+          <Seal className="top-2/3 left-1/2" />
         </div>
 
         <div>
@@ -270,19 +283,25 @@ function WhatWeDo() {
 }
 
 /** The template's round badge: "ATRE · AI TRAINING RESOLUTION EXPERT ·" turning slowly around the mark. */
-function Seal() {
+function Seal({ className = "" }: { className?: string }) {
+  // The words are stretched to exactly once round the ring (textLength = 2πr), so they close the circle.
+  const radius = 60;
   return (
-    <div className="absolute top-1/2 left-1/2 flex size-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent shadow-[0_20px_40px_-16px_rgba(180,83,9,0.7)] ring-8 ring-white sm:size-40">
+    <div
+      className={`absolute flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent shadow-[0_20px_40px_-16px_rgba(180,83,9,0.7)] ring-[6px] ring-white sm:size-40 sm:ring-8 ${className}`}
+    >
       <svg viewBox="0 0 160 160" className="spin-slow absolute inset-0 size-full text-ink">
         <defs>
-          <path id="seal-ring" d="M80 80m-60 0a60 60 0 1 1 120 0a60 60 0 1 1-120 0" />
+          <path id="seal-ring" d={`M80 80m-${radius} 0a${radius} ${radius} 0 1 1 ${radius * 2} 0a${radius} ${radius} 0 1 1-${radius * 2} 0`} />
         </defs>
-        <text className="fill-current text-[10.5px] font-bold tracking-[0.2em] uppercase">
-          <textPath href="#seal-ring">ATRE · AI Training Resolution Expert ·</textPath>
+        <text className="fill-current text-[10.5px] font-bold uppercase" textLength={2 * Math.PI * radius} lengthAdjust="spacing">
+          <textPath href="#seal-ring" textLength={2 * Math.PI * radius} lengthAdjust="spacing">
+            ATRE · AI Training Resolution Expert ·{" "}
+          </textPath>
         </text>
       </svg>
-      <span className="flex size-14 items-center justify-center rounded-full bg-ink">
-        <LogoMark className="size-8" />
+      <span className="flex size-11 items-center justify-center rounded-full bg-ink sm:size-14">
+        <LogoMark className="size-6 sm:size-8" />
       </span>
     </div>
   );
