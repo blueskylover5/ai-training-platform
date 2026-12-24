@@ -308,10 +308,10 @@ function FactsAndSteps() {
     <section aria-labelledby="steps-title" className="px-3 sm:px-4">
       <div className="backdrop-navy relative isolate overflow-hidden rounded-[2rem] text-white sm:rounded-[2.5rem]">
         <div className={`${pageWidth} py-16 sm:py-20`}>
-          <dl className="grid grid-cols-2 gap-y-10 border-b border-white/10 pb-14 text-center lg:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-y-10 border-b border-white/10 pb-14 text-center md:grid-cols-2 xl:flex xl:justify-between xl:gap-x-8">
             {facts.map((fact) => (
-              <div key={fact.label} className="reveal flex flex-col-reverse gap-2 px-2">
-                <dt className="text-sm font-semibold tracking-[0.08em] text-white/70 uppercase">{fact.label}</dt>
+              <div key={fact.label} className="reveal flex flex-col-reverse justify-end gap-2">
+                <dt className="text-sm font-semibold tracking-[0.08em] whitespace-nowrap text-white/70 uppercase xl:text-[0.8125rem] xl:tracking-[0.06em]">{fact.label}</dt>
                 <dd className="text-5xl font-extrabold tracking-[-0.03em] sm:text-6xl">{fact.value}</dd>
               </div>
             ))}
