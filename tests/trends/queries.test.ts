@@ -166,6 +166,21 @@ describe("getPlatformRace (TRD-11)", () => {
     expect(race?.stats).toBeNull();
   });
 
+  it("keeps counts from the day before the roles file, but hides older ones (TRD-12)", async () => {
+    await collect(readFixture(ROLES_FIXTURE), readFixture(PAY_FIXTURE));
+    await collectStats();
+
+    await collect(fileFor(ROLES_FIXTURE, "2026-11-10"), fileFor(PAY_FIXTURE, "2026-11-10"));
+    expect((await getPlatformRace(handle.db))?.stats).toMatchObject({ dataDate: "2026-11-09" });
+
+    // As when roles.json is uploaded by hand while the job search can't be read.
+    await collect(fileFor(ROLES_FIXTURE, "2026-11-12"), fileFor(PAY_FIXTURE, "2026-11-12"));
+    const race = await getPlatformRace(handle.db);
+    expect(race?.roles.dataDate).toBe("2026-11-12");
+    expect(race?.stats).toBeNull();
+    expect(race?.platforms.every((p) => p.stats === null)).toBe(true);
+  });
+
   it("is the same race the Best platforms page reads with its other figures, in one go", async () => {
     await collect(readFixture(ROLES_FIXTURE), readFixture(PAY_FIXTURE));
     await collectStats();

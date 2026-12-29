@@ -53,6 +53,14 @@ export const trendsConfig = {
     path: "/api/trends/collect",
     secretMinChars: 16,
   },
+  /**
+   * TRD-12: the owner can upload roles.json and pay.json, saved from a browser, on /admin/figures,
+   * while the automatic download is refused. Both files together stay under the 1 MB that a
+   * Server Action accepts by default; the real files are about 12 KB each.
+   */
+  upload: {
+    maxBytesPerFile: 256 * 1024,
+  },
   /** TRD-09: show an out-of-date notice when the newest snapshot is older than this: one missed run plus some slack. */
   staleAfterHours: 8,
   /**

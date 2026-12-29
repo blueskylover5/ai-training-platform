@@ -1,4 +1,5 @@
 import { and, asc, desc, eq } from "drizzle-orm";
+import { trendsConfig } from "../config";
 import type { Db } from "../db/client";
 import {
   trendPay,
@@ -9,6 +10,7 @@ import {
   trendWeekly,
   trendWorkTypes,
 } from "../db/schema";
+import { daysBetween } from "./platform-stats";
 
 export interface TotalsFigures {
   dataDate: string;
@@ -151,7 +153,11 @@ async function raceFor(
   roles: { id: number; dataDate: string; fetchedAt: Date },
   platforms: PlatformCount[],
 ): Promise<PlatformRaceData> {
-  const [latestStats] = await latestPublished(db, "platform_stats", 1);
+  const [newestStats] = await latestPublished(db, "platform_stats", 1);
+  // TRD-12: counts more than a day older than the roles file aren't shown beside its figures, as when
+  // the roles file was uploaded by hand while the job search could not be read.
+  const latestStats =
+    newestStats && daysBetween(newestStats.dataDate, roles.dataDate) <= trendsConfig.platformStats.maxLagDays ? newestStats : undefined;
   const statsRows = latestStats
     ? await db
         .select({
