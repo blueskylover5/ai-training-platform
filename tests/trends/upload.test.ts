@@ -4,7 +4,7 @@ import { trendsConfig } from "../../src/config";
 import type { DbHandle } from "../../src/db/client";
 import { trendSnapshots, trendTotals } from "../../src/db/schema";
 import { MemoryRawStore } from "../../src/trends/raw-store";
-import { importUploadedFiles, newestFiles, uploadFiguresAsAdmin, type UploadAsAdminDeps } from "../../src/trends/upload";
+import { importUploadedFiles, newestFiles, unwrapSavedPage, uploadFiguresAsAdmin, type UploadAsAdminDeps } from "../../src/trends/upload";
 import type { AdminSettings } from "../../src/visits/admin-auth";
 import { createTestDb, PAY_FIXTURE, readFixture, resetTrendTables, ROLES_FIXTURE } from "../helpers";
 
@@ -20,6 +20,13 @@ function deps(authorization: string | null = signedIn): UploadAsAdminDeps {
 }
 
 const file = (text: string) => new File([text], "upload.json", { type: "application/json" });
+
+/** The data file as a browser saves the page that shows it: in a <pre> box, with HTML escapes. */
+const savedPage = (text: string) =>
+  `<html><head><meta name="color-scheme" content="light dark"></head><body><pre style="word-wrap: break-word; white-space: pre-wrap;">${text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/"/g, "&quot;")}</pre><div class="json-formatter-container"></div></body></html>`;
 
 beforeAll(async () => {
   handle = await createTestDb();
@@ -112,5 +119,35 @@ describe("uploadFiguresAsAdmin (TRD-12)", () => {
     ]);
     expect(alerts).toHaveLength(2);
     expect(await newestFiles(handle.db)).toEqual([]);
+  });
+
+  it("takes the data out of a page the browser saved as .html", async () => {
+    const result = await uploadFiguresAsAdmin(deps(), {
+      roles: new File([savedPage(readFixture(ROLES_FIXTURE))], "roles.json.html", { type: "text/html" }),
+      pay: new File([savedPage(readFixture(PAY_FIXTURE))], "pay.html", { type: "text/html" }),
+    });
+
+    expect(result).toMatchObject({ ok: true, changed: true });
+  });
+
+  it("says plainly when a file is a web page without the data", async () => {
+    const result = await uploadFiguresAsAdmin(deps(), {
+      roles: file("<!DOCTYPE html><html><body><h1>Forbidden</h1></body></html>"),
+      pay: file(readFixture(PAY_FIXTURE)),
+    });
+
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining("roles.json doesn't hold the data") });
+    expect(await newestFiles(handle.db)).toEqual([]);
+  });
+});
+
+describe("unwrapSavedPage (TRD-12)", () => {
+  it("leaves a file saved as it was served exactly as it is, so it matches a download", () => {
+    const raw = readFixture(ROLES_FIXTURE);
+    expect(unwrapSavedPage(raw)).toBe(raw);
+  });
+
+  it("decodes the page's escapes", () => {
+    expect(unwrapSavedPage('<pre>{"a":"&lt;b&gt; &amp; &#39;c&#x27; &quot;d&quot;"}</pre>')).toBe(`{"a":"<b> & 'c' \"d\""}`);
   });
 });

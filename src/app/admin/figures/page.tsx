@@ -34,15 +34,16 @@ export default function FiguresPage() {
         </p>
         <ol className="mt-4 flex max-w-3xl list-decimal flex-col gap-2 pl-6 text-base leading-7 text-ink-2">
           <li>
-            Open{" "}
+            Save{" "}
             <a href={roles} target="_blank" rel="noopener noreferrer">
               roles.json
             </a>{" "}
             and{" "}
             <a href={pay} target="_blank" rel="noopener noreferrer">
               pay.json
-            </a>{" "}
-            and save each one (Ctrl+S, or right-click and &ldquo;Save as&rdquo;).
+            </a>
+            : right-click each link and choose &ldquo;Save link as&rdquo;. A page saved as .html works too: the site takes
+            the data out of it.
           </li>
           <li>Choose both files below and press Upload.</li>
         </ol>
