@@ -48,13 +48,13 @@ export function UploadForm() {
           <label htmlFor="upload-roles" className="mb-1.5 block text-sm font-medium text-ink">
             roles.json
           </label>
-          <input id="upload-roles" name="roles" type="file" accept=".json,application/json" required className={field} />
+          <input id="upload-roles" name="roles" type="file" accept=".json,.html,.htm,.txt,application/json,text/html,text/plain" required className={field} />
         </div>
         <div>
           <label htmlFor="upload-pay" className="mb-1.5 block text-sm font-medium text-ink">
             pay.json
           </label>
-          <input id="upload-pay" name="pay" type="file" accept=".json,application/json" required className={field} />
+          <input id="upload-pay" name="pay" type="file" accept=".json,.html,.htm,.txt,application/json,text/html,text/plain" required className={field} />
         </div>
         <button
           type="submit"

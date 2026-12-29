@@ -93,7 +93,14 @@ export async function uploadFiguresAsAdmin(
     if (entry.size > maxBytes) {
       return { ok: false, error: `${fileNames[kind]} is larger than ${Math.round(maxBytes / 1024)} KB, so it can't be the right file.` };
     }
-    texts[kind] = await entry.text();
+    const text = unwrapSavedPage(await entry.text());
+    if (!isJson(text)) {
+      return {
+        ok: false,
+        error: `${fileNames[kind]} doesn't hold the data. Open the link: if you see text that starts with {, right-click the link on this page, choose "Save link as", and upload that file.`,
+      };
+    }
+    texts[kind] = text;
   }
 
   const outcomes = await importUploadedFiles(deps, texts as UploadedFiles);
@@ -103,6 +110,39 @@ export async function uploadFiguresAsAdmin(
     return { ok: false, error: "Not everything was accepted.", lines };
   }
   return { ok: true, lines, changed };
+}
+
+const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+/**
+ * A browser asked to save a data file may save the page that shows it instead (a .html file with
+ * the data in a <pre> box). Returns the data text inside such a page; any other text comes back as
+ * it is, so a file saved as it was served matches a download exactly (TRD-01 keeps one copy).
+ */
+export function unwrapSavedPage(text: string): string {
+  const start = text.replace(/^\uFEFF/, "").trimStart();
+  if (!start.startsWith("<")) return text;
+  const pre = /<pre\b[^>]*>([\s\S]*?)<\/pre>/i.exec(start);
+  const body = pre ? pre[1] : start.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
+  return body
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (match, code: string) => {
+      if (code[0] === "#") {
+        const n = code[1] === "x" || code[1] === "X" ? Number.parseInt(code.slice(2), 16) : Number.parseInt(code.slice(1), 10);
+        return Number.isFinite(n) ? String.fromCodePoint(n) : match;
+      }
+      return entities[code.toLowerCase()] ?? match;
+    })
+    .trim();
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export interface NewestFile {
