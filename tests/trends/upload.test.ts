@@ -92,10 +92,16 @@ describe("uploadFiguresAsAdmin (TRD-12)", () => {
     expect(await newestFiles(handle.db)).toEqual([]);
   });
 
+  it("takes the data as pasted text, as the form sends it", async () => {
+    const result = await uploadFiguresAsAdmin(deps(), { roles: readFixture(ROLES_FIXTURE), pay: readFixture(PAY_FIXTURE) });
+
+    expect(result).toMatchObject({ ok: true, changed: true });
+  });
+
   it("asks for both files", async () => {
     expect(await uploadFiguresAsAdmin(deps(), { roles: file(readFixture(ROLES_FIXTURE)), pay: null })).toEqual({
       ok: false,
-      error: "Choose the pay.json file you saved.",
+      error: "Choose the pay.json file you saved, or paste its text.",
     });
     expect(await uploadFiguresAsAdmin(deps(), { roles: "roles.json", pay: file(readFixture(PAY_FIXTURE)) })).toMatchObject({ ok: false });
   });
@@ -107,6 +113,7 @@ describe("uploadFiguresAsAdmin (TRD-12)", () => {
     );
 
     expect(result).toMatchObject({ ok: false, error: expect.stringContaining("roles.json is larger than") });
+    expect(trendsConfig.upload.maxBytesPerFile).toBeGreaterThan(1024 * 1024);
   });
 
   it("rejects files chosen in the wrong boxes, through the usual schema check", async () => {
@@ -145,6 +152,11 @@ describe("unwrapSavedPage (TRD-12)", () => {
   it("leaves a file saved as it was served exactly as it is, so it matches a download", () => {
     const raw = readFixture(ROLES_FIXTURE);
     expect(unwrapSavedPage(raw)).toBe(raw);
+  });
+
+  it("takes the box that holds data when a browser added its own boxes", () => {
+    const page = `<html><body><pre class="line-numbers">1\n2</pre><pre>{"a":1}</pre></body></html>`;
+    expect(unwrapSavedPage(page)).toBe('{"a":1}');
   });
 
   it("decodes the page's escapes", () => {
