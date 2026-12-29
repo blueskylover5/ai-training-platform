@@ -114,7 +114,8 @@ export function buildRaces(data: PlatformRaceData, options: RaceOptions): RaceVi
   };
 
   const counted = platforms.filter((p) => p.stats !== null);
-  const notYet = "Starts after the next update.";
+  // Before the first counts, or while they are too old to show beside the roles file (TRD-12).
+  const notYet = "Shown once up-to-date counts arrive.";
   if (!stats || counted.length === 0) {
     const pending = (key: RaceKey, label: string): RaceView => ({
       ...openRace,

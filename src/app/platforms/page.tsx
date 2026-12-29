@@ -359,7 +359,7 @@ function PlatformsSection({ race }: { race: PlatformRaceData }) {
         ) : (
           <p>
             The top {trendsConfig.race.size} of {formatCount(race.platforms.length)} platforms on open roles. Races on new
-            roles and high pay start after the next update.
+            roles and high pay show once up-to-date counts arrive.
           </p>
         )
       }
@@ -382,7 +382,7 @@ function PlatformsSection({ race }: { race: PlatformRaceData }) {
 function raceDescription({ platforms, stats }: PlatformRaceData) {
   const field = `${formatCount(platforms.length)} platforms`;
   if (!stats) {
-    return `${field} race on open roles. Races on new roles and big pay start after the next update.`;
+    return `${field} race on open roles. Races on new roles and big pay show once up-to-date counts arrive.`;
   }
   return `Three races between the same ${field}: open roles, roles first listed since ${formatShortDate(stats.newSince)}, and roles advertising $${formatCount(stats.bigPayMinHourlyUsd)} or more an hour. Places that change when you switch races are marked ▲ or ▼.`;
 }

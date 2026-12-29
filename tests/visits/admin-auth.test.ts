@@ -49,11 +49,14 @@ describe("admin pages: sign-in (VIS-03, ADR 0008)", () => {
     expect(matches("/administrator")).toBe(false);
   });
 
-  it("lets only the three admin tab icons load without the password", () => {
-    expect(["/admin/visits/icon.svg", "/admin/chats/icon.svg", "/admin/accounts/icon.svg"].every(isOpenAdminPath)).toBe(true);
+  it("lets only the four admin tab icons load without the password", () => {
+    expect(["/admin/visits/icon.svg", "/admin/chats/icon.svg", "/admin/accounts/icon.svg", "/admin/figures/icon.svg"].every(isOpenAdminPath)).toBe(
+      true,
+    );
     for (const guarded of [
       "/admin",
       "/admin/visits",
+      "/admin/figures",
       "/admin/icon.svg",
       "/admin/chats/5",
       "/admin/chats/5/icon.svg",

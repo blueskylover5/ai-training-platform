@@ -85,7 +85,8 @@ export function windowStart(endDate: string, days: number): string {
   return new Date(end - (days - 1) * DAY_MS).toISOString().slice(0, 10);
 }
 
-function daysBetween(fromDate: string, toDate: string): number {
+/** Whole days from one ISO date to another: ("2026-12-18", "2026-12-29") → 11. */
+export function daysBetween(fromDate: string, toDate: string): number {
   return Math.round(
     (new Date(`${toDate}T00:00:00Z`).getTime() - new Date(`${fromDate}T00:00:00Z`).getTime()) / DAY_MS,
   );

@@ -4,6 +4,7 @@ const pages = [
   { href: "/admin/visits", label: "Visitor log" },
   { href: "/admin/accounts", label: "Accounts" },
   { href: "/admin/chats", label: "Chats" },
+  { href: "/admin/figures", label: "Figures" },
 ] as const;
 
 /** Links between the admin pages; marks the one you are on. */

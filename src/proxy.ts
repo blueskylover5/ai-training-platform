@@ -4,9 +4,9 @@ import { adminGate, adminSettings } from "./visits/admin-auth";
 /**
  * The admin pages' tab icons (owner's request, 3 December 2026), open to all: plain pictures that say
  * nothing private, so a browser tab shows them whatever it does with the password. Exactly these
- * three addresses; everything else under /admin stays behind the password.
+ * four addresses; everything else under /admin stays behind the password.
  */
-const openIcons = /^\/admin\/(visits|chats|accounts)\/icon\.svg$/;
+const openIcons = /^\/admin\/(visits|chats|accounts|figures)\/icon\.svg$/;
 
 /** Whether an admin address may load without the password. */
 export const isOpenAdminPath = (pathname: string) => openIcons.test(pathname);
