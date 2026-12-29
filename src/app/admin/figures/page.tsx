@@ -42,8 +42,8 @@ export default function FiguresPage() {
             <a href={pay} target="_blank" rel="noopener noreferrer">
               pay.json
             </a>
-            : right-click each link and choose &ldquo;Save link as&rdquo;. A page saved as .html works too: the site takes
-            the data out of it.
+            : right-click each link and choose &ldquo;Save link as&rdquo;. A page saved as .html works too, or paste
+            the text instead.
           </li>
           <li>Choose both files below and press Upload.</li>
         </ol>
@@ -55,7 +55,7 @@ export default function FiguresPage() {
         <Suspense fallback={<p className="mt-10 text-ink-2">Loading…</p>}>
           <Current />
         </Suspense>
-        <UploadForm />
+        <UploadForm maxSavedFileBytes={trendsConfig.upload.maxSavedFileBytes} />
       </div>
     </main>
   );

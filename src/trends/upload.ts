@@ -6,6 +6,9 @@ import { adminAccess, type AdminSettings } from "../visits/admin-auth";
 import { collectTrends, type CollectOutcome, type FileKind } from "./collect";
 import { formatDataDate } from "./present";
 import type { RawStore } from "./raw-store";
+import { isJson, unwrapSavedPage } from "./saved-page";
+
+export { unwrapSavedPage } from "./saved-page";
 
 /*
  * TRD-12: while AITraining.jobs refuses our automatic download, the owner saves roles.json and
@@ -55,6 +58,11 @@ export interface UploadAsAdminDeps extends ImportDeps {
 
 const fileNames: Record<FileKind, string> = { roles: "roles.json", pay: "pay.json" };
 
+/** What to say when a file or pasted text holds no data. Shared with the upload form. */
+export function dataMissing(name: string): string {
+  return `${name} doesn't hold the data. Open the link: if you see text that starts with {, select all of it, copy it and paste it in the box for ${name}.`;
+}
+
 /** One plain sentence about what happened to an uploaded file. */
 export function describeOutcome(outcome: CollectOutcome): string {
   const name = fileNames[outcome.kind as FileKind] ?? outcome.kind;
@@ -86,18 +94,20 @@ export async function uploadFiguresAsAdmin(
   const maxBytes = deps.maxBytesPerFile ?? trendsConfig.upload.maxBytesPerFile;
   const texts: Partial<UploadedFiles> = {};
   for (const kind of ["roles", "pay"] as const) {
+    // The form sends the data as text, taken out of the saved file in the browser; a file also works.
     const entry = form[kind];
-    if (!(entry instanceof Blob) || entry.size === 0) {
-      return { ok: false, error: `Choose the ${fileNames[kind]} file you saved.` };
+    const size = entry instanceof Blob ? entry.size : typeof entry === "string" ? Buffer.byteLength(entry) : 0;
+    if (size === 0) {
+      return { ok: false, error: `Choose the ${fileNames[kind]} file you saved, or paste its text.` };
     }
-    if (entry.size > maxBytes) {
+    if (size > maxBytes) {
       return { ok: false, error: `${fileNames[kind]} is larger than ${Math.round(maxBytes / 1024)} KB, so it can't be the right file.` };
     }
-    const text = unwrapSavedPage(await entry.text());
+    const text = unwrapSavedPage(typeof entry === "string" ? entry : await (entry as Blob).text());
     if (!isJson(text)) {
       return {
         ok: false,
-        error: `${fileNames[kind]} doesn't hold the data. Open the link: if you see text that starts with {, right-click the link on this page, choose "Save link as", and upload that file.`,
+        error: dataMissing(fileNames[kind]),
       };
     }
     texts[kind] = text;
@@ -110,39 +120,6 @@ export async function uploadFiguresAsAdmin(
     return { ok: false, error: "Not everything was accepted.", lines };
   }
   return { ok: true, lines, changed };
-}
-
-const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-
-/**
- * A browser asked to save a data file may save the page that shows it instead (a .html file with
- * the data in a <pre> box). Returns the data text inside such a page; any other text comes back as
- * it is, so a file saved as it was served matches a download exactly (TRD-01 keeps one copy).
- */
-export function unwrapSavedPage(text: string): string {
-  const start = text.replace(/^\uFEFF/, "").trimStart();
-  if (!start.startsWith("<")) return text;
-  const pre = /<pre\b[^>]*>([\s\S]*?)<\/pre>/i.exec(start);
-  const body = pre ? pre[1] : start.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
-  return body
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (match, code: string) => {
-      if (code[0] === "#") {
-        const n = code[1] === "x" || code[1] === "X" ? Number.parseInt(code.slice(2), 16) : Number.parseInt(code.slice(1), 10);
-        return Number.isFinite(n) ? String.fromCodePoint(n) : match;
-      }
-      return entities[code.toLowerCase()] ?? match;
-    })
-    .trim();
-}
-
-function isJson(text: string): boolean {
-  try {
-    JSON.parse(text);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export interface NewestFile {

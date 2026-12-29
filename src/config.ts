@@ -55,11 +55,19 @@ export const trendsConfig = {
   },
   /**
    * TRD-12: the owner can upload roles.json and pay.json, saved from a browser, on /admin/figures,
-   * while the automatic download is refused. Both files together stay under the 1 MB that a
-   * Server Action accepts by default; the real files are about 12 KB each.
+   * while the automatic download is refused. The form takes the data out of a saved page in the
+   * browser and sends only that, as text.
    */
   upload: {
-    maxBytesPerFile: 256 * 1024,
+    /** The most data text accepted for each file. */
+    maxBytesPerFile: 1536 * 1024,
+    /** The largest saved file the form will open in the browser; a saved page holds more than the data. */
+    maxSavedFileBytes: 50 * 1024 * 1024,
+    /**
+     * Server Actions accept 1 MB by default; this fits both files at `maxBytesPerFile` plus the form's
+     * own bytes, and stays under the 4.5 MB a Vercel function accepts.
+     */
+    serverActionBodyLimit: "4mb",
   },
   /** TRD-09: show an out-of-date notice when the newest snapshot is older than this: one missed run plus some slack. */
   staleAfterHours: 8,

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { trendsConfig } from "./src/config";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -6,6 +7,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // PGlite loads its WebAssembly and data files from its own package folder, so it must not be bundled.
   serverExternalPackages: ["@electric-sql/pglite"],
+  // TRD-12: the Figures page sends both data files in one Server Action.
+  experimental: {
+    serverActions: { bodySizeLimit: trendsConfig.upload.serverActionBodyLimit },
+  },
   async redirects() {
     return [
       // The Job market page became part of the Best platforms page on 23 November 2026. Permanent (308),
